@@ -23,12 +23,13 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 - Alley beat 5, sit on the thief and story punch 2 (T-104b, second half): played in Unity and works.
 - Alley beat 6, the player's punch and the counter (T-105): played in Unity and works.
 - Alley beat 7, the messenger's warning bar (T-106): played in Unity and works.
+- Mixamo mannequin and Idle, Walk, Run, Punch are imported and set to Humanoid (T-112, done).
 - Alley beat 8, kill or spare with both endings (T-107, and the ending lines of T-109): the kill ending reached the end in Unity (Console: Ending reached: KILL). The spare ending is still to be played. Beat sheet: `docs/ALLEY_SCENE.md`.
 
 ## Next
 1. Make the GitHub repo private.
-2. Apply the patch 8 file, then follow `docs/MIXAMO_STEPS.md` (T-112): download the mannequin and four animations, drop them in Unity, run **Apex Singularity > Setup Mixamo Files**, commit and push.
-3. Then Claude swaps the capsules for the mannequin (T-113) and adds the punch, fall and get-up animations, then sound.
+2. Apply the patch 9 file, run **Apex Singularity > Build Alley Prototype**, press Play, send a screenshot of how the mannequins look (T-113). The sitting pose will look stiff on purpose until T-115.
+3. Then Claude adds the punch animation (T-114), fall and get-up animations (T-115), then sound (T-116).
 4. After that: the proper Raaid model on the same Humanoid skeleton (D-015, D-017).
 4. Side track, later: rebuild the Raaid face and body properly (D-015).
 

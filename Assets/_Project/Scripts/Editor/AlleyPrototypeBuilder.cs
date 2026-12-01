@@ -1,5 +1,6 @@
 using System.IO;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -25,6 +26,9 @@ namespace ApexSingularity.EditorTools
         private const string ScenePath = SceneFolder + "/Prototype_Alley.unity";
         private const string MaterialFolder = "Assets/_Project/Art/Materials";
         private const string LineFolder = "Assets/_Project/Data/Alley";
+        private const string MannequinPath = "Assets/_Project/Art/Characters/Char_Mannequin.fbx";
+        private const string AnimationFolder = "Assets/_Project/Art/Animations";
+        private const string ControllerPath = AnimationFolder + "/AC_Mannequin.controller";
 
         // Alley size in metres. The alley runs along Z. Open end is at -Z, dead end at +Z.
         private const float HalfWidth = 3f;
@@ -144,6 +148,10 @@ namespace ApexSingularity.EditorTools
             // ---------- Rain ----------
             BuildRain(environment);
 
+            // ---------- T-113: the mannequin's animation controller (Idle, Walk, Run) ----------
+            // If the Mixamo files are missing, mannequinController stays null and the old capsules are used.
+            AnimatorController mannequinController = BuildMannequinController();
+
             // ---------- T-102: placeholders ----------
             GameObject raaid = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             raaid.name = "Raaid_Placeholder";
@@ -160,9 +168,22 @@ namespace ApexSingularity.EditorTools
             controller.radius = 0.5f;
             controller.center = Vector3.zero;
 
-            // A small white block on the front so you can see which way he faces.
-            GameObject facing = Prim(PrimitiveType.Cube, "FacingMarker", new Vector3(0f, 0.5f, 0.45f), new Vector3(0.35f, 0.2f, 0.25f), markerMat, raaid.transform, Vector3.zero, false);
-            facing.layer = 2;
+            // The mannequin stands on the ground (his root is at waist height, 1.05 m up).
+            GameObject raaidBody = MakeMannequin(raaid.transform, 1.85f, raaidMat, mannequinController);
+            if (raaidBody != null)
+            {
+                // The capsule's own mesh is not needed any more. The CharacterController stays.
+                UnityEngine.Object.DestroyImmediate(raaid.GetComponent<MeshRenderer>());
+                UnityEngine.Object.DestroyImmediate(raaid.GetComponent<MeshFilter>());
+                LocomotionAnimator raaidAnimation = raaid.AddComponent<LocomotionAnimator>();
+                raaidAnimation.animator = raaidBody.GetComponent<Animator>();
+            }
+            else
+            {
+                // A small white block on the front so you can see which way he faces.
+                GameObject facing = Prim(PrimitiveType.Cube, "FacingMarker", new Vector3(0f, 0.5f, 0.45f), new Vector3(0.35f, 0.2f, 0.25f), markerMat, raaid.transform, Vector3.zero, false);
+                facing.layer = 2;
+            }
 
             // A ball for the fist. It rests by his side and shoots forward when he punches.
             GameObject fist = Prim(PrimitiveType.Sphere, "Fist_Placeholder", new Vector3(0.3f, 0.1f, 0.45f), new Vector3(0.28f, 0.28f, 0.28f), fistMat, raaid.transform, Vector3.zero, false);
@@ -170,8 +191,8 @@ namespace ApexSingularity.EditorTools
 
             // The woman starts near the dead end and walks toward the street. The thief lurks in a doorway
             // (the door on the left wall) and she walks past him. Roots sit at the characters' feet.
-            Transform woman = MakeCapsuleCharacter("Woman_Placeholder", womanMat, markerMat, 0.85f, new Vector3(0.6f, 0f, 10.5f), 180f, characters);
-            Transform thief = MakeCapsuleCharacter("Thief_Placeholder", thiefMat, markerMat, 0.9f, new Vector3(-2.1f, 0f, 7.6f), 0f, characters);
+            Transform woman = MakeCapsuleCharacter("Woman_Placeholder", womanMat, markerMat, 0.85f, new Vector3(0.6f, 0f, 10.5f), 180f, characters, mannequinController);
+            Transform thief = MakeCapsuleCharacter("Thief_Placeholder", thiefMat, markerMat, 0.9f, new Vector3(-2.1f, 0f, 7.6f), 0f, characters, mannequinController);
 
             // Her purse hangs at her side until the thief grabs it.
             GameObject purse = Prim(PrimitiveType.Cube, "Purse_Placeholder", new Vector3(0.4f, 0.85f, 0.1f), new Vector3(0.3f, 0.22f, 0.1f), purseMat, woman, Vector3.zero, false);
@@ -244,19 +265,153 @@ namespace ApexSingularity.EditorTools
 
         // ---------- helpers ----------
 
-        // A capsule person. The ROOT is at the feet, so turning the root makes them fall over their feet.
-        // A default Unity capsule is 2 m tall and 1 m wide; "size" scales it (0.9 = 1.8 m tall).
-        private static Transform MakeCapsuleCharacter(string name, Material material, Material markerMaterial, float size, Vector3 feetPosition, float yawDegrees, Transform parent)
+        // A person. The ROOT is at the feet, so turning the root makes them fall over their feet.
+        // "size" is half the height (0.9 = 1.8 m tall). It is the Mixamo mannequin if the files exist,
+        // otherwise the old capsule (a default Unity capsule is 2 m tall and 1 m wide; size scales it).
+        private static Transform MakeCapsuleCharacter(string name, Material material, Material markerMaterial, float size, Vector3 feetPosition, float yawDegrees, Transform parent, AnimatorController mannequinController)
         {
             GameObject root = new GameObject(name);
             root.transform.SetParent(parent, false);
             root.transform.position = feetPosition;
             root.transform.rotation = Quaternion.Euler(0f, yawDegrees, 0f);
 
+            GameObject mannequin = MakeMannequin(root.transform, size * 2f, material, mannequinController);
+            if (mannequin != null)
+            {
+                // The mannequin has no collider of its own, so the root gets one that hugs the body.
+                // It falls over together with the root.
+                CapsuleCollider hull = root.AddComponent<CapsuleCollider>();
+                hull.center = new Vector3(0f, size, 0f);
+                hull.height = size * 2f;
+                hull.radius = 0.3f;
+
+                LocomotionAnimator animation = root.AddComponent<LocomotionAnimator>();
+                animation.animator = mannequin.GetComponent<Animator>();
+                return root.transform;
+            }
+
             Prim(PrimitiveType.Capsule, "Body", new Vector3(0f, size, 0f), new Vector3(size, size, size), material, root.transform, Vector3.zero, true);
             // The small white block shows which way they face.
             Prim(PrimitiveType.Cube, "FacingMarker", new Vector3(0f, size * 1.5f, size * 0.5f), new Vector3(0.3f, 0.18f, 0.22f), markerMaterial, root.transform, Vector3.zero, false);
             return root.transform;
+        }
+
+        // Puts the Mixamo mannequin under a character root, scaled to the wanted height with its feet on the ground (y = 0).
+        // Returns null if the mannequin file is not in the project, so the caller can fall back to a capsule.
+        private static GameObject MakeMannequin(Transform parent, float height, Material material, AnimatorController controller)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MannequinPath);
+            if (prefab == null)
+            {
+                Debug.LogWarning("[Builder] " + MannequinPath + " not found. Using capsules instead.");
+                return null;
+            }
+
+            GameObject body = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            body.name = "Body_Mannequin";
+            body.transform.SetParent(parent, false);
+            body.transform.localPosition = Vector3.zero;
+            body.transform.localRotation = Quaternion.identity;
+            body.transform.localScale = Vector3.one;
+
+            // Fit the size: the file may come in at any scale, so measure it and scale to the wanted height.
+            Bounds bounds = MeasureBounds(body);
+            if (bounds.size.y > 0.01f)
+            {
+                body.transform.localScale = Vector3.one * (height / bounds.size.y);
+                bounds = MeasureBounds(body);
+                // Feet on the ground.
+                body.transform.position += Vector3.up * (0f - bounds.min.y);
+            }
+
+            // One flat colour for the whole body, so the three characters can be told apart.
+            foreach (Renderer renderer in body.GetComponentsInChildren<Renderer>())
+            {
+                Material[] materials = new Material[renderer.sharedMaterials.Length];
+                for (int i = 0; i < materials.Length; i++) materials[i] = material;
+                renderer.sharedMaterials = materials;
+            }
+
+            // The Animator comes with a Humanoid file. If it is missing, add one and give it the file's Avatar.
+            Animator animator = body.GetComponent<Animator>();
+            if (animator == null) animator = body.AddComponent<Animator>();
+            if (animator.avatar == null)
+            {
+                foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(MannequinPath))
+                {
+                    Avatar avatar = asset as Avatar;
+                    if (avatar != null) animator.avatar = avatar;
+                }
+            }
+            animator.runtimeAnimatorController = controller;
+            animator.applyRootMotion = false; // our scripts move the character, the animation only moves the limbs
+            return body;
+        }
+
+        private static Bounds MeasureBounds(GameObject body)
+        {
+            Renderer[] renderers = body.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0) return new Bounds(body.transform.position, Vector3.zero);
+            Bounds bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+            return bounds;
+        }
+
+        // The mannequin's brain: one blend tree. The Speed number (metres per second) blends Idle, Walk and Run.
+        // Rebuilt in place every time, so a changed clip is picked up and the file keeps its identity in Git.
+        private static AnimatorController BuildMannequinController()
+        {
+            AnimationClip idle = LoadClip("Anim_Idle");
+            AnimationClip walk = LoadClip("Anim_Walk");
+            AnimationClip run = LoadClip("Anim_Run");
+            if (idle == null || walk == null || run == null)
+            {
+                Debug.LogWarning("[Builder] Anim_Idle, Anim_Walk or Anim_Run not found in " + AnimationFolder + ". Did you run Apex Singularity > Setup Mixamo Files?");
+                return null;
+            }
+
+            AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (controller == null)
+            {
+                controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+            }
+
+            bool hasSpeed = false;
+            foreach (AnimatorControllerParameter parameter in controller.parameters)
+            {
+                if (parameter.name == "Speed") hasSpeed = true;
+            }
+            if (!hasSpeed) controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+
+            AnimatorStateMachine machine = controller.layers[0].stateMachine;
+            foreach (ChildAnimatorState child in machine.states)
+            {
+                machine.RemoveState(child.state);
+            }
+
+            BlendTree tree;
+            AnimatorState locomotion = controller.CreateBlendTreeInController("Locomotion", out tree);
+            tree.blendParameter = "Speed";
+            tree.useAutomaticThresholds = false;
+            tree.AddChild(idle, 0f);
+            tree.AddChild(walk, 1.5f);
+            tree.AddChild(run, 5f);
+            machine.defaultState = locomotion;
+
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            return controller;
+        }
+
+        // Finds a clip inside one of the Mixamo files (the setup tool named it after the file).
+        private static AnimationClip LoadClip(string fileName)
+        {
+            foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(AnimationFolder + "/" + fileName + ".fbx"))
+            {
+                AnimationClip clip = asset as AnimationClip;
+                if (clip != null && !clip.name.StartsWith("__preview__")) return clip;
+            }
+            return null;
         }
 
         // Creates a story line file the first time only, so wording you edit in the Inspector survives a rebuild.

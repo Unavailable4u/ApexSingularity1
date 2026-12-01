@@ -87,13 +87,19 @@ namespace ApexSingularity.Systems
         [Header("Sitting on the thief and story punch 2")]
         [Tooltip("How far Raaid leans forward over him, in degrees. 0 = upright, 90 = flat.")]
         public float sitLeanDegrees = 60f;
-        [Tooltip("Height of Raaid's centre while he sits. The thief lies about 0.9 m high.")]
-        public float sitHeight = 1.6f;
+        [Tooltip("Height of Raaid's centre (his waist) while he sits. The mannequin thief lies about 0.3 m high.")]
+        public float sitHeight = 0.65f;
         [Tooltip("Where he sits, in metres from the thief's feet toward his head.")]
-        public float sitAlongBody = 0.9f;
+        public float sitAlongBody = 1.0f;
         public float sitSeconds = 0.6f;
         [Tooltip("Pause after he sits, before the second punch.")]
         public float beforePunch2Pause = 0.6f;
+
+        [Header("Bodies")]
+        [Tooltip("Height of a knocked-down character's centre above the ground. A mannequin lying down is about this thick.")]
+        public float lyingHeight = 0.28f;
+        [Tooltip("The thief's face, in the thief's own standing space (x sideways, y up, z forward). The fist flies here.")]
+        public Vector3 faceLocalPoint = new Vector3(0f, 1.6f, 0.2f);
 
         [Header("The player's punch (tutorial)")]
         [Tooltip("Seconds of quiet after story punch 2, before the prompt appears.")]
@@ -178,6 +184,9 @@ namespace ApexSingularity.Systems
             Restore(woman, womanStartPose);
             Restore(thief, thiefStartPose);
             Restore(raaid, raaidStartPose);
+            UnfreezeAnimation(woman);
+            UnfreezeAnimation(thief);
+            UnfreezeAnimation(raaid);
             Time.timeScale = 1f;
             sceneEnded = false;
             if (punchCounter != null) punchCounter.ResetCount();
@@ -237,7 +246,7 @@ namespace ApexSingularity.Systems
             purse.localRotation = Quaternion.identity;
 
             // She tips over onto her side, toward the right wall and away from the thief's escape line.
-            StartCoroutine(FallDown(woman, woman.forward, Vector3.zero, 0.43f, 0.45f));
+            StartCoroutine(FallDown(woman, woman.forward, Vector3.zero, lyingHeight, 0.45f));
             Say(womanHelpLine);
 
             // The thief runs straight at Raaid and does not slow down.
@@ -289,7 +298,7 @@ namespace ApexSingularity.Systems
             // He is thrown backward (the head goes back), away from Raaid.
             Vector3 awayFromRaaid = FlatDirection(raaid.position, thief.position);
             Vector3 slide = awayFromRaaid * knockbackDistance;
-            StartCoroutine(FallDown(thief, -thief.right, slide, 0.45f, 0.4f));
+            StartCoroutine(FallDown(thief, -thief.right, slide, lyingHeight, 0.4f));
 
             // The purse flies out of his hand and lands on the ground beside him.
             Vector3 purseLanding = thief.position + slide + new Vector3(0.9f, 0f, 0.5f);
@@ -314,12 +323,14 @@ namespace ApexSingularity.Systems
         // The body tips over its feet (turning around the given axis) and ends up lying on the ground.
         // Turning around the character's forward axis = falling sideways; around the right axis = falling forward.
         // "slide" also moves the feet along the ground while falling (a knockback).
-        private IEnumerator FallDown(Transform who, Vector3 axis, Vector3 slide, float lyingHeight, float seconds)
+        private IEnumerator FallDown(Transform who, Vector3 axis, Vector3 slide, float lyingY, float seconds)
         {
+            // Until there are real fall animations, a knocked-down character is a stiff body in whatever pose it was in.
+            FreezeAnimation(who);
             Quaternion fromRotation = who.rotation;
             Quaternion toRotation = Quaternion.AngleAxis(90f, axis) * fromRotation;
             Vector3 fromPosition = who.position;
-            Vector3 toPosition = new Vector3(fromPosition.x + slide.x, lyingHeight, fromPosition.z + slide.z);
+            Vector3 toPosition = new Vector3(fromPosition.x + slide.x, lyingY, fromPosition.z + slide.z);
 
             float progress = 0f;
             while (progress < 1f)
@@ -522,6 +533,7 @@ namespace ApexSingularity.Systems
         // The spared thief scrambles to his feet and runs out of the alley, never looking back.
         private IEnumerator ThiefEscapes()
         {
+            UnfreezeAnimation(thief); // he can run again
             Quaternion fromRotation = thief.rotation;
             Quaternion toRotation = Quaternion.LookRotation(FlatDirection(thief.position, thiefEscapeTarget), Vector3.up);
             Vector3 fromPosition = thief.position;
@@ -559,7 +571,7 @@ namespace ApexSingularity.Systems
         // The fist aims at the face wherever it ended up. shakeScale 1 is a normal hit.
         private IEnumerator PunchFaceFromSeat(float shakeScale)
         {
-            Vector3 faceInRaaidSpace = raaid.InverseTransformPoint(thief.TransformPoint(new Vector3(0f, 1.45f, 0.35f)));
+            Vector3 faceInRaaidSpace = raaid.InverseTransformPoint(thief.TransformPoint(faceLocalPoint));
             yield return MoveLocal(fist, fistRest, faceInRaaidSpace, 0.08f);
             yield return HitStop();
             if (punchCounter != null) punchCounter.Register();
@@ -633,6 +645,18 @@ namespace ApexSingularity.Systems
         }
 
         // ---------------------------------------------------------------- helpers
+
+        private static void FreezeAnimation(Transform who)
+        {
+            LocomotionAnimator animation = who.GetComponent<LocomotionAnimator>();
+            if (animation != null) animation.Freeze();
+        }
+
+        private static void UnfreezeAnimation(Transform who)
+        {
+            LocomotionAnimator animation = who.GetComponent<LocomotionAnimator>();
+            if (animation != null) animation.Unfreeze();
+        }
 
         // The flat (ground) direction from one point to another, length 1.
         private static Vector3 FlatDirection(Vector3 from, Vector3 to)

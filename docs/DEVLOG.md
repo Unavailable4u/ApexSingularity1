@@ -2,6 +2,21 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-03 (4 am): Mannequins in the alley
+**Done**
+- Owner made the repo private, downloaded the Mixamo mannequin and four animations, ran the setup tool and pushed. Checked the `.meta` files: all four clips are named after their files, Idle, Walk and Run loop, Humanoid is set (T-112).
+- New `LocomotionAnimator` (namespace `ApexSingularity.Player`): watches how fast a character's root really moves on the ground and feeds that number (Speed) to the Animator. It works for the player's controls and for the director's scripted walking alike.
+- The builder now makes `AC_Mannequin` (one blend tree: Idle at 0, Walk at 1.5, Run at 5 m/s), puts the mannequin on Raaid, the thief and the woman (scaled to 1.85, 1.8 and 1.7 m, feet on the ground, one colour each) and keeps the old capsules as a fallback if the files are missing.
+- The mannequin has no collider, so the thief and the woman get a capsule collider on their root that falls over with them.
+- Knocked-down characters freeze in their pose (stiff, on purpose) until real fall animations exist (T-115). New director fields: `lyingHeight`, `faceLocalPoint`. Sit values changed to fit the mannequin: `sitHeight` 0.65, `sitAlongBody` 1.0.
+
+**Learned**
+- Measuring the model and scaling it to a wanted height is safer than trusting the file's own scale.
+- Reading the animation from the movement (not from the script that causes it) keeps the director and the player controls separate.
+
+**Next**
+- Owner checks how it looks (T-113). Then the punch animation (T-114).
+
 ## 2026-12-03 (early morning): Plan the stand-in character
 **Done**
 - Owner confirmed patch 7 works and asked what to build next. Agreed order: stand-in mannequin with real animations first, then sound, then the real Raaid on the same Humanoid skeleton (D-017).
