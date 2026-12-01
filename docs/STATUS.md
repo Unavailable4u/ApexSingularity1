@@ -19,12 +19,13 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 ## In progress
 - Alley prototype step 1 (T-101 to T-103): built and playtested by the owner. It works.
 - Alley beat 1, the snatch (T-104a): played in Unity and works.
-- Alley beats 3 and 4, the bump and story punch 1 (T-104b, first half): scripts written and compile-checked, waiting for the first run in Unity. Beat sheet: `docs/ALLEY_SCENE.md`.
+- Alley beats 3 and 4, the bump and story punch 1 (T-104b, first half): played in Unity and works.
+- Alley beat 5, sit on the thief and story punch 2 (T-104b, second half): scripts written and compile-checked, waiting for the first run in Unity. Beat sheet: `docs/ALLEY_SCENE.md`.
 
 ## Next
 1. Make the GitHub repo private.
-2. Apply the patch 2 file, run **Apex Singularity > Build Alley Prototype** again, press Play, tell Claude what you saw, commit.
-3. Continue "The Alley": Raaid sits on the thief and story punch 2 (`docs/ALLEY_SCENE.md`, beat 5), then the player's punch.
+2. Apply the patch 3 file, run **Apex Singularity > Build Alley Prototype** again, press Play, tell Claude what you saw, commit.
+3. Continue "The Alley": the player's own punch (T-105, `docs/ALLEY_SCENE.md`, beat 6), then the messenger warning.
 4. Side track, later: rebuild the Raaid face and body properly (D-015).
 
 ## Problems and blockers

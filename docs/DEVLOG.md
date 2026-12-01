@@ -2,6 +2,19 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02 (late night): Alley beat 5, sit on him and story punch 2
+**Done**
+- Owner played patch 2 in Unity: thief down, purse on the ground. Good.
+- Raaid now hops over the thief, sits on his chest (a capsule leaning 60 degrees over him, facing his head), the woman calls out again ("Somebody, please! Help!", a second story line file), and story punch 2 lands on the thief's face with hit-stop and a stronger camera shake.
+- The scene now ends there: Raaid stays sitting and the player cannot move him. A small note on screen says so.
+- Moved the hit-stop into one helper used by both punches.
+
+**Learned**
+- A leaning capsule over a lying capsule reads as "sitting on him" without any animation.
+
+**Next**
+- The player's own punch: a prompt on screen, the scene waits until the player clicks, then the counter shows 3 landed.
+
 ## 2026-12-02 (night): Alley beats 3 and 4, the bump and story punch 1
 **Done**
 - Owner ran beat 1 in Unity and pushed it. It worked (screenshot: thief in front of Raaid, woman on the ground).

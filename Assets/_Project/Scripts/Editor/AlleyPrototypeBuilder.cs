@@ -13,7 +13,7 @@ namespace ApexSingularity.EditorTools
     /// <summary>
     /// One-click builder for "The Alley" prototype scene:
     /// T-101 blockout (rainy dead-end alley), T-102 capsule placeholders, T-103 camera and control,
-    /// and T-104: the woman, the purse, the fist and the scene director (the snatch, the bump, story punch 1).
+    /// and T-104: the woman, the purse, the fist and the scene director (the snatch, the bump, both story punches).
     /// Why a script: it is repeatable, reviewable in Git, and a beginner does not have to place
     /// 30 objects by hand. Run it again any time to rebuild the scene from scratch.
     /// Menu: Apex Singularity > Build Alley Prototype
@@ -207,6 +207,7 @@ namespace ApexSingularity.EditorTools
             director.fist = fist.transform;
             director.subtitles = subtitles;
             director.womanHelpLine = MakeLine("Line_Woman_Help", "Woman", "Help!", 2.5f);
+            director.womanHelpAgainLine = MakeLine("Line_Woman_Help_Again", "Woman", "Somebody, please! Help!", 3f);
 
             // ---------- Save ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -218,7 +219,7 @@ namespace ApexSingularity.EditorTools
                 "Apex Singularity",
                 "Prototype_Alley is built and saved.\n\n" +
                 "Press the Play button at the top of Unity to try it.\n" +
-                "The scene starts by itself: watch the snatch, the bump and the first punch.\n" +
+                "The scene starts by itself: watch the whole beating so far.\n" +
                 "R = replay, W A S D = move (after the scene), Shift = run, mouse = look, Esc = free the mouse.",
                 "OK");
         }

@@ -11,8 +11,8 @@ namespace ApexSingularity.Systems
     /// A coroutine is a method that can pause ("yield") and carry on later, which is exactly
     /// what a scripted scene needs: walk, wait, grab, run.
     ///
-    /// Built so far (see docs/ALLEY_SCENE.md): the snatch, the bump, and story punch 1.
-    /// Coming next: Raaid sits on the thief for story punch 2, then the player's punch.
+    /// Built so far (see docs/ALLEY_SCENE.md): the snatch, the bump, story punch 1, and Raaid
+    /// sitting on the thief for story punch 2. Coming next: the player's own punch.
     ///
     /// All characters are placeholder capsules. Their root object sits at their FEET.
     /// </summary>
@@ -31,6 +31,7 @@ namespace ApexSingularity.Systems
 
         [Header("Story lines")]
         public StoryLine womanHelpLine;
+        public StoryLine womanHelpAgainLine;
 
         [Header("The snatch")]
         [Tooltip("Seconds of quiet rain before the woman starts walking.")]
@@ -61,6 +62,17 @@ namespace ApexSingularity.Systems
         [Tooltip("How far the punch throws the thief across the ground, in metres.")]
         public float knockbackDistance = 0.6f;
 
+        [Header("Sitting on the thief and story punch 2")]
+        [Tooltip("How far Raaid leans forward over him, in degrees. 0 = upright, 90 = flat.")]
+        public float sitLeanDegrees = 60f;
+        [Tooltip("Height of Raaid's centre while he sits. The thief lies about 0.9 m high.")]
+        public float sitHeight = 1.6f;
+        [Tooltip("Where he sits, in metres from the thief's feet toward his head.")]
+        public float sitAlongBody = 0.9f;
+        public float sitSeconds = 0.6f;
+        [Tooltip("Pause after he sits, before the second punch.")]
+        public float beforePunch2Pause = 0.6f;
+
         private struct SavedPose
         {
             public Vector3 position;
@@ -75,6 +87,7 @@ namespace ApexSingularity.Systems
         private Quaternion purseStartLocalRotation;
         private Coroutine womanWalk;
         private GUIStyle hintStyle;
+        private bool sceneEnded;
 
         private void Awake()
         {
@@ -117,6 +130,7 @@ namespace ApexSingularity.Systems
             Restore(thief, thiefStartPose);
             Restore(raaid, raaidStartPose);
             Time.timeScale = 1f;
+            sceneEnded = false;
             if (fist != null) fist.localPosition = fistRest;
             purse.SetParent(purseStartParent, false);
             purse.localPosition = purseStartLocalPosition;
@@ -135,11 +149,12 @@ namespace ApexSingularity.Systems
             yield return PlaySnatch();
             yield return PlayBump();
             yield return PlayFirstPunch();
+            yield return PlaySitAndSecondPunch();
 
-            // For now the scene stops here and you get control back, so you can look around.
-            // Next patch: Raaid sits on the thief for story punch 2, and control comes back only after that.
-            raaidMotor.enabled = true;
-            Debug.Log("[AlleyDirector] Story punch 1 finished. Press R to watch it again.");
+            // The scene stops here. Raaid stays sitting and you cannot move him yet,
+            // because the player's own punch is the next thing we build. You can still look around.
+            sceneEnded = true;
+            Debug.Log("[AlleyDirector] Story punch 2 finished. Press R to watch it again.");
         }
 
         // ---------------------------------------------------------------- beat: the snatch
@@ -214,9 +229,7 @@ namespace ApexSingularity.Systems
             yield return MoveLocal(fist, fistRest, fistHit, 0.08f);
 
             // Impact: freeze for a moment, shake the camera, and the thief goes down.
-            Time.timeScale = 0f;
-            yield return new WaitForSecondsRealtime(hitStopSeconds);
-            Time.timeScale = 1f;
+            yield return HitStop();
             if (cameraRig != null) cameraRig.Shake(shakeStrength, 0.3f);
 
             // He is thrown backward (the head goes back), away from Raaid.
@@ -263,6 +276,60 @@ namespace ApexSingularity.Systems
                 who.position = Vector3.Lerp(fromPosition, toPosition, eased);
                 yield return null;
             }
+        }
+
+        // ---------------------------------------------------------------- beat: sit on him, story punch 2
+
+        private IEnumerator PlaySitAndSecondPunch()
+        {
+            // The CharacterController is only for walking. Switch it off so it cannot fight our scripted moves.
+            CharacterController controller = raaid.GetComponent<CharacterController>();
+            if (controller != null) controller.enabled = false;
+
+            // The thief lies on his back with his head toward the dead end. Work out which way that is.
+            Vector3 bodyDirection = thief.up;
+            bodyDirection.y = 0f;
+            bodyDirection = bodyDirection.sqrMagnitude < 0.0001f ? Vector3.forward : bodyDirection.normalized;
+
+            // Raaid steps over him and sits on his chest, leaning in, facing his head.
+            Vector3 seatPosition = thief.position + bodyDirection * sitAlongBody;
+            seatPosition.y = sitHeight;
+            Quaternion seatRotation = Quaternion.LookRotation(bodyDirection, Vector3.up) * Quaternion.Euler(sitLeanDegrees, 0f, 0f);
+
+            Vector3 fromPosition = raaid.position;
+            Quaternion fromRotation = raaid.rotation;
+            float progress = 0f;
+            while (progress < 1f)
+            {
+                progress = Mathf.Clamp01(progress + Time.deltaTime / sitSeconds);
+                float eased = progress * progress * (3f - 2f * progress); // smooth start and end
+                Vector3 position = Vector3.Lerp(fromPosition, seatPosition, eased);
+                position.y += Mathf.Sin(progress * Mathf.PI) * 0.3f; // a small hop over his legs
+                raaid.position = position;
+                raaid.rotation = Quaternion.Slerp(fromRotation, seatRotation, eased);
+                yield return null;
+            }
+
+            // She is still on the ground, still calling. Raaid never looks at her.
+            Say(womanHelpAgainLine);
+            yield return new WaitForSeconds(beforePunch2Pause);
+
+            // Story punch 2. The fist aims at the thief's face, wherever it ended up.
+            Vector3 faceInRaaidSpace = raaid.InverseTransformPoint(thief.TransformPoint(new Vector3(0f, 1.45f, 0.35f)));
+            yield return MoveLocal(fist, fistRest, faceInRaaidSpace, 0.08f);
+            yield return HitStop();
+            if (cameraRig != null) cameraRig.Shake(shakeStrength * 1.3f, 0.35f);
+            yield return MoveLocal(fist, faceInRaaidSpace, fistRest, 0.25f);
+
+            yield return new WaitForSeconds(0.8f);
+        }
+
+        // The whole game freezes for a split second at the moment of impact. It makes a punch feel heavy.
+        private IEnumerator HitStop()
+        {
+            Time.timeScale = 0f;
+            yield return new WaitForSecondsRealtime(hitStopSeconds);
+            Time.timeScale = 1f;
         }
 
         // The purse leaves the thief's hand, flies in a small arc and lands flat on the ground.
@@ -364,7 +431,9 @@ namespace ApexSingularity.Systems
                 hintStyle.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
             }
             hintStyle.fontSize = Mathf.Max(12, Screen.height / 60);
-            GUI.Label(new Rect(12f, 8f, Screen.width * 0.6f, hintStyle.fontSize * 2f), "R = replay the scene   Esc = free the mouse", hintStyle);
+            string hint = "R = replay the scene   Esc = free the mouse";
+            if (sceneEnded) hint += "\nEnd of what is built so far. Your own punch comes in the next patch.";
+            GUI.Label(new Rect(12f, 8f, Screen.width * 0.8f, hintStyle.fontSize * 4f), hint, hintStyle);
         }
     }
 }
