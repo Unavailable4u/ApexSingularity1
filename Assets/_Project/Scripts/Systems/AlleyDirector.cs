@@ -13,8 +13,9 @@ namespace ApexSingularity.Systems
     /// what a scripted scene needs: walk, wait, grab, run.
     ///
     /// Built so far (see docs/ALLEY_SCENE.md): the snatch, the bump, story punch 1, and Raaid
-    /// sitting on the thief for story punch 2, and the player's own punch (the tutorial).
-    /// Coming next: the messenger's warning bar.
+    /// sitting on the thief for story punch 2, the player's own punch (the tutorial), and the
+    /// messenger's warning bar.
+    /// Coming next: kill or spare.
     ///
     /// All characters are placeholder capsules. Their root object sits at their FEET.
     /// </summary>
@@ -31,12 +32,15 @@ namespace ApexSingularity.Systems
         public Transform fist;
         public SubtitleBox subtitles;
         public PunchCounter punchCounter;
+        public NotificationBar notificationBar;
 
         [Header("Story lines")]
         public StoryLine womanHelpLine;
         public StoryLine womanHelpAgainLine;
         [Tooltip("The tutorial prompt, for example: Left click to punch.")]
         public StoryLine punchPromptLine;
+        [Tooltip("The messenger's warning. The speaker field is the small header on the bar, for example NOTIFICATION.")]
+        public StoryLine warningLine;
 
         [Header("The snatch")]
         [Tooltip("Seconds of quiet rain before the woman starts walking.")]
@@ -81,6 +85,10 @@ namespace ApexSingularity.Systems
         [Header("The player's punch (tutorial)")]
         [Tooltip("Seconds of quiet after story punch 2, before the prompt appears.")]
         public float beforePromptPause = 0.7f;
+
+        [Header("The messenger's warning")]
+        [Tooltip("Quiet seconds after the player's punch, before the notification bar drops in.")]
+        public float beforeWarningPause = 0.6f;
 
         private struct SavedPose
         {
@@ -138,6 +146,7 @@ namespace ApexSingularity.Systems
                 subtitles.Clear();
                 subtitles.HidePrompt();
             }
+            if (notificationBar != null) notificationBar.Hide();
 
             Restore(woman, womanStartPose);
             Restore(thief, thiefStartPose);
@@ -165,11 +174,12 @@ namespace ApexSingularity.Systems
             yield return PlayFirstPunch();
             yield return PlaySitAndSecondPunch();
             yield return PlayPlayerPunch();
+            yield return PlayWarning();
 
-            // The scene stops here. Raaid stays sitting and you cannot move him.
-            // Next patch: the messenger's warning bar appears. You can still look around.
+            // The scene stops here. Raaid stays sitting and you cannot move him. You can still look around.
+            // Next patch: kill or spare.
             sceneEnded = true;
-            Debug.Log("[AlleyDirector] The player's punch landed. Punches counted: " + (punchCounter != null ? punchCounter.Landed : -1) + ". Press R to watch it again.");
+            Debug.Log("[AlleyDirector] The warning is up. Punches counted: " + (punchCounter != null ? punchCounter.Landed : -1) + ". Press R to watch it again.");
         }
 
         // ---------------------------------------------------------------- beat: the snatch
@@ -359,6 +369,22 @@ namespace ApexSingularity.Systems
             yield return new WaitForSeconds(1.0f);
         }
 
+        // ---------------------------------------------------------------- beat: the warning
+
+        private IEnumerator PlayWarning()
+        {
+            yield return new WaitForSeconds(beforeWarningPause);
+
+            // The messenger's bar drops in and stays. It tells the player the limit, which the counter never shows.
+            if (notificationBar != null && warningLine != null)
+            {
+                notificationBar.Show(warningLine.speaker, warningLine.text, warningLine.seconds);
+            }
+
+            // A beat to read it before anything else happens.
+            yield return new WaitForSeconds(2.0f);
+        }
+
         // Punch the thief's face while sitting on him: the fist flies to the face, impact, fist returns.
         // The fist aims at the face wherever it ended up. shakeScale 1 is a normal hit.
         private IEnumerator PunchFaceFromSeat(float shakeScale)
@@ -492,7 +518,7 @@ namespace ApexSingularity.Systems
             }
             hintStyle.fontSize = Mathf.Max(12, Screen.height / 60);
             string hint = "R = replay the scene   Esc = free the mouse";
-            if (sceneEnded) hint += "\nEnd of what is built so far. The messenger's warning comes in the next patch.";
+            if (sceneEnded) hint += "\nEnd of what is built so far. Kill or spare comes in the next patch.";
             GUI.Label(new Rect(12f, 8f, Screen.width * 0.8f, hintStyle.fontSize * 4f), hint, hintStyle);
         }
     }

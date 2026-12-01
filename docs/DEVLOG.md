@@ -2,6 +2,18 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02 (night, later): Alley beat 7, the messenger's warning bar
+**Done**
+- New `NotificationBar` (namespace `ApexSingularity.UI`): a Solo Leveling style panel with a glowing blue frame that slides in from the top of the screen and stays. Placeholder drawing with OnGUI, like the subtitles.
+- After the player's punch, the director waits a moment and shows the bar with the text from the new story line file `Line_Warning_Two_More` ("Warning: two more punches and he will die."). The line's speaker field is the small header (NOTIFICATION).
+- The builder adds the bar and creates the line file. Replay (R) hides the bar again.
+
+**Learned**
+- A story line with seconds = 0 can mean "stay until told to go". Both the prompt and the bar use that.
+
+**Next**
+- Kill or spare (T-107). How the player chooses to spare is a design decision to make with the owner first.
+
 ## 2026-12-02 (very late night): Alley beat 6, the player's punch
 **Done**
 - Owner played patch 3: Raaid sits on the thief, story punch 2 lands. Good.
