@@ -24,13 +24,14 @@ namespace ApexSingularity.UI
         private GUIStyle titleStyle;
         private GUIStyle bodyStyle;
 
-        /// <summary>Show the bar. If seconds is 0 or less it stays until Hide() is called.</summary>
+        /// <summary>Show the bar (or swap its words if it is already up). If seconds is 0 or less it stays until Hide() is called.</summary>
         public void Show(string titleText, string bodyText, float seconds)
         {
             title = titleText ?? "";
             body = bodyText ?? "";
+            // If the bar is already up, only the words change. It does not slide in a second time.
+            if (!shown) shownAtTime = Time.unscaledTime;
             shown = true;
-            shownAtTime = Time.unscaledTime;
             hideAtTime = seconds > 0f ? Time.unscaledTime + seconds : 0f;
         }
 

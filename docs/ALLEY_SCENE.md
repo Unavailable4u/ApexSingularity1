@@ -3,7 +3,7 @@
 Tags: **[CANON]** = the owner's own description. **[PROPOSED]** = Claude's polish idea, change freely.
 Placeholder capsules for now. See `GamePlan.md` section 5 for the story reasons behind this scene.
 
-Built so far: beats 1 and 2 (patch 1, the walk and the snatch), beats 3 and 4 (patch 2, the bump and story punch 1), both played in Unity and OK. Beat 5 (patch 3, sit on him and story punch 2) was played and is OK. Beat 6 (patch 4, the player's punch) was committed by the owner; the play result is still to be confirmed. Beat 7 (patch 5, the warning bar) is written but not yet run. Everything else is planned, one small patch at a time.
+Built so far: beats 1 and 2 (patch 1, the walk and the snatch), beats 3 and 4 (patch 2, the bump and story punch 1), both played in Unity and OK. Beat 5 (patch 3, sit on him and story punch 2) was played and is OK. Beat 6 (patch 4, the player's punch) and beat 7 (patch 5, the warning bar) were played and are OK. Beat 8 (patch 6, kill or spare, both endings) is written but not yet run. Everything else is planned, one small patch at a time.
 
 | # | Beat | What happens | Status |
 |---|---|---|---|
@@ -13,12 +13,12 @@ Built so far: beats 1 and 2 (patch 1, the walk and the snatch), beats 3 and 4 (p
 | 4 | Story punch 1 | [CANON] Raaid punches him straight in the face once. The thief falls and the bag drops from his hand. [PROPOSED] A tiny freeze on impact (hit-stop) and a small camera shake, so it feels heavy. Built: fist ball, hit-stop, camera shake, knockback, the purse flies out and lands beside him. | patch 2 |
 | 5 | Story punch 2 | [CANON] Raaid sits on him and punches once more. [PROPOSED] The woman keeps crying for help in the background. Raaid never looks at her. Built: he hops over the thief, sits on his chest leaning in, she calls out again (a second line file), then the fist hits the face. Control stays locked afterwards. | patch 3 |
 | 6 | Your punch | [CANON] Control goes to the player. They must punch once (tutorial). [PROPOSED] Prompt on screen: "Left click to punch". The scene waits until they do. Counter shows 3 landed. Built: the prompt is a story line file, the counter shows only the number (never the limit, the messenger reveals that), left click or the gamepad west button punches. | patch 4 |
-| 7 | The warning | [CANON] The messenger bar appears and warns that two more punches will kill him. [PROPOSED] Solo Leveling style: a dark blue panel with a glowing blue frame drops in from the top, small header "[ NOTIFICATION ]", text "Warning: two more punches and he will die." It stays on screen. The wording is a story line file (`Line_Warning_Two_More`), change it in the Inspector. Control stays locked for now. | patch 5 |
-| 8 | Kill or spare | [CANON] Kill at 5 punches, or spare. Two endings, see `GamePlan.md` section 5 and tasks T-107 to T-109. | planned |
+| 7 | The warning | [CANON] The messenger bar appears and warns that two more punches will kill him. [PROPOSED] Solo Leveling style: a dark blue panel with a glowing blue frame drops in from the top, small header "[ NOTIFICATION ]", text "Warning: two more punches and he will die." It stays on screen. The wording is a story line file (`Line_Warning_Two_More`), change it in the Inspector. | patch 5 |
+| 8 | Kill or spare | [CANON] Kill at 5 punches, or spare. Two endings, see `GamePlan.md` section 5 and tasks T-107 to T-109. Owner's choice: an on-screen choice with two boxes, "Left click: Punch" and "E: Let go" (gamepad: west = punch, south = let go). It repeats after every punch until he dies at 5 or the player lets go. **Kill:** the thief stays down, a quiet beat, the messenger's line appears on the same notification bar ("Now you have to wash your hands again."), Raaid says "Annoying." **Spare:** Raaid stands up, the thief scrambles up and runs out of the alley, the messenger asks "What got into you today that you spared him?", Raaid says "Nothing." After either ending Raaid stands beside the body and the player gets walking control back. All lines are story line files. | patch 6 |
 
 ## Rule math [CANON]
 Two story punches plus the player's first = 3 landed. The thief dies at 5 total.
 
 ## Open questions
 - Is Raaid already standing in the alley when the woman walks in (current assumption), or does he walk in?
-- Which button punches? Proposal: left mouse button, and the Gamepad "west" button.
+- (Settled) Punch is left mouse button or gamepad west. Let go is E or gamepad south.

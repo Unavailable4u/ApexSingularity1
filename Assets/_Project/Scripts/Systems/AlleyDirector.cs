@@ -14,8 +14,8 @@ namespace ApexSingularity.Systems
     ///
     /// Built so far (see docs/ALLEY_SCENE.md): the snatch, the bump, story punch 1, and Raaid
     /// sitting on the thief for story punch 2, the player's own punch (the tutorial), and the
-    /// messenger's warning bar.
-    /// Coming next: kill or spare.
+    /// messenger's warning bar, and the choice: keep punching until he dies, or let go.
+    /// Both endings are built. The player gets control back at the very end.
     ///
     /// All characters are placeholder capsules. Their root object sits at their FEET.
     /// </summary>
@@ -33,6 +33,7 @@ namespace ApexSingularity.Systems
         public SubtitleBox subtitles;
         public PunchCounter punchCounter;
         public NotificationBar notificationBar;
+        public ChoicePrompt choicePrompt;
 
         [Header("Story lines")]
         public StoryLine womanHelpLine;
@@ -41,6 +42,18 @@ namespace ApexSingularity.Systems
         public StoryLine punchPromptLine;
         [Tooltip("The messenger's warning. The speaker field is the small header on the bar, for example NOTIFICATION.")]
         public StoryLine warningLine;
+        [Tooltip("Choice option, for example: Left click: Punch")]
+        public StoryLine punchChoiceLine;
+        [Tooltip("Choice option, for example: E: Let go")]
+        public StoryLine letGoChoiceLine;
+        [Tooltip("Ending: kill. The messenger's line (shown on the notification bar).")]
+        public StoryLine messengerKillLine;
+        [Tooltip("Ending: kill. Raaid's cold reply.")]
+        public StoryLine raaidKillLine;
+        [Tooltip("Ending: spare. The messenger's line (shown on the notification bar).")]
+        public StoryLine messengerSpareLine;
+        [Tooltip("Ending: spare. Raaid's cold reply.")]
+        public StoryLine raaidSpareLine;
 
         [Header("The snatch")]
         [Tooltip("Seconds of quiet rain before the woman starts walking.")]
@@ -90,6 +103,17 @@ namespace ApexSingularity.Systems
         [Tooltip("Quiet seconds after the player's punch, before the notification bar drops in.")]
         public float beforeWarningPause = 0.6f;
 
+        [Header("Kill or spare")]
+        [Tooltip("Total punches that kill the thief. 5 = two more after the player's first (see GamePlan, rule math).")]
+        public int killPunches = 5;
+        [Tooltip("Seconds Raaid takes to get up off the thief.")]
+        public float standUpSeconds = 0.5f;
+        [Tooltip("Where the thief runs to when he is spared (ground level).")]
+        public Vector3 thiefEscapeTarget = new Vector3(0f, 0f, -11f);
+
+        // Inner half-width of the alley (the builder uses 3). Keeps Raaid from standing inside a wall.
+        private const float HalfAlleyWidth = 2.3f;
+
         private struct SavedPose
         {
             public Vector3 position;
@@ -105,6 +129,7 @@ namespace ApexSingularity.Systems
         private Coroutine womanWalk;
         private GUIStyle hintStyle;
         private bool sceneEnded;
+        private bool thiefKilled;
 
         private void Awake()
         {
@@ -147,6 +172,8 @@ namespace ApexSingularity.Systems
                 subtitles.HidePrompt();
             }
             if (notificationBar != null) notificationBar.Hide();
+            if (choicePrompt != null) choicePrompt.Hide();
+            thief.gameObject.SetActive(true); // a spared thief is switched off when he escapes
 
             Restore(woman, womanStartPose);
             Restore(thief, thiefStartPose);
@@ -175,11 +202,12 @@ namespace ApexSingularity.Systems
             yield return PlaySitAndSecondPunch();
             yield return PlayPlayerPunch();
             yield return PlayWarning();
+            yield return PlayChoice();
+            yield return PlayEnding();
 
-            // The scene stops here. Raaid stays sitting and you cannot move him. You can still look around.
-            // Next patch: kill or spare.
+            // The scene is over. The player has control again and can walk around the empty alley.
             sceneEnded = true;
-            Debug.Log("[AlleyDirector] The warning is up. Punches counted: " + (punchCounter != null ? punchCounter.Landed : -1) + ". Press R to watch it again.");
+            Debug.Log("[AlleyDirector] Ending reached: " + (thiefKilled ? "KILL" : "SPARE") + ". Punches counted: " + (punchCounter != null ? punchCounter.Landed : -1) + ". Press R to watch it again.");
         }
 
         // ---------------------------------------------------------------- beat: the snatch
@@ -385,6 +413,148 @@ namespace ApexSingularity.Systems
             yield return new WaitForSeconds(2.0f);
         }
 
+        // ---------------------------------------------------------------- beat: kill or spare
+
+        // The player decides again and again: punch (the counter goes up) or let go. At killPunches he dies.
+        private IEnumerator PlayChoice()
+        {
+            thiefKilled = false;
+            while (true)
+            {
+                if (choicePrompt != null && punchChoiceLine != null && letGoChoiceLine != null)
+                {
+                    choicePrompt.Show(punchChoiceLine.text, letGoChoiceLine.text);
+                }
+
+                // Wait here, doing nothing, until one of the two buttons is pressed.
+                bool punch = false;
+                while (true)
+                {
+                    if (PunchButtonPressed()) { punch = true; break; }
+                    if (LetGoPressed()) break;
+                    yield return null;
+                }
+                if (choicePrompt != null) choicePrompt.Hide();
+
+                if (!punch) yield break; // spared
+
+                int landedAfterThisPunch = (punchCounter != null ? punchCounter.Landed : 0) + 1;
+                bool killing = landedAfterThisPunch >= killPunches;
+                yield return PunchFaceFromSeat(killing ? 2.0f : 1.2f); // the killing blow shakes the camera harder
+                yield return new WaitForSeconds(0.5f);
+
+                if (killing)
+                {
+                    thiefKilled = true;
+                    yield break;
+                }
+            }
+        }
+
+        // The two endings. Both end with the messenger's line, then Raaid's cold reply.
+        private IEnumerator PlayEnding()
+        {
+            if (thiefKilled)
+            {
+                // He stays down and does not move again. A long quiet beat first.
+                yield return new WaitForSeconds(1.2f);
+                yield return MessengerSays(messengerKillLine);
+                yield return RaaidSays(raaidKillLine);
+                yield return StandUpRaaid();
+            }
+            else
+            {
+                yield return StandUpRaaid();
+                yield return ThiefEscapes();
+                yield return new WaitForSeconds(0.6f);
+                yield return MessengerSays(messengerSpareLine);
+                yield return RaaidSays(raaidSpareLine);
+            }
+
+            if (notificationBar != null) notificationBar.Hide();
+            GiveControlBack();
+        }
+
+        // The notification bar is now her voice: the same bar, new words.
+        private IEnumerator MessengerSays(StoryLine line)
+        {
+            if (line == null) yield break;
+            if (notificationBar != null) notificationBar.Show(line.speaker, line.text, 0f);
+            yield return new WaitForSeconds(line.seconds);
+        }
+
+        private IEnumerator RaaidSays(StoryLine line)
+        {
+            if (line == null) yield break;
+            Say(line);
+            yield return new WaitForSeconds(line.seconds + 0.4f);
+        }
+
+        // Raaid gets off the thief and stands beside him, facing him.
+        private IEnumerator StandUpRaaid()
+        {
+            Vector3 body = thief.up;
+            body.y = 0f;
+            body = body.sqrMagnitude < 0.0001f ? Vector3.forward : body.normalized;
+
+            // Stand on whichever side of the body is nearer the middle of the alley.
+            Vector3 side = Vector3.Cross(Vector3.up, body).normalized;
+            if (Mathf.Abs((thief.position + side).x) > Mathf.Abs((thief.position - side).x)) side = -side;
+
+            Vector3 standPosition = thief.position + body * sitAlongBody + side * 1.3f;
+            standPosition.x = Mathf.Clamp(standPosition.x, -HalfAlleyWidth, HalfAlleyWidth);
+            standPosition.y = raaidStartPose.position.y;
+            Quaternion standRotation = Quaternion.LookRotation(FlatDirection(standPosition, thief.position), Vector3.up);
+
+            Vector3 fromPosition = raaid.position;
+            Quaternion fromRotation = raaid.rotation;
+            float progress = 0f;
+            while (progress < 1f)
+            {
+                progress = Mathf.Clamp01(progress + Time.deltaTime / standUpSeconds);
+                float eased = progress * progress * (3f - 2f * progress);
+                raaid.position = Vector3.Lerp(fromPosition, standPosition, eased);
+                raaid.rotation = Quaternion.Slerp(fromRotation, standRotation, eased);
+                yield return null;
+            }
+        }
+
+        // The spared thief scrambles to his feet and runs out of the alley, never looking back.
+        private IEnumerator ThiefEscapes()
+        {
+            Quaternion fromRotation = thief.rotation;
+            Quaternion toRotation = Quaternion.LookRotation(FlatDirection(thief.position, thiefEscapeTarget), Vector3.up);
+            Vector3 fromPosition = thief.position;
+            Vector3 toPosition = new Vector3(fromPosition.x, 0f, fromPosition.z);
+
+            // Back up onto his feet.
+            float progress = 0f;
+            while (progress < 1f)
+            {
+                progress = Mathf.Clamp01(progress + Time.deltaTime / 0.6f);
+                float eased = progress * progress * (3f - 2f * progress);
+                thief.rotation = Quaternion.Slerp(fromRotation, toRotation, eased);
+                thief.position = Vector3.Lerp(fromPosition, toPosition, eased);
+                yield return null;
+            }
+
+            // Then run.
+            while (FlatDistance(thief.position, thiefEscapeTarget) > 0.1f)
+            {
+                MoveToward(thief, thiefEscapeTarget, thiefRunSpeed);
+                yield return null;
+            }
+            thief.gameObject.SetActive(false);
+        }
+
+        // The cutscene is over. Put the walking controls back, so the player can look around and move.
+        private void GiveControlBack()
+        {
+            CharacterController controller = raaid.GetComponent<CharacterController>();
+            if (controller != null) controller.enabled = true;
+            raaidMotor.enabled = true;
+        }
+
         // Punch the thief's face while sitting on him: the fist flies to the face, impact, fist returns.
         // The fist aims at the face wherever it ended up. shakeScale 1 is a normal hit.
         private IEnumerator PunchFaceFromSeat(float shakeScale)
@@ -408,6 +578,16 @@ namespace ApexSingularity.Systems
 
             Gamepad pad = Gamepad.current;
             return pad != null && pad.buttonWest.wasPressedThisFrame;
+        }
+
+        // E on the keyboard, or the south button on a gamepad (A on an Xbox controller).
+        private static bool LetGoPressed()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.eKey.wasPressedThisFrame) return true;
+
+            Gamepad pad = Gamepad.current;
+            return pad != null && pad.buttonSouth.wasPressedThisFrame;
         }
 
         // The whole game freezes for a split second at the moment of impact. It makes a punch feel heavy.
@@ -518,7 +698,7 @@ namespace ApexSingularity.Systems
             }
             hintStyle.fontSize = Mathf.Max(12, Screen.height / 60);
             string hint = "R = replay the scene   Esc = free the mouse";
-            if (sceneEnded) hint += "\nEnd of what is built so far. Kill or spare comes in the next patch.";
+            if (sceneEnded) hint += "\nThe Alley prototype is complete: both endings are in. WASD to walk around.";
             GUI.Label(new Rect(12f, 8f, Screen.width * 0.8f, hintStyle.fontSize * 4f), hint, hintStyle);
         }
     }

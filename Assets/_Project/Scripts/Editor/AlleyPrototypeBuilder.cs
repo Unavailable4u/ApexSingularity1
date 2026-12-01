@@ -14,7 +14,7 @@ namespace ApexSingularity.EditorTools
     /// <summary>
     /// One-click builder for "The Alley" prototype scene:
     /// T-101 blockout (rainy dead-end alley), T-102 capsule placeholders, T-103 camera and control,
-    /// and T-104: the woman, the purse, the fist and the scene director (the snatch, the bump, both story punches, the player's punch, the messenger's warning bar).
+    /// and T-104: the woman, the purse, the fist and the scene director (the snatch, the bump, both story punches, the player's punch, the messenger's warning bar, kill or spare).
     /// Why a script: it is repeatable, reviewable in Git, and a beginner does not have to place
     /// 30 objects by hand. Run it again any time to rebuild the scene from scratch.
     /// Menu: Apex Singularity > Build Alley Prototype
@@ -200,6 +200,7 @@ namespace ApexSingularity.EditorTools
             SubtitleBox subtitles = directorObject.AddComponent<SubtitleBox>();
             PunchCounter punchCounter = directorObject.AddComponent<PunchCounter>();
             NotificationBar notificationBar = directorObject.AddComponent<NotificationBar>();
+            ChoicePrompt choicePrompt = directorObject.AddComponent<ChoicePrompt>();
             AlleyDirector director = directorObject.AddComponent<AlleyDirector>();
             director.raaid = raaid.transform;
             director.raaidMotor = motor;
@@ -211,11 +212,19 @@ namespace ApexSingularity.EditorTools
             director.subtitles = subtitles;
             director.punchCounter = punchCounter;
             director.notificationBar = notificationBar;
+            director.choicePrompt = choicePrompt;
             director.womanHelpLine = MakeLine("Line_Woman_Help", "Woman", "Help!", 2.5f);
             director.womanHelpAgainLine = MakeLine("Line_Woman_Help_Again", "Woman", "Somebody, please! Help!", 3f);
             director.punchPromptLine = MakeLine("Line_Prompt_Punch", "", "Left click to punch", 0f);
             // Seconds 0 = the bar stays on screen. The speaker is the small header on the bar.
             director.warningLine = MakeLine("Line_Warning_Two_More", "NOTIFICATION", "Warning: two more punches and he will die.", 0f);
+            director.punchChoiceLine = MakeLine("Line_Choice_Punch", "", "Left click: Punch", 0f);
+            director.letGoChoiceLine = MakeLine("Line_Choice_Let_Go", "", "E: Let go", 0f);
+            // Endings (GamePlan section 5). Seconds = how long the scene waits after the line appears.
+            director.messengerKillLine = MakeLine("Line_Messenger_Kill", "MESSENGER", "Now you have to wash your hands again.", 3f);
+            director.raaidKillLine = MakeLine("Line_Raaid_Kill", "Raaid", "Annoying.", 1.5f);
+            director.messengerSpareLine = MakeLine("Line_Messenger_Spare", "MESSENGER", "What got into you today that you spared him?", 3f);
+            director.raaidSpareLine = MakeLine("Line_Raaid_Spare", "Raaid", "Nothing.", 1.5f);
 
             // ---------- Save ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -228,6 +237,7 @@ namespace ApexSingularity.EditorTools
                 "Prototype_Alley is built and saved.\n\n" +
                 "Press the Play button at the top of Unity to try it.\n" +
                 "The scene starts by itself: watch the beating, then click to throw your own punch.\n" +
+                "Then choose: left click = punch again (5 total kills him), E = let go.\n" +
                 "R = replay, W A S D = move (after the scene), Shift = run, mouse = look, Esc = free the mouse.",
                 "OK");
         }

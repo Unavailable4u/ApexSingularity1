@@ -2,6 +2,21 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02 (night, even later): Alley beat 8, kill or spare
+**Done**
+- Owner played patch 5 (warning bar): works.
+- Asked the owner how to spare. Chosen: an on-screen choice of two boxes. New `ChoicePrompt` draws "Left click: Punch" and "E: Let go". It comes back after every punch until the thief dies at 5 or the player lets go.
+- Kill: the killing blow shakes the camera harder, a quiet beat, then the messenger's line on the notification bar (same bar, new words, no second slide-in) and Raaid's reply.
+- Spare: Raaid stands up, the thief gets up and runs out of the alley and is switched off, then the messenger and Raaid speak.
+- After both endings Raaid stands beside the body and the player gets WASD back.
+- Six new story line files for the choice and the endings. R replays everything, including bringing back a spared thief.
+
+**Learned**
+- A character that runs away by script can simply be switched off at the end (`SetActive(false)`), and the replay switches him back on.
+
+**Next**
+- Play both endings, then the playtest (T-111).
+
 ## 2026-12-02 (night, later): Alley beat 7, the messenger's warning bar
 **Done**
 - New `NotificationBar` (namespace `ApexSingularity.UI`): a Solo Leveling style panel with a glowing blue frame that slides in from the top of the screen and stays. Placeholder drawing with OnGUI, like the subtitles.

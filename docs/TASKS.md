@@ -25,12 +25,12 @@ T-101 to T-103 are built in one click by `Assets/_Project/Scripts/Editor/AlleyPr
 - [x] **T-102 Placeholders:** capsules for Raaid, the thief and the woman
 - [x] **T-103 Camera and control:** a simple third-person camera and movement. Camera is over-the-shoulder (D-014). Scripts: `PlayerMotor`, `ThirdPersonCamera`
 - [x] **T-104a The snatch:** woman walks, thief grabs the purse and runs, she falls and shouts "Help!". Played in Unity and works (`AlleyDirector`)
-- [ ] **T-104b The bump and story punches:** the thief bumps Raaid, two scripted punches, he drops the purse, Raaid sits on him. Then control passes to the player (see `docs/ALLEY_SCENE.md`). Done and played: bump, story punch 1, purse drop, Raaid sits on him, story punch 2. Control is handed to the player in T-105
-- [ ] **T-105 Player punch:** one punch lands, the punch counter shows 3 landed. Written, not yet run in Unity (`PunchCounter`, `AlleyDirector`)
-- [ ] **T-106 Warning bar:** a notification bar (Solo Leveling style) warns that two more punches will kill him. Written, not yet run in Unity (`NotificationBar`, `Line_Warning_Two_More`)
-- [ ] **T-107 Kill or spare:** at 5 total punches the thief dies. The player can instead spare him. (How the player chooses to spare is a design decision to make with the owner.)
+- [x] **T-104b The bump and story punches:** the thief bumps Raaid, two scripted punches, he drops the purse, Raaid sits on him. Then control passes to the player (see `docs/ALLEY_SCENE.md`). Done and played: bump, story punch 1, purse drop, Raaid sits on him, story punch 2. Control is handed to the player in T-105
+- [x] **T-105 Player punch:** one punch lands, the punch counter shows 3 landed. Played in Unity and works (`PunchCounter`, `AlleyDirector`)
+- [x] **T-106 Warning bar:** a notification bar (Solo Leveling style) warns that two more punches will kill him. Played in Unity and works (`NotificationBar`, `Line_Warning_Two_More`)
+- [ ] **T-107 Kill or spare:** at 5 total punches the thief dies. The player can instead spare him. Decided with the owner: on-screen choice, "Left click: Punch" or "E: Let go". Written, not yet run in Unity (`ChoicePrompt`, `AlleyDirector`)
 - [ ] **T-108 Messenger window:** a simple window showing her lines, typed out
-- [ ] **T-109 Outcomes:** kill: she says *"Now you have to wash your hands again."* and he says *"Annoying."* Spare: she says *"What got into you today that you spared him?"* and he says *"Nothing."*
+- [ ] **T-109 Outcomes:** (the lines and the two endings are in patch 6, not yet run; the messenger still uses the plain notification bar until T-108) kill: she says *"Now you have to wash your hands again."* and he says *"Annoying."* Spare: she says *"What got into you today that you spared him?"* and he says *"Nothing."*
 - [ ] **T-110 Data:** messenger lines stored as ScriptableObjects, not hard-coded
 - [ ] **T-111 Playtest:** play it five times. Write what feels good and bad in `DEVLOG.md`
 
