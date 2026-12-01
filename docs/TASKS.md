@@ -36,6 +36,16 @@ T-101 to T-103 are built in one click by `Assets/_Project/Scripts/Editor/AlleyPr
 
 Acceptance: the whole scene plays start to finish with both endings, no errors in the Console.
 
+## Phase 1b: Stand-in humanoid and feel (D-017)
+Goal: replace the capsules with a mannequin and real animations, then judge how the alley feels.
+
+- [ ] **T-112 Mixamo files:** make the repo private, download the mannequin and Idle, Walk, Run, Punch, import them, run **Apex Singularity > Setup Mixamo Files** (steps: `docs/MIXAMO_STEPS.md`)
+- [ ] **T-113 Mannequin in the alley:** swap the capsules for the mannequin (Raaid, thief, woman in different colours) with Idle, Walk, Run
+- [ ] **T-114 Punch animation:** play the punch clip for all three punches
+- [ ] **T-115 Fall and get up:** Mixamo fall, sit and get-up clips for the thief, the woman and the endings
+- [ ] **T-116 Sound:** rain, footsteps, the hit, a blood splash for the kill ending
+- [ ] **T-117 Playtest the feel:** play five times, write what feels good and bad in `DEVLOG.md` (this is T-111)
+
 ## Backlog
 - Guided Day scenes 2 to 11 (the purse, the long way, the buyer, the checkpoint, the wetlands, the tail, the wash, the workshop, the control room, dinner and sleep)
 - The cold-open wake-up and pool jump (first person), then the rewind
@@ -43,4 +53,3 @@ Acceptance: the whole scene plays start to finish with both endings, no errors i
 - Raaid cutscene face and the 28-year-old version
 - Messenger voice (text first, voice later)
 - Chapter 2 prototype slice: the Grey Coat scene, one Meher scene with the choice, a cut-down Night the Pins Fell
-- Set up Mixamo animations for the placeholder character

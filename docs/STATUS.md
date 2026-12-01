@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-02 (night)
+**Last updated:** 2026-12-03 (early morning)
 
 ## Summary
 Pre-production. The game is called **Apex Singularity**. The story is drafted, the art direction is chosen, the Unity project exists and is on GitHub with LFS. There is **no game code of our own yet** (the only scripts are from Unity's template).
@@ -27,12 +27,13 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 
 ## Next
 1. Make the GitHub repo private.
-2. Apply the patch 7 file (prompt position fix and typed-out messenger text), run **Apex Singularity > Build Alley Prototype** again, play the SPARE ending too, tell Claude what you saw, commit everything with `git add -A`.
-3. Then: the playtest (T-111) and the Guided Day scenes.
+2. Apply the patch 8 file, then follow `docs/MIXAMO_STEPS.md` (T-112): download the mannequin and four animations, drop them in Unity, run **Apex Singularity > Setup Mixamo Files**, commit and push.
+3. Then Claude swaps the capsules for the mannequin (T-113) and adds the punch, fall and get-up animations, then sound.
+4. After that: the proper Raaid model on the same Humanoid skeleton (D-015, D-017).
 4. Side track, later: rebuild the Raaid face and body properly (D-015).
 
 ## Problems and blockers
-- **The GitHub repo is public**, but the plan says private. Anyone can read the story, concept art and asset log. Fix in GitHub: Settings, General, Danger Zone, Change visibility.
+- **The GitHub repo is public**, but the plan says private. Anyone can read the story, concept art and asset log, and Mixamo files must not be handed out (D-018). **Make it private BEFORE adding the Mixamo files.** GitHub: Settings, General, Danger Zone, Change visibility.
 - About 148 MB of tutorial videos are still in Git history (commit 1) even though the files are removed. Harmless for now. Optional fix: rewrite history while the repo is tiny (needs a force push, ask first).
 - Unity template content still sits in `Assets/` (see `CONVENTIONS.md`).
 - The scripts could not be test-compiled in Unity by the assistant. Any red error in the Unity Console after the first open should be sent back for a fix.

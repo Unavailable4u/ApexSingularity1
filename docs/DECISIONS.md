@@ -20,6 +20,8 @@ Do not reopen a decision without a reason. Add a new row when something is decid
 | D-014 | 2026-12-02 | The alley prototype uses a **third-person, over-the-shoulder camera throughout** | Owner accepted the recommendation. Simplest to build and easy to change later. The cold-open first-person question (26) stays open. |
 | D-015 | 2026-12-02 | **Build the alley with capsule placeholders first.** The proper Raaid model is built after the alley plays, as a side track | Prove the game feel before spending weeks on art. The face base (Meshy) waits in `art/blender/`. |
 | D-016 | 2026-12-02 | The alley cutscene is scripted with a **C# coroutine director** (`AlleyDirector`), not Unity Timeline, for the prototype | A beginner can read and change it, it shows clearly in Git, and it needs no clicking in the editor. Timeline can replace it later if we want. |
+| D-017 | 2026-12-02 | Replace the alley capsules with a **Mixamo mannequin (Y Bot) on a Humanoid rig**, with Mixamo animations, BEFORE building the real Raaid | Feel comes from animation, sound and timing, not model detail. The real Raaid is built later on the same Humanoid skeleton, so the animations carry over. Steps in `MIXAMO_STEPS.md`. |
+| D-018 | 2026-12-02 | The **GitHub repo must be private** before Mixamo files go in | Mixamo terms allow use in a game but not handing out the raw files. A public repo hands them out. |
 
 ## Pending
 - Camera in the cold-open wake-up scene (question 26). The alley itself is settled, see D-014.

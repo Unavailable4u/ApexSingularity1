@@ -2,6 +2,20 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-03 (early morning): Plan the stand-in character
+**Done**
+- Owner confirmed patch 7 works and asked what to build next. Agreed order: stand-in mannequin with real animations first, then sound, then the real Raaid on the same Humanoid skeleton (D-017).
+- Checked Mixamo's terms: free to use in a game, but the raw files must not be handed out. So the repo has to be private first (D-018).
+- Wrote `docs/MIXAMO_STEPS.md` and the one-click tool `MixamoSetup` (menu: Apex Singularity > Setup Mixamo Files). It sets the Humanoid rig, names each clip after its file, makes Idle, Walk and Run loop, and bakes root motion so animations do not drift the body.
+- Added Phase 1b tasks (T-112 to T-117).
+
+**Learned**
+- Mixamo names every clip "mixamo.com". Renaming the clip after its file keeps things findable.
+- "Without Skin" is for animations only. Download the character once, with skin, in T-pose.
+
+**Next**
+- Owner downloads and imports the Mixamo files (T-112). Then the capsules become mannequins (T-113).
+
 ## 2026-12-02 (3 am): Prompt fix and typed-out messenger text
 **Done**
 - Owner played patch 6. The kill ending runs to the end (Console shows Ending reached: KILL). Owner reported that the "Left click to punch" text sometimes sits in the far left corner instead of the middle.
