@@ -17,8 +17,10 @@ Do not reopen a decision without a reason. Add a new row when something is decid
 | D-011 | 2026-12-02 | The game is titled **Apex Singularity**. **Raaid** stays the protagonist's name | Owner's choice. Code namespaces use `ApexSingularity.*`. |
 | D-012 | 2026-12-02 | Unity's **tutorial content and Tutorial Framework package are removed** | About 190 MB of videos went into normal Git (not LFS) and nothing uses them. |
 | D-013 | 2026-12-02 | Keep the **official Unity `.gitignore` and `.gitattributes`**, plus a short additions block | They are more complete than the old scaffold versions. Only the gaps were added (webm, kra, glb, flac; editor and OS files). |
+| D-014 | 2026-12-02 | The alley prototype uses a **third-person, over-the-shoulder camera throughout** | Owner accepted the recommendation. Simplest to build and easy to change later. The cold-open first-person question (26) stays open. |
+| D-015 | 2026-12-02 | **Build the alley with capsule placeholders first.** The proper Raaid model is built after the alley plays, as a side track | Prove the game feel before spending weeks on art. The face base (Meshy) waits in `art/blender/`. |
 
 ## Pending
-- Camera in the opening (question 26).
+- Camera in the cold-open wake-up scene (question 26). The alley itself is settled, see D-014.
 - Language (question 27).
 - Jackets in the concept art versus the hoodie, mask and glasses getup (question 32).

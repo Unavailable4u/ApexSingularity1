@@ -1663,7 +1663,7 @@ L. **Time.** [PROPOSED from your ages] Raaid-1 is 22 in Edition 1 and 28 in Chap
 
 ### Production
 25. **Art style:** [ANSWERED] **Stylised** (section 13).
-26. **Camera:** first-person only in the opening, then third-person?
+26. **Camera:** first-person only in the opening, then third-person? [PARTLY SETTLED 2026-12-02: the alley prototype uses third-person over-the-shoulder throughout. Still open: whether the cold-open wake-up scene is first-person.]
 27. **Language:** English, Bengali, or both?
 28. **Your PC specs.** [ANSWERED] Ryzen 7 7730U, 16 GB RAM, integrated Radeon graphics, 477 GB (about 174 GB free). A friend's **RTX 5060** PC is available for rendering. See section 13.
 29. **Team:** solo, small team, or hiring later?

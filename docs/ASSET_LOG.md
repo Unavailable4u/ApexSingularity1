@@ -7,6 +7,7 @@ Every outside or AI-generated asset goes here, with its source and terms. This i
 | Raaid-1 concept art (22 and 28) | `art/concept/raaid/` | Gemini image generation | | The visual target for the stylised model |
 | Realistic reference image | `art/reference/` | Gemini image generation | | Used only for Tripo tests |
 | Tripo test meshes (H2.5 and H3.5 previews) | Not in the repo | Tripo AI, free tier | Reported as non-commercial by some sources and CC BY 4.0 with credit by Tripo's own blog. Read Tripo's current terms before any public release. | Tests only. Not final |
+| Raaid-1 face base, age 22, untextured | `art/blender/raaid_22_face_base.blend` | Meshy AI (original name `Meshy_AI_Curly_Haired_Sentinel_20261201_generate.blend`) | Not verified. I believe the free tier needs credit (CC BY 4.0) and paid plans differ. Read Meshy's current terms before any public release. | A base to rebuild from, not a final asset (D-004). Needs retopology before rigging |
 | Mixamo animations | (not added yet) | Adobe Mixamo | | |
 | Unity 6 starter template content (scene, robot, sounds, textures, `ThirdPersonController`) | `Assets/` root (`SourceFiles`, `Prefabs`, `Audio`, `Materials`, `Skyboxes`) | Unity project template | Unity template content; check Unity's terms before release | Came with the new project. Sandbox only. Tutorial videos were removed 2026-12-02 |
 
