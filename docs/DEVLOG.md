@@ -2,6 +2,21 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-03 (morning): Invisible mannequins
+**Done**
+- Owner ran the builder and pressed Play: the alley, the rain and the subtitles worked, but Raaid, the thief and the woman were not drawn.
+- Cause found in the files: `Char_Mannequin.fbx` is a skeleton only. Its Humanoid skeleton list has no mesh node, and the saved scene has no size or material changes on the mannequins (the builder only records those when it finds a mesh). The characters existed and animated, but there was nothing to draw.
+- New `MannequinBlockBody` (editor script): when the model has no mesh, it puts simple capsules, spheres and boxes on the bones (pelvis, torso, head with a nose, arms, hands, legs, feet). The blocks follow the animations. Sizes are fractions of the hips-to-head distance, so any file scale works. No colliders on the blocks.
+- The builder calls it only when the model has no renderers, and logs a yellow warning in the Console. If the character is later downloaded WITH skin, the real mesh is used and the blocks are skipped by themselves.
+- The builder now sets up the Animator and Avatar before measuring and scaling, because the blocks need the Avatar to find the bones.
+
+**Learned**
+- A character with an Animator and a Humanoid Avatar can look perfect in the Inspector and still draw nothing if the file has no mesh.
+- Reading the saved scene file (what the builder recorded as changed) is a quick way to tell what it found.
+
+**Next**
+- Owner runs the builder again and checks the look (T-113). Optional: re-download Y Bot from Mixamo WITH skin to get the real mesh. Then the punch animation (T-114).
+
 ## 2026-12-03 (4 am): Mannequins in the alley
 **Done**
 - Owner made the repo private, downloaded the Mixamo mannequin and four animations, ran the setup tool and pushed. Checked the `.meta` files: all four clips are named after their files, Idle, Walk and Run loop, Humanoid is set (T-112).

@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-03 (early morning)
+**Last updated:** 2026-12-03 (morning)
 
 ## Summary
 Pre-production. The game is called **Apex Singularity**. The story is drafted, the art direction is chosen, the Unity project exists and is on GitHub with LFS. There is **no game code of our own yet** (the only scripts are from Unity's template).
@@ -28,7 +28,7 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 
 ## Next
 1. Make the GitHub repo private.
-2. Apply the patch 9 file, run **Apex Singularity > Build Alley Prototype**, press Play, send a screenshot of how the mannequins look (T-113). The sitting pose will look stiff on purpose until T-115.
+2. Apply the patch 10 file, run **Apex Singularity > Build Alley Prototype**, press Play, send a screenshot of how the mannequins look (T-113). They are block people in three colours (Raaid grey, thief red, woman purple) for now, because `Char_Mannequin.fbx` has no mesh (skeleton only). The sitting pose will look stiff on purpose until T-115. Optional: re-download Y Bot WITH skin (T-113b).
 3. Then Claude adds the punch animation (T-114), fall and get-up animations (T-115), then sound (T-116).
 4. After that: the proper Raaid model on the same Humanoid skeleton (D-015, D-017).
 4. Side track, later: rebuild the Raaid face and body properly (D-015).

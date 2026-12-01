@@ -314,6 +314,30 @@ namespace ApexSingularity.EditorTools
             body.transform.localRotation = Quaternion.identity;
             body.transform.localScale = Vector3.one;
 
+            // The Animator comes with a Humanoid file. If it is missing, add one and give it the file's Avatar.
+            Animator animator = body.GetComponent<Animator>();
+            if (animator == null) animator = body.AddComponent<Animator>();
+            if (animator.avatar == null)
+            {
+                foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(MannequinPath))
+                {
+                    Avatar avatar = asset as Avatar;
+                    if (avatar != null) animator.avatar = avatar;
+                }
+            }
+
+            // A skeleton-only file (downloaded from Mixamo without the mesh) has nothing to draw, so the
+            // characters would be invisible. Give it simple blocks on the bones. A real mesh skips this.
+            if (body.GetComponentsInChildren<Renderer>().Length == 0)
+            {
+                Debug.LogWarning("[Builder] " + MannequinPath + " has no mesh (skeleton only). Using a simple block body instead. Download the character from Mixamo WITH skin to get the real Y Bot.");
+                if (!MannequinBlockBody.Add(body, animator))
+                {
+                    UnityEngine.Object.DestroyImmediate(body);
+                    return null; // the caller falls back to capsules
+                }
+            }
+
             // Fit the size: the file may come in at any scale, so measure it and scale to the wanted height.
             Bounds bounds = MeasureBounds(body);
             if (bounds.size.y > 0.01f)
@@ -332,17 +356,6 @@ namespace ApexSingularity.EditorTools
                 renderer.sharedMaterials = materials;
             }
 
-            // The Animator comes with a Humanoid file. If it is missing, add one and give it the file's Avatar.
-            Animator animator = body.GetComponent<Animator>();
-            if (animator == null) animator = body.AddComponent<Animator>();
-            if (animator.avatar == null)
-            {
-                foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(MannequinPath))
-                {
-                    Avatar avatar = asset as Avatar;
-                    if (avatar != null) animator.avatar = avatar;
-                }
-            }
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false; // our scripts move the character, the animation only moves the limbs
             return body;

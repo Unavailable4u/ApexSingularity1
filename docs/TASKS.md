@@ -40,7 +40,8 @@ Acceptance: the whole scene plays start to finish with both endings, no errors i
 Goal: replace the capsules with a mannequin and real animations, then judge how the alley feels.
 
 - [x] **T-112 Mixamo files:** make the repo private, download the mannequin and Idle, Walk, Run, Punch, import them, run **Apex Singularity > Setup Mixamo Files** (steps: `docs/MIXAMO_STEPS.md`)
-- [ ] **T-113 Mannequin in the alley:** swap the capsules for the mannequin (Raaid, thief, woman in different colours) with Idle, Walk, Run. Written (patch 9), not yet run in Unity (`LocomotionAnimator`, builder, `AC_Mannequin`)
+- [ ] **T-113 Mannequin in the alley:** swap the capsules for the mannequin (Raaid, thief, woman in different colours) with Idle, Walk, Run. Patch 9 ran but the characters were invisible (the FBX has no mesh). Patch 10 adds a block body on the skeleton (`MannequinBlockBody`). Owner to rebuild and check (`LocomotionAnimator`, builder, `AC_Mannequin`)
+- [ ] **T-113b (optional) Real mannequin mesh:** re-download Y Bot from Mixamo WITH skin (FBX for Unity, T-pose), replace `Char_Mannequin.fbx` in Unity, run **Setup Mixamo Files**, rebuild. The builder then uses the real mesh by itself
 - [ ] **T-114 Punch animation:** play the punch clip for all three punches
 - [ ] **T-115 Fall and get up:** Mixamo fall, sit and get-up clips for the thief, the woman and the endings
 - [ ] **T-116 Sound:** rain, footsteps, the hit, a blood splash for the kill ending

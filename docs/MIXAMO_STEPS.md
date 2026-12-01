@@ -8,7 +8,7 @@ Mixamo lets you use its characters and animations inside your game, but you may 
 ## Download from mixamo.com (free Adobe account)
 1. Sign in at mixamo.com.
 2. Characters tab: pick the grey mannequin **Y Bot** (any plain mannequin is fine). Do not pick a real-looking or branded character.
-3. Click Download (top right). Format: **FBX for Unity (.fbx)**. Pose: **T-pose**. Download. Rename the file to `Char_Mannequin.fbx`.
+3. Click Download (top right). Format: **FBX for Unity (.fbx)**. Pose: **T-pose**. Download. Rename the file to `Char_Mannequin.fbx`. (The character is downloaded WITH its body. "Without Skin" is only for the animations in step 4. A character file of only about 300 KB is a bare skeleton with no body.)
 4. Animations tab. For each animation below: search the word, click one you like, tick **In Place** if the box exists, click Download. Format **FBX for Unity (.fbx)**, Skin **Without Skin**, Frames per second **30**, Keyframe Reduction **none**. Rename the file as shown.
 
 | Search for | Rename the file to | Notes |
