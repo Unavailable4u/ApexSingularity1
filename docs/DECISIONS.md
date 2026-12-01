@@ -1,0 +1,21 @@
+# Decisions
+
+Do not reopen a decision without a reason. Add a new row when something is decided.
+
+| ID | Date | Decision | Why |
+|---|---|---|---|
+| D-001 | 2026-12-01 | Art style is **stylised**, based on the concept art | Matches the owner's concept art. Cheaper to build. Fits the laptop. |
+| D-002 | 2026-12-01 | Engine is **Unity (URP, C#)** | Laptop has integrated graphics. Unreal needs far more. Timeline and Cinemachine suit cutscenes and recaps. |
+| D-003 | 2026-12-01 | Modelling in **Blender** | Free and standard. |
+| D-004 | 2026-12-01 | Tripo AI meshes are for **tests only** | Realistic output is too heavy and not our style. Terms need checking for any public release. |
+| D-005 | 2026-12-01 | Work on the **laptop**. Use the friend's **RTX 5060 PC** for renders and quality checks | Hardware limits. |
+| D-006 | 2026-12-01 | Project is **hobby, non-commercial** for now | Owner's statement. Re-check every asset's terms if this changes. |
+| D-007 | 2026-12-01 | Raaid-1 is **22 and clean-shaven in Edition 1**, **28 with a beard in Chapter 2** | Owner's concept art and correction. |
+| D-008 | 2026-12-01 | Chapter 2 starts about **six years** after Edition 1 | Follows from the ages 22 and 28. Needs the owner's confirmation (question L). |
+| D-009 | 2026-12-01 | Source control is **Git with Git LFS** on a **private** GitHub repo | Unity projects need LFS for big files. |
+| D-010 | 2026-12-01 | Younger Raaid models (8 to about 16) are **deferred** | Owner will decide later. Scenes can use shadow, silhouette or voice-over meanwhile. |
+
+## Pending
+- Camera in the opening (question 26).
+- Language (question 27).
+- Jackets in the concept art versus the hoodie, mask and glasses getup (question 32).
