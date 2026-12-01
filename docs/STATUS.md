@@ -1,9 +1,9 @@
 # Project Status
 
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-02
 
 ## Summary
-Pre-production. The story is drafted, the art direction is chosen, and the tools are installed. There is **no game code yet**.
+Pre-production. The game is called **Apex Singularity**. The story is drafted, the art direction is chosen, the Unity project exists and is on GitHub with LFS. There is **no game code of our own yet** (the only scripts are from Unity's template).
 
 ## Done
 - Story: Edition 1 and Chapter 2 drafted in `GamePlan.md`.
@@ -12,22 +12,26 @@ Pre-production. The story is drafted, the art direction is chosen, and the tools
 - Tools installed: Unity Hub and Unity Editor (6.6), Blender.
 - Tripo AI test meshes made (not final, not in the repo).
 - This repo scaffold.
+- Unity project created, pushed to GitHub with Git LFS (all LFS-pattern files verified as pointers).
+- 2026-12-02 cleanup: Unity tutorial content removed, ignore and LFS rules completed, `_Project` folders created, game renamed.
 
 ## In progress
-- Creating the Unity project and the GitHub repo (`SETUP.md`).
+- Applying the 2026-12-02 cleanup and opening the project in Unity for the first time after it.
 
 ## Next
-1. Create the Unity project (3D URP) and copy this scaffold into it.
-2. Set up Git, Git LFS and GitHub.
+1. Make the GitHub repo private.
+2. Open in Unity, check the Console, commit the regenerated files.
 3. Build "The Alley" prototype (`TASKS.md`, Phase 1).
 
 ## Problems and blockers
-- None recorded yet.
+- **The GitHub repo is public**, but the plan says private. Anyone can read the story, concept art and asset log. Fix in GitHub: Settings, General, Danger Zone, Change visibility.
+- About 148 MB of tutorial videos are still in Git history (commit 1) even though the files are removed. Harmless for now. Optional fix: rewrite history while the repo is tiny (needs a force push, ask first).
+- Unity template content still sits in `Assets/` (see `CONVENTIONS.md`).
 
 ## Tool versions (fill in)
-- Unity: 6.6 (6000.6.11f1) as shown in the Hub. Confirm the installed version.
+- Unity: 6000.6.11f1 (from `ProjectSettings/ProjectVersion.txt`).
 - Blender: (version?)
-- Git / Git LFS: (not installed yet?)
+- Git / Git LFS: installed (LFS verified working in the repo).
 
 ## Hardware
 - Laptop: IdeaPad Slim 3 15ABR8, Ryzen 7 7730U, integrated Radeon graphics, 16 GB RAM (13.8 GB usable), about 174 GB free.

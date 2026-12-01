@@ -2,6 +2,22 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02: Repo cleanup and rename
+**Done**
+- Cloned and audited the repo. LFS works: all 54 LFS-pattern files are pointers.
+- Found 21 tutorial `.webm` videos (about 190 MB) committed as normal Git blobs, because the Unity `.gitattributes` has no `.webm` rule. Nothing referenced them (checked by GUID), so removed `Assets/Tutorials` and the Tutorial Framework package.
+- Added the missing rules (webm, kra, glb, flac in LFS; editor and OS files ignored). Kept the official Unity files otherwise.
+- Named the game **Apex Singularity**. Raaid stays the character. Updated docs, namespaces and the Unity product name.
+- Created the `_Project` folder tree.
+- Noted that the repo is public although the plan says private.
+
+**Learned**
+- A new file type needs an LFS rule before the first commit, or it stays in history.
+- Unity's starter template adds sample content and tutorials to a new project.
+
+**Next**
+- Make the repo private, open Unity once, commit regenerated files, then start T-101.
+
 ## 2026-12-01: Planning and setup
 **Done**
 - Drafted Edition 1 and Chapter 2 in the game plan.

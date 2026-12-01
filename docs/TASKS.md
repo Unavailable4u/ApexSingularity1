@@ -7,11 +7,13 @@ Mark a task `[x]` when done. Put new ideas in the Backlog. Keep this file short 
 - [x] Install Blender
 - [x] Write the game plan and choose the art style and engine
 - [x] Create this repo scaffold
-- [ ] Install Git for Windows (or GitHub Desktop) and make a GitHub account
-- [ ] Create the Unity project (3D URP) named `RaaidProto` in `D:\Unity\Projects\`
-- [ ] Copy this scaffold into the project folder and run `tools/create_unity_folders.ps1`
-- [ ] Check Unity settings: Visible Meta Files and Force Text (see `SETUP.md`)
-- [ ] `git init`, `git lfs install`, first commit, push to a private GitHub repo
+- [x] Install Git for Windows (or GitHub Desktop) and make a GitHub account
+- [x] Create the Unity project (3D URP). Done; Unity added its starter template content
+- [x] Copy this scaffold into the project folder and create the `_Project` folders (folders created by the 2026-12-02 patch)
+- [x] Check Unity settings: Visible Meta Files and Force Text (Force Text verified; `.meta` files are present)
+- [x] `git init`, `git lfs install`, first commit, push to GitHub (LFS verified working)
+- [ ] **Make the GitHub repo private.** It is currently public (see `STATUS.md`)
+- [ ] Open the project in Unity once after applying the 2026-12-02 patch. Fix any Console errors, then commit the changed `Packages/packages-lock.json` and the new folder `.meta` files
 - [ ] Quick performance test: a scene with about 30 boxes and some lights runs smoothly on the laptop
 
 ## Phase 1: "The Alley" prototype

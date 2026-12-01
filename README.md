@@ -1,4 +1,4 @@
-# Raaid (working title)
+# Apex Singularity
 
 A cinematic, story-driven 3D game saga about a man who wants to be left alone, in a world that won't leave him alone. Hobby, non-commercial project.
 

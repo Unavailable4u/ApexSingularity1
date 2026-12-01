@@ -11,14 +11,14 @@ Follow the steps in order. If anything fails, copy the exact error text and show
 ## 2. Create the Unity project FIRST
 1. Open Unity Hub, go to **Projects**, then **New project**.
 2. Pick the **3D (URP)** template (it may be called "Universal 3D").
-3. Name: `RaaidProto`. Location: `D:\Unity\Projects`.
-4. Let it open once, then close it. The folder `D:\Unity\Projects\RaaidProto` now has `Assets`, `Packages` and `ProjectSettings`.
+3. Name: `ApexSingularity`. Location: `D:\Unity\Projects`.
+4. Let it open once, then close it. The folder `D:\Unity\Projects\ApexSingularity` now has `Assets`, `Packages` and `ProjectSettings`.
 
 (Unity's Hub will not create a project in a folder that already has files, which is why the project comes first.)
 
 ## 3. Copy this scaffold into the project folder
 1. Unzip the scaffold zip anywhere.
-2. Copy **everything inside** it (README.md, docs, art, tools, .gitignore, .gitattributes, and so on) into `D:\Unity\Projects\RaaidProto`. The files must sit next to the `Assets` folder.
+2. Copy **everything inside** it (README.md, docs, art, tools, .gitignore, .gitattributes, and so on) into `D:\Unity\Projects\ApexSingularity`. The files must sit next to the `Assets` folder.
 3. Hidden files (`.gitignore`, `.gitattributes`, `.editorconfig`) must come across too. In File Explorer, View, Show, Hidden items, to see them.
 
 ## 4. Create our folders inside Assets
@@ -39,7 +39,7 @@ Both are normally the defaults. They make Git work well.
 ## 6. Put it on GitHub
 
 ### Option A: GitHub Desktop (easiest)
-1. **File, Add local repository**, choose `D:\Unity\Projects\RaaidProto`. If it says it is not a repository, click **create a repository**.
+1. **File, Add local repository**, choose `D:\Unity\Projects\ApexSingularity`. If it says it is not a repository, click **create a repository**.
 2. In the Changes list, check that **Library**, **Temp** and **Logs** do **not** appear. If they do, stop and ask Claude.
 3. Write a summary like `Initial project scaffold` and click **Commit to main**.
 4. Click **Publish repository**. Tick **Keep this code private**.

@@ -15,7 +15,7 @@
 
 A **cinematic, story-driven 3D game saga** that plays like a movie, or like a long anime series told through games. In every edition **Raaid's theme is conquering the world**, and in every edition he doesn't want to. A hidden truth runs underneath all of it.
 
-**Working title:** *(not decided)*. [PROPOSED] ideas: *Raaid*, *The Hermit*, *Sovereign of Nothing*, *Echo Protocol*.
+**Title:** *Apex Singularity*. [CANON] Chosen by the owner on 2026-12-01. *Raaid* is the protagonist's name, not the game's title.
 
 **Genre:** [PROPOSED] Open-world crime, politics and action, with survival-crafting roots and a psychological identity twist.
 

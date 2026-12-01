@@ -1,6 +1,6 @@
 # Project notes for Claude
 
-This repo is a hobby Unity game (working title: Raaid). The owner works on a Windows laptop (Ryzen 7 7730U, integrated graphics, 16 GB RAM), so keep everything lightweight and stylised.
+This repo is a hobby Unity game (title: Apex Singularity; the protagonist is called Raaid). The owner works on a Windows laptop (Ryzen 7 7730U, integrated graphics, 16 GB RAM), so keep everything lightweight and stylised.
 
 ## Read first, in this order
 1. `docs/STATUS.md` (current state)

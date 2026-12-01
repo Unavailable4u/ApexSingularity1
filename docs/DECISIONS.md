@@ -14,6 +14,9 @@ Do not reopen a decision without a reason. Add a new row when something is decid
 | D-008 | 2026-12-01 | Chapter 2 starts about **six years** after Edition 1 | Follows from the ages 22 and 28. Needs the owner's confirmation (question L). |
 | D-009 | 2026-12-01 | Source control is **Git with Git LFS** on a **private** GitHub repo | Unity projects need LFS for big files. |
 | D-010 | 2026-12-01 | Younger Raaid models (8 to about 16) are **deferred** | Owner will decide later. Scenes can use shadow, silhouette or voice-over meanwhile. |
+| D-011 | 2026-12-02 | The game is titled **Apex Singularity**. **Raaid** stays the protagonist's name | Owner's choice. Code namespaces use `ApexSingularity.*`. |
+| D-012 | 2026-12-02 | Unity's **tutorial content and Tutorial Framework package are removed** | About 190 MB of videos went into normal Git (not LFS) and nothing uses them. |
+| D-013 | 2026-12-02 | Keep the **official Unity `.gitignore` and `.gitattributes`**, plus a short additions block | They are more complete than the old scaffold versions. Only the gaps were added (webm, kra, glb, flac; editor and OS files). |
 
 ## Pending
 - Camera in the opening (question 26).
