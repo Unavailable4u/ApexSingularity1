@@ -12,21 +12,24 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 - Tools installed: Unity Hub and Unity Editor (6.6), Blender.
 - Tripo AI test meshes made (not final, not in the repo).
 - This repo scaffold.
+- Face base for Raaid at 22 (untextured, from Meshy AI) in `art/blender/raaid_22_face_base.blend`. Not rebuilt yet.
 - Unity project created, pushed to GitHub with Git LFS (all LFS-pattern files verified as pointers).
 - 2026-12-02 cleanup: Unity tutorial content removed, ignore and LFS rules completed, `_Project` folders created, game renamed.
 
 ## In progress
-- Applying the 2026-12-02 cleanup and opening the project in Unity for the first time after it.
+- Alley prototype step 1 (T-101 to T-103): scripts written, waiting for the first run in Unity and a playtest.
 
 ## Next
 1. Make the GitHub repo private.
-2. Open in Unity, check the Console, commit the regenerated files.
-3. Build "The Alley" prototype (`TASKS.md`, Phase 1).
+2. Open in Unity, check the Console, run **Apex Singularity > Build Alley Prototype**, press Play, commit.
+3. Continue "The Alley": T-104 onward (`TASKS.md`, Phase 1).
+4. Side track, later: rebuild the Raaid face and body properly (D-015).
 
 ## Problems and blockers
 - **The GitHub repo is public**, but the plan says private. Anyone can read the story, concept art and asset log. Fix in GitHub: Settings, General, Danger Zone, Change visibility.
 - About 148 MB of tutorial videos are still in Git history (commit 1) even though the files are removed. Harmless for now. Optional fix: rewrite history while the repo is tiny (needs a force push, ask first).
 - Unity template content still sits in `Assets/` (see `CONVENTIONS.md`).
+- The scripts could not be test-compiled in Unity by the assistant. Any red error in the Unity Console after the first open should be sent back for a fix.
 
 ## Tool versions (fill in)
 - Unity: 6000.6.11f1 (from `ProjectSettings/ProjectVersion.txt`).
@@ -40,5 +43,5 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 ## Open decisions (details in `GamePlan.md`, section 14)
 - Younger Raaid models for the hideout memory flashes: **deferred, the owner will decide later.**
 - Are the concept-art jackets his home clothes, with the hoodie, mask and glasses getup only for going out? (Question 32)
-- Camera in the opening: first-person only, then third-person? (Question 26)
+- Cold-open wake-up scene: first-person or third-person? (Question 26). The alley is settled: third-person (D-014).
 - Language: English, Bengali or both? (Question 27)

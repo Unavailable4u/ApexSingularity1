@@ -8,6 +8,8 @@ Our own content lives under `Assets/_Project/`. Outside content (starter assets,
 - Namespaces: `ApexSingularity.Core`, `ApexSingularity.Player`, `ApexSingularity.Combat`, `ApexSingularity.Messenger`, `ApexSingularity.UI`, and so on, matching the script folders.
 - Use **ScriptableObjects** for data (messenger lines, missions, items). No hard-coded story text in scripts.
 - Prefer small components over one giant script.
+- Editor-only tools (they run inside Unity, not in the game) live in `Assets/_Project/Scripts/Editor/`, namespace `ApexSingularity.EditorTools`.
+- The project uses the **new Input System only** (`UnityEngine.InputSystem`). Do not use the old `UnityEngine.Input` class; it will throw errors.
 - Comment the *why*, not the *what*.
 
 ## Naming

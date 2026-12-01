@@ -1,0 +1,343 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using ApexSingularity.Player;
+
+namespace ApexSingularity.EditorTools
+{
+    /// <summary>
+    /// One-click builder for "The Alley" prototype scene:
+    /// T-101 blockout (rainy dead-end alley), T-102 capsule placeholders, T-103 camera and control.
+    /// Why a script: it is repeatable, reviewable in Git, and a beginner does not have to place
+    /// 30 objects by hand. Run it again any time to rebuild the scene from scratch.
+    /// Menu: Apex Singularity > Build Alley Prototype
+    /// </summary>
+    public static class AlleyPrototypeBuilder
+    {
+        private const string SceneFolder = "Assets/_Project/Scenes/Prototype";
+        private const string ScenePath = SceneFolder + "/Prototype_Alley.unity";
+        private const string MaterialFolder = "Assets/_Project/Art/Materials";
+
+        // Alley size in metres. The alley runs along Z. Open end is at -Z, dead end at +Z.
+        private const float HalfWidth = 3f;
+        private const float HalfLength = 12f;
+
+        [MenuItem("Apex Singularity/Build Alley Prototype")]
+        public static void Build()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+
+            Directory.CreateDirectory(SceneFolder);
+            Directory.CreateDirectory(MaterialFolder);
+
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            // ---------- Materials (saved as assets so they survive in Git) ----------
+            Material ground = MakeMaterial("M_WetAsphalt", new Color(0.05f, 0.055f, 0.065f), 0.9f);
+            Material brick = MakeMaterial("M_AlleyBrick", new Color(0.16f, 0.12f, 0.11f), 0.25f);
+            Material concrete = MakeMaterial("M_DarkConcrete", new Color(0.09f, 0.09f, 0.1f), 0.2f);
+            Material metal = MakeMaterial("M_GreenMetal", new Color(0.12f, 0.2f, 0.17f), 0.55f, 0.6f);
+            Material crate = MakeMaterial("M_WoodCrate", new Color(0.3f, 0.2f, 0.1f), 0.15f);
+            Material pipe = MakeMaterial("M_GreyPipe", new Color(0.3f, 0.3f, 0.33f), 0.5f, 0.7f);
+            Material puddle = MakeMaterial("M_Puddle", new Color(0.02f, 0.025f, 0.035f), 1f);
+            Material lampGlow = MakeMaterial("M_LampGlow", new Color(1f, 0.8f, 0.5f), 0.1f, 0f, new Color(3f, 2.2f, 1.2f));
+            Material neon = MakeMaterial("M_NeonSign", new Color(0.9f, 0.2f, 0.6f), 0.1f, 0f, new Color(3f, 0.4f, 1.6f));
+            Material raaidMat = MakeMaterial("M_RaaidPlaceholder", new Color(0.45f, 0.45f, 0.5f), 0.3f);
+            Material thiefMat = MakeMaterial("M_ThiefPlaceholder", new Color(0.55f, 0.15f, 0.12f), 0.3f);
+            Material markerMat = MakeMaterial("M_FacingMarker", new Color(0.95f, 0.95f, 0.95f), 0.3f);
+
+            // ---------- Scene-wide look: dark, foggy night ----------
+            RenderSettings.skybox = null;
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.07f, 0.08f, 0.12f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = new Color(0.04f, 0.05f, 0.08f);
+            RenderSettings.fogDensity = 0.03f;
+
+            Transform environment = new GameObject("Environment").transform;
+            Transform props = new GameObject("Props").transform;
+            Transform lights = new GameObject("Lights").transform;
+            Transform characters = new GameObject("Characters").transform;
+
+            // ---------- T-101: the alley ----------
+            // Ground (top surface is at y = 0).
+            Box("Ground", new Vector3(0f, -0.25f, 0f), new Vector3(HalfWidth * 2f + 2f, 0.5f, HalfLength * 2f + 2f), ground, environment);
+            // Side walls. Their inner faces sit at x = +/-3.
+            Box("Wall_Left", new Vector3(-HalfWidth - 0.5f, 4f, 0f), new Vector3(1f, 8f, HalfLength * 2f), brick, environment);
+            Box("Wall_Right", new Vector3(HalfWidth + 0.5f, 4f, 0f), new Vector3(1f, 8f, HalfLength * 2f), brick, environment);
+            // Dead end, and a blocker at the open end so the prototype has no way out.
+            Box("Wall_DeadEnd", new Vector3(0f, 4f, HalfLength + 0.5f), new Vector3(HalfWidth * 2f + 2f, 8f, 1f), brick, environment);
+            Box("Wall_EntranceBlock", new Vector3(0f, 4f, -HalfLength - 0.5f), new Vector3(HalfWidth * 2f + 2f, 8f, 1f), concrete, environment);
+
+            // Doors and windows (thin boxes sticking out of the walls).
+            Box("Door_Left_A", new Vector3(-HalfWidth + 0.05f, 1.2f, -6f), new Vector3(0.1f, 2.4f, 1.2f), concrete, environment, null, false);
+            Box("Door_Left_B", new Vector3(-HalfWidth + 0.05f, 1.2f, 7f), new Vector3(0.1f, 2.4f, 1.2f), concrete, environment, null, false);
+            Box("Door_Right_A", new Vector3(HalfWidth - 0.05f, 1.2f, 4f), new Vector3(0.1f, 2.4f, 1.2f), concrete, environment, null, false);
+            Box("Window_Left_A", new Vector3(-HalfWidth + 0.05f, 4.5f, -3f), new Vector3(0.1f, 1.2f, 1f), concrete, environment, null, false);
+            Box("Window_Left_B", new Vector3(-HalfWidth + 0.05f, 4.5f, 3f), new Vector3(0.1f, 1.2f, 1f), concrete, environment, null, false);
+            Box("Window_Right_A", new Vector3(HalfWidth - 0.05f, 4.5f, -7f), new Vector3(0.1f, 1.2f, 1f), concrete, environment, null, false);
+            Box("Window_Right_B", new Vector3(HalfWidth - 0.05f, 4.5f, 9f), new Vector3(0.1f, 1.2f, 1f), concrete, environment, null, false);
+
+            // Neon sign on the dead-end wall (adds colour).
+            Box("NeonSign", new Vector3(0f, 3.5f, HalfLength - 0.05f), new Vector3(2.4f, 0.5f, 0.1f), neon, environment, null, false);
+
+            // Props: dumpsters, crates, pipes.
+            Box("Dumpster_A", new Vector3(-2.1f, 0.55f, 6f), new Vector3(1.6f, 1.1f, 1f), metal, props);
+            Box("Dumpster_A_Lid", new Vector3(-2.1f, 1.15f, 6f), new Vector3(1.7f, 0.1f, 1.1f), concrete, props, null, false);
+            Box("Dumpster_B", new Vector3(2.2f, 0.55f, -6f), new Vector3(1.2f, 1.1f, 1.8f), metal, props);
+            Box("Dumpster_B_Lid", new Vector3(2.2f, 1.15f, -6f), new Vector3(1.3f, 0.1f, 1.9f), concrete, props, null, false);
+            Box("Crate_A", new Vector3(2.2f, 0.4f, 8f), new Vector3(0.8f, 0.8f, 0.8f), crate, props);
+            Box("Crate_B", new Vector3(2.3f, 1.2f, 8f), new Vector3(0.7f, 0.8f, 0.7f), crate, props, new Vector3(0f, 25f, 0f));
+            Box("Crate_C", new Vector3(1.4f, 0.4f, 8.6f), new Vector3(0.8f, 0.8f, 0.8f), crate, props, new Vector3(0f, -15f, 0f));
+            Box("Crate_D", new Vector3(-2.3f, 0.4f, -9f), new Vector3(0.8f, 0.8f, 0.8f), crate, props);
+            Box("Crate_E", new Vector3(-2.2f, 1.2f, -9f), new Vector3(0.7f, 0.8f, 0.7f), crate, props, new Vector3(0f, 40f, 0f));
+            Box("Crate_F", new Vector3(-1.3f, 0.3f, -9.4f), new Vector3(0.6f, 0.6f, 0.6f), crate, props);
+            Prim(PrimitiveType.Cylinder, "Pipe_Vertical_A", new Vector3(-2.85f, 3f, 0f), new Vector3(0.18f, 3f, 0.18f), pipe, props, Vector3.zero, false);
+            Prim(PrimitiveType.Cylinder, "Pipe_Vertical_B", new Vector3(2.85f, 3f, -2f), new Vector3(0.18f, 3f, 0.18f), pipe, props, Vector3.zero, false);
+            Prim(PrimitiveType.Cylinder, "Pipe_Horizontal", new Vector3(-2.85f, 5.5f, 5f), new Vector3(0.14f, 5f, 0.14f), pipe, props, new Vector3(90f, 0f, 0f), false);
+
+            // A simple fire-escape platform with two supports.
+            Box("FireEscape_Platform", new Vector3(2.3f, 3.4f, -3f), new Vector3(1.4f, 0.1f, 3f), concrete, props, null, false);
+            Prim(PrimitiveType.Cylinder, "FireEscape_Support_A", new Vector3(1.7f, 1.7f, -4.4f), new Vector3(0.06f, 1.7f, 0.06f), pipe, props, Vector3.zero, false);
+            Prim(PrimitiveType.Cylinder, "FireEscape_Support_B", new Vector3(1.7f, 1.7f, -1.6f), new Vector3(0.06f, 1.7f, 0.06f), pipe, props, Vector3.zero, false);
+
+            // Lamp post: pole, glowing bulb, and the light itself.
+            Prim(PrimitiveType.Cylinder, "Lamp_Pole", new Vector3(2.6f, 2.5f, 3f), new Vector3(0.12f, 2.5f, 0.12f), pipe, props, Vector3.zero, false);
+            Prim(PrimitiveType.Sphere, "Lamp_Bulb", new Vector3(2.6f, 5.1f, 3f), new Vector3(0.45f, 0.45f, 0.45f), lampGlow, props, Vector3.zero, false);
+
+            // Puddles: flat, mirror-like patches (no colliders).
+            Box("Puddle_A", new Vector3(0.3f, 0.006f, 1f), new Vector3(1.6f, 0.01f, 2.2f), puddle, environment, null, false);
+            Box("Puddle_B", new Vector3(-1.2f, 0.006f, -3f), new Vector3(1.2f, 0.01f, 1.6f), puddle, environment, null, false);
+            Box("Puddle_C", new Vector3(1.0f, 0.006f, 6f), new Vector3(1.4f, 0.01f, 1.0f), puddle, environment, null, false);
+
+            // ---------- Lights ----------
+            GameObject moon = new GameObject("Moonlight");
+            moon.transform.SetParent(lights, false);
+            moon.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            Light moonLight = moon.AddComponent<Light>();
+            moonLight.type = LightType.Directional;
+            moonLight.color = new Color(0.45f, 0.55f, 0.8f);
+            moonLight.intensity = 0.5f;
+            moonLight.shadows = LightShadows.Soft;
+            RenderSettings.sun = moonLight;
+
+            AddPointLight("Light_Lamp", new Vector3(2.2f, 4.9f, 3f), new Color(1f, 0.78f, 0.5f), 8f, 12f, lights);
+            AddPointLight("Light_Neon", new Vector3(0f, 3.3f, HalfLength - 1.2f), new Color(0.95f, 0.25f, 0.65f), 4f, 9f, lights);
+            AddPointLight("Light_Entrance", new Vector3(0f, 3f, -HalfLength + 1.5f), new Color(0.4f, 0.55f, 1f), 3f, 9f, lights);
+
+            // ---------- Rain ----------
+            BuildRain(environment);
+
+            // ---------- T-102: placeholders ----------
+            GameObject raaid = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            raaid.name = "Raaid_Placeholder";
+            raaid.tag = "Player";
+            raaid.layer = 2; // "Ignore Raycast": the camera must not collide with the player.
+            raaid.transform.SetParent(characters, false);
+            raaid.transform.localPosition = new Vector3(0f, 1.05f, -0.8f);
+            raaid.GetComponent<Renderer>().sharedMaterial = raaidMat;
+            // The CharacterController replaces the capsule's own collider.
+            UnityEngine.Object.DestroyImmediate(raaid.GetComponent<CapsuleCollider>());
+            CharacterController controller = raaid.AddComponent<CharacterController>();
+            controller.height = 2f;
+            controller.radius = 0.5f;
+            controller.center = Vector3.zero;
+
+            // A small white block on the front so you can see which way he faces.
+            GameObject facing = Prim(PrimitiveType.Cube, "FacingMarker", new Vector3(0f, 0.5f, 0.45f), new Vector3(0.35f, 0.2f, 0.25f), markerMat, raaid.transform, Vector3.zero, false);
+            facing.layer = 2;
+
+            GameObject thief = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            thief.name = "Thief_Placeholder";
+            thief.transform.SetParent(characters, false);
+            thief.transform.localPosition = new Vector3(0f, 0.5f, 1.4f);
+            thief.transform.localEulerAngles = new Vector3(0f, 0f, 90f); // lying on the ground
+            thief.GetComponent<Renderer>().sharedMaterial = thiefMat;
+
+            // ---------- T-103: camera and control ----------
+            GameObject cameraObject = new GameObject("Main Camera");
+            cameraObject.tag = "MainCamera";
+            cameraObject.transform.position = new Vector3(0.6f, 2.6f, -4f);
+            cameraObject.transform.rotation = Quaternion.Euler(12f, 0f, 0f);
+            Camera cam = cameraObject.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.02f, 0.025f, 0.04f);
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = 80f;
+            cam.fieldOfView = 60f;
+            cameraObject.AddComponent<AudioListener>();
+
+            ThirdPersonCamera followCamera = cameraObject.AddComponent<ThirdPersonCamera>();
+            followCamera.target = raaid.transform;
+
+            PlayerMotor motor = raaid.AddComponent<PlayerMotor>();
+            motor.cameraTransform = cameraObject.transform;
+
+            // ---------- Save ----------
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Selection.activeGameObject = raaid;
+
+            EditorUtility.DisplayDialog(
+                "Apex Singularity",
+                "Prototype_Alley is built and saved.\n\n" +
+                "Press the Play button at the top of Unity to try it.\n" +
+                "W A S D = move, Shift = run, mouse = look, Esc = free the mouse.",
+                "OK");
+        }
+
+        // ---------- helpers ----------
+
+        private static GameObject Box(string name, Vector3 position, Vector3 scale, Material material, Transform parent, Vector3? eulerAngles = null, bool keepCollider = true)
+        {
+            return Prim(PrimitiveType.Cube, name, position, scale, material, parent, eulerAngles ?? Vector3.zero, keepCollider);
+        }
+
+        private static GameObject Prim(PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material, Transform parent, Vector3 eulerAngles, bool keepCollider)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localScale = scale;
+            go.transform.localEulerAngles = eulerAngles;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            if (!keepCollider)
+            {
+                UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+            }
+            return go;
+        }
+
+        private static void AddPointLight(string name, Vector3 position, Color color, float intensity, float range, Transform parent)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            Light light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = color;
+            light.intensity = intensity;
+            light.range = range;
+            light.shadows = LightShadows.None; // cheap on the laptop; turn on later if it can afford it
+        }
+
+        private static Material MakeMaterial(string name, Color color, float smoothness, float metallic = 0f, Color? emission = null)
+        {
+            string path = MaterialFolder + "/" + name + ".mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            bool isNew = material == null;
+            if (isNew)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null)
+                {
+                    shader = Shader.Find("Standard");
+                }
+                material = new Material(shader);
+            }
+
+            // URP Lit uses _BaseColor / _Smoothness; the old Standard shader uses _Color / _Glossiness.
+            SetColorIfExists(material, "_BaseColor", color);
+            SetColorIfExists(material, "_Color", color);
+            SetFloatIfExists(material, "_Smoothness", smoothness);
+            SetFloatIfExists(material, "_Glossiness", smoothness);
+            SetFloatIfExists(material, "_Metallic", metallic);
+
+            if (emission.HasValue)
+            {
+                material.EnableKeyword("_EMISSION");
+                SetColorIfExists(material, "_EmissionColor", emission.Value);
+            }
+
+            if (isNew)
+            {
+                AssetDatabase.CreateAsset(material, path);
+            }
+            else
+            {
+                EditorUtility.SetDirty(material);
+            }
+            return material;
+        }
+
+        private static void SetColorIfExists(Material material, string property, Color value)
+        {
+            if (material.HasProperty(property))
+            {
+                material.SetColor(property, value);
+            }
+        }
+
+        private static void SetFloatIfExists(Material material, string property, float value)
+        {
+            if (material.HasProperty(property))
+            {
+                material.SetFloat(property, value);
+            }
+        }
+
+        private static void BuildRain(Transform parent)
+        {
+            Shader shader = Shader.Find("Sprites/Default");
+            if (shader == null)
+            {
+                Debug.LogWarning("Rain skipped: could not find the Sprites/Default shader.");
+                return;
+            }
+
+            string materialPath = MaterialFolder + "/M_Rain.mat";
+            Material rainMaterial = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (rainMaterial == null)
+            {
+                rainMaterial = new Material(shader);
+                AssetDatabase.CreateAsset(rainMaterial, materialPath);
+            }
+            rainMaterial.color = new Color(0.75f, 0.85f, 1f, 0.45f);
+
+            GameObject rain = new GameObject("Rain");
+            rain.transform.SetParent(parent, false);
+            rain.transform.localPosition = new Vector3(0f, 10f, 0f);
+
+            ParticleSystem particles = rain.AddComponent<ParticleSystem>();
+
+            ParticleSystem.MainModule main = particles.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.maxParticles = 3000;
+            main.startLifetime = 0.7f;
+            main.startSpeed = 0f;
+            main.startSize = 0.03f;
+            main.startColor = new Color(0.75f, 0.85f, 1f, 0.45f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            ParticleSystem.EmissionModule emission = particles.emission;
+            emission.rateOverTime = 900f;
+
+            ParticleSystem.ShapeModule shape = particles.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(HalfWidth * 2f, 0.1f, HalfLength * 2f);
+
+            ParticleSystem.VelocityOverLifetimeModule velocity = particles.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            velocity.x = new ParticleSystem.MinMaxCurve(0f);
+            velocity.y = new ParticleSystem.MinMaxCurve(-20f);
+            velocity.z = new ParticleSystem.MinMaxCurve(0f);
+
+            ParticleSystemRenderer particleRenderer = rain.GetComponent<ParticleSystemRenderer>();
+            particleRenderer.renderMode = ParticleSystemRenderMode.Stretch;
+            particleRenderer.lengthScale = 2f;
+            particleRenderer.velocityScale = 0.015f;
+            particleRenderer.sharedMaterial = rainMaterial;
+        }
+    }
+}

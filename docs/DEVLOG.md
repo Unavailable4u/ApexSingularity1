@@ -2,6 +2,18 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02 (later): Alley step 1, blockout and camera
+**Done**
+- Decided the alley uses a third-person over-the-shoulder camera (D-014) and that capsules come before the real Raaid model (D-015).
+- Renamed the Meshy face base to `raaid_22_face_base.blend` and logged it in `ASSET_LOG.md`.
+- Wrote `PlayerMotor`, `ThirdPersonCamera` and an editor script that builds the whole alley scene in one click (T-101 to T-103). Checked for typos with a stand-in compiler. Not run in Unity yet.
+
+**Learned**
+- The project has the old Input system switched off, so scripts must use `UnityEngine.InputSystem`.
+
+**Next**
+- Open Unity, run the builder, press Play, then report errors or how it feels.
+
 ## 2026-12-02: Repo cleanup and rename
 **Done**
 - Cloned and audited the repo. LFS works: all 54 LFS-pattern files are pointers.
