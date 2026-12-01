@@ -13,9 +13,11 @@ namespace ApexSingularity.UI
         private string speaker = "";
         private string text = "";
         private float hideAtTime;
+        private string promptText = "";
 
         private GUIStyle speakerStyle;
         private GUIStyle textStyle;
+        private GUIStyle promptStyle;
 
         public void Show(string speakerName, string line, float seconds)
         {
@@ -29,7 +31,42 @@ namespace ApexSingularity.UI
             text = "";
         }
 
+        /// <summary>A big pulsing message in the middle of the screen that stays until HidePrompt (for "Left click to punch").</summary>
+        public void ShowPrompt(string message)
+        {
+            promptText = message ?? "";
+        }
+
+        public void HidePrompt()
+        {
+            promptText = "";
+        }
+
         private void OnGUI()
+        {
+            DrawPrompt();
+            DrawSubtitle();
+        }
+
+        private void DrawPrompt()
+        {
+            if (string.IsNullOrEmpty(promptText)) return;
+
+            if (promptStyle == null)
+            {
+                promptStyle = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            }
+            promptStyle.fontSize = Mathf.Max(18, Screen.height / 22);
+
+            // Slow pulse so the eye is drawn to it.
+            float pulse = 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 4f);
+            promptStyle.normal.textColor = new Color(1f, 1f, 1f, pulse);
+
+            Rect area = new Rect(0f, Screen.height * 0.62f, Screen.width, promptStyle.fontSize * 2f);
+            GUI.Label(area, promptText, promptStyle);
+        }
+
+        private void DrawSubtitle()
         {
             if (string.IsNullOrEmpty(text) || Time.time >= hideAtTime) return;
 

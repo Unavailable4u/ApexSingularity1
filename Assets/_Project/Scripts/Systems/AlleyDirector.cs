@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using ApexSingularity.Combat;
 using ApexSingularity.Player;
 using ApexSingularity.UI;
 
@@ -12,7 +13,8 @@ namespace ApexSingularity.Systems
     /// what a scripted scene needs: walk, wait, grab, run.
     ///
     /// Built so far (see docs/ALLEY_SCENE.md): the snatch, the bump, story punch 1, and Raaid
-    /// sitting on the thief for story punch 2. Coming next: the player's own punch.
+    /// sitting on the thief for story punch 2, and the player's own punch (the tutorial).
+    /// Coming next: the messenger's warning bar.
     ///
     /// All characters are placeholder capsules. Their root object sits at their FEET.
     /// </summary>
@@ -28,10 +30,13 @@ namespace ApexSingularity.Systems
         public Transform purse;
         public Transform fist;
         public SubtitleBox subtitles;
+        public PunchCounter punchCounter;
 
         [Header("Story lines")]
         public StoryLine womanHelpLine;
         public StoryLine womanHelpAgainLine;
+        [Tooltip("The tutorial prompt, for example: Left click to punch.")]
+        public StoryLine punchPromptLine;
 
         [Header("The snatch")]
         [Tooltip("Seconds of quiet rain before the woman starts walking.")]
@@ -72,6 +77,10 @@ namespace ApexSingularity.Systems
         public float sitSeconds = 0.6f;
         [Tooltip("Pause after he sits, before the second punch.")]
         public float beforePunch2Pause = 0.6f;
+
+        [Header("The player's punch (tutorial)")]
+        [Tooltip("Seconds of quiet after story punch 2, before the prompt appears.")]
+        public float beforePromptPause = 0.7f;
 
         private struct SavedPose
         {
@@ -124,13 +133,18 @@ namespace ApexSingularity.Systems
         {
             StopAllCoroutines();
             womanWalk = null;
-            if (subtitles != null) subtitles.Clear();
+            if (subtitles != null)
+            {
+                subtitles.Clear();
+                subtitles.HidePrompt();
+            }
 
             Restore(woman, womanStartPose);
             Restore(thief, thiefStartPose);
             Restore(raaid, raaidStartPose);
             Time.timeScale = 1f;
             sceneEnded = false;
+            if (punchCounter != null) punchCounter.ResetCount();
             if (fist != null) fist.localPosition = fistRest;
             purse.SetParent(purseStartParent, false);
             purse.localPosition = purseStartLocalPosition;
@@ -150,11 +164,12 @@ namespace ApexSingularity.Systems
             yield return PlayBump();
             yield return PlayFirstPunch();
             yield return PlaySitAndSecondPunch();
+            yield return PlayPlayerPunch();
 
-            // The scene stops here. Raaid stays sitting and you cannot move him yet,
-            // because the player's own punch is the next thing we build. You can still look around.
+            // The scene stops here. Raaid stays sitting and you cannot move him.
+            // Next patch: the messenger's warning bar appears. You can still look around.
             sceneEnded = true;
-            Debug.Log("[AlleyDirector] Story punch 2 finished. Press R to watch it again.");
+            Debug.Log("[AlleyDirector] The player's punch landed. Punches counted: " + (punchCounter != null ? punchCounter.Landed : -1) + ". Press R to watch it again.");
         }
 
         // ---------------------------------------------------------------- beat: the snatch
@@ -230,6 +245,7 @@ namespace ApexSingularity.Systems
 
             // Impact: freeze for a moment, shake the camera, and the thief goes down.
             yield return HitStop();
+            if (punchCounter != null) punchCounter.Register();
             if (cameraRig != null) cameraRig.Shake(shakeStrength, 0.3f);
 
             // He is thrown backward (the head goes back), away from Raaid.
@@ -314,14 +330,58 @@ namespace ApexSingularity.Systems
             Say(womanHelpAgainLine);
             yield return new WaitForSeconds(beforePunch2Pause);
 
-            // Story punch 2. The fist aims at the thief's face, wherever it ended up.
+            // Story punch 2.
+            yield return PunchFaceFromSeat(1.3f);
+
+            yield return new WaitForSeconds(0.8f);
+        }
+
+        // ---------------------------------------------------------------- beat: the player's punch
+
+        private IEnumerator PlayPlayerPunch()
+        {
+            yield return new WaitForSeconds(beforePromptPause);
+
+            // The counter appears showing 2, and the game waits for the player. Nothing else moves.
+            if (punchCounter != null) punchCounter.visible = true;
+            if (subtitles != null && punchPromptLine != null) subtitles.ShowPrompt(punchPromptLine.text);
+
+            while (!PunchButtonPressed())
+            {
+                yield return null;
+            }
+
+            if (subtitles != null) subtitles.HidePrompt();
+
+            // The player's punch looks exactly like the story ones, and the counter goes to 3.
+            yield return PunchFaceFromSeat(1.0f);
+
+            yield return new WaitForSeconds(1.0f);
+        }
+
+        // Punch the thief's face while sitting on him: the fist flies to the face, impact, fist returns.
+        // The fist aims at the face wherever it ended up. shakeScale 1 is a normal hit.
+        private IEnumerator PunchFaceFromSeat(float shakeScale)
+        {
             Vector3 faceInRaaidSpace = raaid.InverseTransformPoint(thief.TransformPoint(new Vector3(0f, 1.45f, 0.35f)));
             yield return MoveLocal(fist, fistRest, faceInRaaidSpace, 0.08f);
             yield return HitStop();
-            if (cameraRig != null) cameraRig.Shake(shakeStrength * 1.3f, 0.35f);
+            if (punchCounter != null) punchCounter.Register();
+            if (cameraRig != null) cameraRig.Shake(shakeStrength * shakeScale, 0.35f);
             yield return MoveLocal(fist, faceInRaaidSpace, fistRest, 0.25f);
+        }
 
-            yield return new WaitForSeconds(0.8f);
+        // Left mouse button, or the west button on a gamepad (X on an Xbox controller).
+        private static bool PunchButtonPressed()
+        {
+            // A click while the mouse is free only grabs the mouse back (see ThirdPersonCamera). It is not a punch.
+            if (Cursor.lockState != CursorLockMode.Locked) return false;
+
+            Mouse mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame) return true;
+
+            Gamepad pad = Gamepad.current;
+            return pad != null && pad.buttonWest.wasPressedThisFrame;
         }
 
         // The whole game freezes for a split second at the moment of impact. It makes a punch feel heavy.
@@ -432,7 +492,7 @@ namespace ApexSingularity.Systems
             }
             hintStyle.fontSize = Mathf.Max(12, Screen.height / 60);
             string hint = "R = replay the scene   Esc = free the mouse";
-            if (sceneEnded) hint += "\nEnd of what is built so far. Your own punch comes in the next patch.";
+            if (sceneEnded) hint += "\nEnd of what is built so far. The messenger's warning comes in the next patch.";
             GUI.Label(new Rect(12f, 8f, Screen.width * 0.8f, hintStyle.fontSize * 4f), hint, hintStyle);
         }
     }

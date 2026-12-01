@@ -2,6 +2,20 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02 (very late night): Alley beat 6, the player's punch
+**Done**
+- Owner played patch 3: Raaid sits on the thief, story punch 2 lands. Good.
+- After story punch 2 a pulsing prompt "Left click to punch" appears (text lives in `Line_Prompt_Punch`). The scene waits for the player. Left click or the gamepad west button throws the punch, which looks like the story ones, and the counter goes to 3.
+- New `PunchCounter` (namespace `ApexSingularity.Combat`). Story punches count too. It shows only "PUNCHES 3", never the limit of 5, because the messenger is the one who reveals that.
+- A click while the mouse is free (after Esc) only grabs the mouse back and does not count as a punch.
+- Both sitting punches share one helper, `PunchFaceFromSeat`.
+
+**Learned**
+- Waiting for the player is just a loop that yields every frame until a button is pressed.
+
+**Next**
+- The messenger's warning bar: "two more punches and he will die" (T-106).
+
 ## 2026-12-02 (late night): Alley beat 5, sit on him and story punch 2
 **Done**
 - Owner played patch 2 in Unity: thief down, purse on the ground. Good.
