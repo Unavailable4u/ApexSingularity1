@@ -15,7 +15,7 @@ namespace ApexSingularity.EditorTools
     /// <summary>
     /// One-click builder for "The Alley" prototype scene:
     /// T-101 blockout (rainy dead-end alley), T-102 capsule placeholders, T-103 camera and control,
-    /// and T-104: the woman, the purse, the fist and the scene director (the snatch, the bump, both story punches, the player's punch, the messenger's warning bar, kill or spare).
+    /// and T-104: the woman, the purse and the scene director (the snatch, the bump, both story punches, the player's punch, the messenger's warning bar, kill or spare).
     /// Why a script: it is repeatable, reviewable in Git, and a beginner does not have to place
     /// 30 objects by hand. Run it again any time to rebuild the scene from scratch.
     /// Menu: Apex Singularity > Build Alley Prototype
@@ -61,7 +61,6 @@ namespace ApexSingularity.EditorTools
             Material raaidMat = MakeMaterial("M_RaaidPlaceholder", new Color(0.45f, 0.45f, 0.5f), 0.3f);
             Material thiefMat = MakeMaterial("M_ThiefPlaceholder", new Color(0.55f, 0.15f, 0.12f), 0.3f);
             Material markerMat = MakeMaterial("M_FacingMarker", new Color(0.95f, 0.95f, 0.95f), 0.3f);
-            Material fistMat = MakeMaterial("M_FistPlaceholder", new Color(0.8f, 0.6f, 0.5f), 0.3f);
             Material womanMat = MakeMaterial("M_WomanPlaceholder", new Color(0.55f, 0.4f, 0.75f), 0.3f);
             Material purseMat = MakeMaterial("M_PursePlaceholder", new Color(0.9f, 0.7f, 0.1f), 0.4f, 0f, new Color(0.4f, 0.28f, 0.02f));
 
@@ -148,7 +147,7 @@ namespace ApexSingularity.EditorTools
             // ---------- Rain ----------
             BuildRain(environment);
 
-            // ---------- T-113: the mannequin's animation controller (Idle, Walk, Run) ----------
+            // ---------- T-113: the mannequin's animation controller (Idle, Walk, Run, Punch) ----------
             // If the Mixamo files are missing, mannequinController stays null and the old capsules are used.
             AnimatorController mannequinController = BuildMannequinController();
 
@@ -177,6 +176,8 @@ namespace ApexSingularity.EditorTools
                 UnityEngine.Object.DestroyImmediate(raaid.GetComponent<MeshFilter>());
                 LocomotionAnimator raaidAnimation = raaid.AddComponent<LocomotionAnimator>();
                 raaidAnimation.animator = raaidBody.GetComponent<Animator>();
+                HeadTurn raaidHead = raaid.AddComponent<HeadTurn>();
+                raaidHead.animator = raaidBody.GetComponent<Animator>();
             }
             else
             {
@@ -184,10 +185,6 @@ namespace ApexSingularity.EditorTools
                 GameObject facing = Prim(PrimitiveType.Cube, "FacingMarker", new Vector3(0f, 0.5f, 0.45f), new Vector3(0.35f, 0.2f, 0.25f), markerMat, raaid.transform, Vector3.zero, false);
                 facing.layer = 2;
             }
-
-            // A ball for the fist. It rests by his side and shoots forward when he punches.
-            GameObject fist = Prim(PrimitiveType.Sphere, "Fist_Placeholder", new Vector3(0.3f, 0.1f, 0.45f), new Vector3(0.28f, 0.28f, 0.28f), fistMat, raaid.transform, Vector3.zero, false);
-            fist.layer = 2;
 
             // The woman starts near the dead end and walks toward the street. The thief lurks in a doorway
             // (the door on the left wall) and she walks past him. Roots sit at the characters' feet.
@@ -229,7 +226,6 @@ namespace ApexSingularity.EditorTools
             director.woman = woman;
             director.thief = thief;
             director.purse = purse.transform;
-            director.fist = fist.transform;
             director.subtitles = subtitles;
             director.punchCounter = punchCounter;
             director.notificationBar = notificationBar;
@@ -287,6 +283,8 @@ namespace ApexSingularity.EditorTools
 
                 LocomotionAnimator animation = root.AddComponent<LocomotionAnimator>();
                 animation.animator = mannequin.GetComponent<Animator>();
+                HeadTurn headTurn = root.AddComponent<HeadTurn>();
+                headTurn.animator = mannequin.GetComponent<Animator>();
                 return root.transform;
             }
 
@@ -370,7 +368,7 @@ namespace ApexSingularity.EditorTools
             return bounds;
         }
 
-        // The mannequin's brain: one blend tree. The Speed number (metres per second) blends Idle, Walk and Run.
+        // The mannequin's brain: one blend tree (the Speed number, in metres per second, blends Idle, Walk and Run) and a Punch state.
         // Rebuilt in place every time, so a changed clip is picked up and the file keeps its identity in Git.
         private static AnimatorController BuildMannequinController()
         {
@@ -390,16 +388,23 @@ namespace ApexSingularity.EditorTools
             }
 
             bool hasSpeed = false;
+            bool hasPunch = false;
             foreach (AnimatorControllerParameter parameter in controller.parameters)
             {
                 if (parameter.name == "Speed") hasSpeed = true;
+                if (parameter.name == "Punch") hasPunch = true;
             }
             if (!hasSpeed) controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            if (!hasPunch) controller.AddParameter("Punch", AnimatorControllerParameterType.Trigger);
 
             AnimatorStateMachine machine = controller.layers[0].stateMachine;
             foreach (ChildAnimatorState child in machine.states)
             {
                 machine.RemoveState(child.state);
+            }
+            foreach (AnimatorStateTransition anyTransition in machine.anyStateTransitions)
+            {
+                machine.RemoveAnyStateTransition(anyTransition);
             }
 
             BlendTree tree;
@@ -410,6 +415,29 @@ namespace ApexSingularity.EditorTools
             tree.AddChild(walk, 1.5f);
             tree.AddChild(run, 5f);
             machine.defaultState = locomotion;
+
+            // The punch: the Punch trigger plays the clip from anywhere, then it blends back to Locomotion.
+            AnimationClip punch = LoadClip("Anim_Punch");
+            if (punch != null)
+            {
+                AnimatorState punchState = machine.AddState("Punch");
+                punchState.motion = punch;
+
+                AnimatorStateTransition toPunch = machine.AddAnyStateTransition(punchState);
+                toPunch.AddCondition(AnimatorConditionMode.If, 0f, "Punch");
+                toPunch.hasExitTime = false;
+                toPunch.duration = 0.05f;
+                toPunch.canTransitionToSelf = false;
+
+                AnimatorStateTransition back = punchState.AddTransition(locomotion);
+                back.hasExitTime = true;
+                back.exitTime = 0.85f;
+                back.duration = 0.15f;
+            }
+            else
+            {
+                Debug.LogWarning("[Builder] Anim_Punch not found in " + AnimationFolder + ". The punches will not play an animation.");
+            }
 
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();

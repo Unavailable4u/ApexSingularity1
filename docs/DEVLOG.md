@@ -2,6 +2,24 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-03 (late morning): Real punches, straight run, purse in hand
+**Done**
+- Owner re-downloaded Y Bot with the body (so the block body is no longer used) and played the alley. Reported: a ball does the punching, the thief runs in a zigzag and does not look back, the woman and the thief fall like dolls, Raaid does not sit on the thief properly, the purse flew in the air next to the thief.
+- Removed the fist ball (builder and `AlleyDirector`). Punches now play the real `Anim_Punch` clip. `AC_Mannequin` got a `Punch` trigger and a Punch state. `LocomotionAnimator.PlayPunch()` starts it and returns the clip length. The director waits until `punchImpactFraction` (0.4) of the clip, then does the hit-stop, counter and camera shake. Raaid steps in to `punchStandDistance` (0.9 m) before the first punch.
+- Thief run: chase and run speeds are 5.2, above the Run threshold (5), so the legs no longer blend Walk and Run. `LocomotionAnimator` now keeps the hips over the character's root (`keepHipsOverRoot`): the body was swaying sideways around the root while the purse, which was attached to the root, went straight. New `HeadTurn` script turns his head, neck and chest 70 degrees over the shoulder once he is past the woman, until the bump.
+- The purse now goes into the thief's right hand bone at the snatch and follows the arm. On replay it gets its old size back.
+- Raaid's CharacterController is switched off for the whole cutscene (he now takes a step).
+
+**Learned**
+- When the purse goes straight and the body zigzags, the animation is moving the body relative to its root. Check where an object is attached before blaming the path.
+- A Humanoid clip that moves the body away from the root needs the hips pulled back in code, or the root motion unbaked in the importer.
+
+**Not done yet (needs new Mixamo clips, T-115)**
+- The woman sitting on the ground, the thief's fall and get-up, Raaid sitting or kneeling on the thief. The fall and the seated pose are still the stiff doll versions. List in `MIXAMO_STEPS.md`, round 2.
+
+**Next**
+- Owner plays patch 11 and reports. Owner downloads the round 2 clips. Then patch 12.
+
 ## 2026-12-03 (morning): Invisible mannequins
 **Done**
 - Owner ran the builder and pressed Play: the alley, the rain and the subtitles worked, but Raaid, the thief and the woman were not drawn.

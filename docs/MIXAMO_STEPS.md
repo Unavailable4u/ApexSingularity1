@@ -27,3 +27,15 @@ Turn on "File name extensions" in Windows Explorer (View, Show) so you rename `.
 4. Commit and push: `git add -A`, `git commit -m "Add Mixamo mannequin and first animations"`, `git push`. The `.fbx` files go through Git LFS by themselves.
 
 Log every Mixamo file in `ASSET_LOG.md`.
+
+## Round 2: ground poses (for T-115)
+Same download settings as the first round (FBX for Unity, Without Skin, 30 fps, Keyframe Reduction none). Mixamo's names change now and then, so search the words and pick the one that looks right in the preview. Tell Claude what you found and what you named it.
+
+| Need | Search words | Rename the file to |
+|---|---|---|
+| The woman sitting on the ground, scared (a calm loop) | sit, sitting, floor, ground, scared, terrified | `Anim_Woman_Sit.fbx` |
+| The thief knocked down onto his back by the punch | falling back, react death backward, knocked | `Anim_Thief_Fall.fbx` |
+| The thief getting up after being spared | getting up, stand up | `Anim_GetUp.fbx` |
+| Raaid on top of the thief (try first: a ground punch or mounted punch; if none, a kneel or crouch idle) | ground punch, mount, kneel, crouch idle | `Anim_Raaid_Kneel.fbx` |
+
+Drag them into `Assets/_Project/Art/Animations` inside Unity, then run **Apex Singularity > Setup Mixamo Files**, then commit and push.

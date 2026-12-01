@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-03 (morning)
+**Last updated:** 2026-12-03 (late morning)
 
 ## Summary
 Pre-production. The game is called **Apex Singularity**. The story is drafted, the art direction is chosen, the Unity project exists and is on GitHub with LFS. There is **no game code of our own yet** (the only scripts are from Unity's template).
@@ -23,15 +23,18 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 - Alley beat 5, sit on the thief and story punch 2 (T-104b, second half): played in Unity and works.
 - Alley beat 6, the player's punch and the counter (T-105): played in Unity and works.
 - Alley beat 7, the messenger's warning bar (T-106): played in Unity and works.
-- Mixamo mannequin and Idle, Walk, Run, Punch are imported and set to Humanoid (T-112, done).
+- Mixamo mannequin (real Y Bot, with body) and Idle, Walk, Run, Punch are imported and set to Humanoid (T-112, done). Owner played the alley with the mannequins (T-113): they show.
+- Patch 11 (written, not yet played): real punch animation instead of the fist ball, the thief runs straight and looks back, the purse is in his hand (T-114, T-114b).
+- Known and waiting for new clips (T-115): the woman and the thief fall like dolls, Raaid sits on the thief as a stiff, leaning body.
 - Alley beat 8, kill or spare with both endings (T-107, and the ending lines of T-109): the kill ending reached the end in Unity (Console: Ending reached: KILL). The spare ending is still to be played. Beat sheet: `docs/ALLEY_SCENE.md`.
 
 ## Next
-1. Make the GitHub repo private.
-2. Apply the patch 10 file, run **Apex Singularity > Build Alley Prototype**, press Play, send a screenshot of how the mannequins look (T-113). They are block people in three colours (Raaid grey, thief red, woman purple) for now, because `Char_Mannequin.fbx` has no mesh (skeleton only). The sitting pose will look stiff on purpose until T-115. Optional: re-download Y Bot WITH skin (T-113b).
-3. Then Claude adds the punch animation (T-114), fall and get-up animations (T-115), then sound (T-116).
-4. After that: the proper Raaid model on the same Humanoid skeleton (D-015, D-017).
-4. Side track, later: rebuild the Raaid face and body properly (D-015).
+1. Make the GitHub repo private (still public, and it now holds the Mixamo files, see D-018).
+2. Apply the patch 11 file, run **Apex Singularity > Build Alley Prototype**, press Play, say how the punch timing, the thief's run, the look-back and the purse look (T-114, T-114b).
+3. Download the round 2 Mixamo clips (list in `MIXAMO_STEPS.md`) so patch 12 can fix the woman's fall, the thief's fall and getting up, and Raaid on top of the thief (T-115).
+4. Then sound (T-116).
+5. After that: the proper Raaid model on the same Humanoid skeleton (D-015, D-017).
+6. Side track, later: rebuild the Raaid face and body properly (D-015).
 
 ## Problems and blockers
 - **The GitHub repo is public**, but the plan says private. Anyone can read the story, concept art and asset log, and Mixamo files must not be handed out (D-018). **Make it private BEFORE adding the Mixamo files.** GitHub: Settings, General, Danger Zone, Change visibility.

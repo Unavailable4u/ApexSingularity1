@@ -17,7 +17,7 @@ namespace ApexSingularity.Systems
     /// messenger's warning bar, and the choice: keep punching until he dies, or let go.
     /// Both endings are built. The player gets control back at the very end.
     ///
-    /// All characters are placeholder capsules. Their root object sits at their FEET.
+    /// All characters are the Mixamo mannequin (or a capsule if the files are missing). Their root object sits at their FEET.
     /// </summary>
     [DisallowMultipleComponent]
     public class AlleyDirector : MonoBehaviour
@@ -29,7 +29,6 @@ namespace ApexSingularity.Systems
         public Transform woman;
         public Transform thief;
         public Transform purse;
-        public Transform fist;
         public SubtitleBox subtitles;
         public PunchCounter punchCounter;
         public NotificationBar notificationBar;
@@ -63,8 +62,11 @@ namespace ApexSingularity.Systems
         public float womanWalkSpeed = 1.4f;
         [Tooltip("How long the thief waits in the doorway after she passes him.")]
         public float lurkSeconds = 2.4f;
-        public float thiefChaseSpeed = 4.5f;
-        public float thiefRunSpeed = 6.5f;
+        [Tooltip("Keep this at or above the Run speed in AC_Mannequin (5), or the legs mix the Walk and Run clips and look wrong.")]
+        public float thiefChaseSpeed = 5.2f;
+        public float thiefRunSpeed = 5.2f;
+        [Tooltip("How far (degrees) the thief turns his head to look back at the woman while he runs.")]
+        public float lookBackDegrees = 70f;
         [Tooltip("How close behind her the thief must get to grab the purse.")]
         public float grabDistance = 0.9f;
 
@@ -75,9 +77,11 @@ namespace ApexSingularity.Systems
         public float bumpRecoil = 0.4f;
         [Tooltip("Silent seconds after the bump, before Raaid reacts.")]
         public float afterBumpPause = 1.0f;
-        [Tooltip("Where the fist rests and where it ends up when it hits, in Raaid's own space.")]
-        public Vector3 fistRest = new Vector3(0.3f, 0.1f, 0.45f);
-        public Vector3 fistHit = new Vector3(0.1f, 0.5f, 1.05f);
+        [Tooltip("When the fist lands, as a fraction of the punch clip (0 = start, 1 = end). Raise it if the freeze-frame comes too early, lower it if too late.")]
+        [Range(0.05f, 0.95f)]
+        public float punchImpactFraction = 0.4f;
+        [Tooltip("How close Raaid steps to the thief for the first punch (centre to centre, metres).")]
+        public float punchStandDistance = 0.9f;
         [Tooltip("Seconds the whole game freezes at the moment of impact. Makes the punch feel heavy.")]
         public float hitStopSeconds = 0.07f;
         public float shakeStrength = 0.15f;
@@ -98,8 +102,6 @@ namespace ApexSingularity.Systems
         [Header("Bodies")]
         [Tooltip("Height of a knocked-down character's centre above the ground. A mannequin lying down is about this thick.")]
         public float lyingHeight = 0.28f;
-        [Tooltip("The thief's face, in the thief's own standing space (x sideways, y up, z forward). The fist flies here.")]
-        public Vector3 faceLocalPoint = new Vector3(0f, 1.6f, 0.2f);
 
         [Header("The player's punch (tutorial)")]
         [Tooltip("Seconds of quiet after story punch 2, before the prompt appears.")]
@@ -132,6 +134,7 @@ namespace ApexSingularity.Systems
         private Transform purseStartParent;
         private Vector3 purseStartLocalPosition;
         private Quaternion purseStartLocalRotation;
+        private Vector3 purseStartLocalScale;
         private Coroutine womanWalk;
         private GUIStyle hintStyle;
         private bool sceneEnded;
@@ -146,6 +149,7 @@ namespace ApexSingularity.Systems
             purseStartParent = purse.parent;
             purseStartLocalPosition = purse.localPosition;
             purseStartLocalRotation = purse.localRotation;
+            purseStartLocalScale = purse.localScale;
         }
 
         private void Start()
@@ -190,10 +194,11 @@ namespace ApexSingularity.Systems
             Time.timeScale = 1f;
             sceneEnded = false;
             if (punchCounter != null) punchCounter.ResetCount();
-            if (fist != null) fist.localPosition = fistRest;
+            ReleaseHeadTurn(thief);
             purse.SetParent(purseStartParent, false);
             purse.localPosition = purseStartLocalPosition;
             purse.localRotation = purseStartLocalRotation;
+            purse.localScale = purseStartLocalScale; // it was resized while parented to a hand
 
             if (cameraRig != null) cameraRig.ResetLook(raaidStartPose.rotation.eulerAngles.y);
 
@@ -225,6 +230,9 @@ namespace ApexSingularity.Systems
         {
             // Raaid just stands there and watches. The player cannot move him during the cutscene.
             raaidMotor.enabled = false;
+            // The CharacterController is only for walking. Off, so it cannot fight our scripted moves (the step before the first punch).
+            CharacterController raaidController = raaid.GetComponent<CharacterController>();
+            if (raaidController != null) raaidController.enabled = false;
             yield return new WaitForSeconds(startDelay);
 
             // The woman walks toward the open end of the alley and the thief lurks in the doorway.
@@ -241,19 +249,24 @@ namespace ApexSingularity.Systems
             // The snatch: the purse jumps from her hand to his, and she goes down.
             StopCoroutine(womanWalk);
             womanWalk = null;
-            purse.SetParent(thief, false);
-            purse.localPosition = new Vector3(0.35f, 1.0f, 0.5f);
-            purse.localRotation = Quaternion.identity;
+            HoldPurse(thief);
 
             // She tips over onto her side, toward the right wall and away from the thief's escape line.
             StartCoroutine(FallDown(woman, woman.forward, Vector3.zero, lyingHeight, 0.45f));
             Say(womanHelpLine);
 
-            // The thief runs straight at Raaid and does not slow down.
+            // The thief runs straight at Raaid and does not slow down. Once he is past her he looks back over
+            // his shoulder at the woman, and that is why he does not see Raaid.
             Vector3 bumpPoint = new Vector3(raaid.position.x, 0f, raaid.position.z + bumpDistance);
+            bool lookingBack = false;
             while (FlatDistance(thief.position, bumpPoint) > 0.05f)
             {
                 MoveToward(thief, bumpPoint, thiefRunSpeed);
+                if (!lookingBack && FlatDistance(thief.position, woman.position) > 1.6f)
+                {
+                    lookingBack = true;
+                    LookBackAtWoman();
+                }
                 yield return null;
             }
         }
@@ -263,6 +276,7 @@ namespace ApexSingularity.Systems
         private IEnumerator PlayBump()
         {
             // He hits Raaid and bounces off. Raaid does not move an inch.
+            ReleaseHeadTurn(thief);
             if (cameraRig != null) cameraRig.Shake(shakeStrength * 0.4f, 0.15f);
             Vector3 awayFromRaaid = FlatDirection(raaid.position, thief.position);
             Vector3 recoilStart = thief.position;
@@ -287,8 +301,13 @@ namespace ApexSingularity.Systems
         {
             Face(raaid, thief.position);
 
-            // Fist shoots out.
-            yield return MoveLocal(fist, fistRest, fistHit, 0.08f);
+            // One step in, so the punch can reach him.
+            yield return StepToward(raaid, thief.position, punchStandDistance, 0.2f);
+            Face(raaid, thief.position);
+
+            // The real punch animation. Wait until the fist should land.
+            float punchLength = StartPunch(raaid);
+            yield return new WaitForSeconds(punchLength * punchImpactFraction);
 
             // Impact: freeze for a moment, shake the camera, and the thief goes down.
             yield return HitStop();
@@ -304,10 +323,8 @@ namespace ApexSingularity.Systems
             Vector3 purseLanding = thief.position + slide + new Vector3(0.9f, 0f, 0.5f);
             StartCoroutine(DropPurse(purseLanding, 0.5f));
 
-            // Fist comes back.
-            yield return MoveLocal(fist, fistHit, fistRest, 0.2f);
-
-            // Let him land and the purse settle before the next beat.
+            // Let the punch finish, then let him land and the purse settle before the next beat.
+            yield return new WaitForSeconds(Mathf.Max(0.2f, punchLength * (1f - punchImpactFraction)));
             yield return new WaitForSeconds(1.0f);
         }
 
@@ -567,16 +584,16 @@ namespace ApexSingularity.Systems
             raaidMotor.enabled = true;
         }
 
-        // Punch the thief's face while sitting on him: the fist flies to the face, impact, fist returns.
-        // The fist aims at the face wherever it ended up. shakeScale 1 is a normal hit.
+        // Punch the thief while sitting on him: the real punch animation, impact, then the rest of the swing.
+        // shakeScale 1 is a normal hit.
         private IEnumerator PunchFaceFromSeat(float shakeScale)
         {
-            Vector3 faceInRaaidSpace = raaid.InverseTransformPoint(thief.TransformPoint(faceLocalPoint));
-            yield return MoveLocal(fist, fistRest, faceInRaaidSpace, 0.08f);
+            float punchLength = StartPunch(raaid);
+            yield return new WaitForSeconds(punchLength * punchImpactFraction);
             yield return HitStop();
             if (punchCounter != null) punchCounter.Register();
             if (cameraRig != null) cameraRig.Shake(shakeStrength * shakeScale, 0.35f);
-            yield return MoveLocal(fist, faceInRaaidSpace, fistRest, 0.25f);
+            yield return new WaitForSeconds(Mathf.Max(0.15f, punchLength * (1f - punchImpactFraction)));
         }
 
         // Left mouse button, or the west button on a gamepad (X on an Xbox controller).
@@ -631,20 +648,66 @@ namespace ApexSingularity.Systems
             }
         }
 
-        // Slides something (the fist) between two positions in its parent's space.
-        private static IEnumerator MoveLocal(Transform who, Vector3 from, Vector3 to, float seconds)
+        // ---------------------------------------------------------------- helpers
+
+        // Starts the punch clip on a character and returns how long it lasts, in seconds.
+        private static float StartPunch(Transform who)
         {
-            if (who == null) yield break;
+            LocomotionAnimator animation = who.GetComponent<LocomotionAnimator>();
+            return animation != null ? animation.PlayPunch() : 0.8f;
+        }
+
+        // Walks a character along the ground until they are "distance" metres from a point (never backwards).
+        private static IEnumerator StepToward(Transform who, Vector3 point, float distance, float seconds)
+        {
+            Vector3 from = who.position;
+            float gap = FlatDistance(from, point);
+            if (gap <= distance) yield break;
+
+            Vector3 to = from + FlatDirection(from, point) * (gap - distance);
             float progress = 0f;
             while (progress < 1f)
             {
                 progress = Mathf.Clamp01(progress + Time.deltaTime / seconds);
-                who.localPosition = Vector3.Lerp(from, to, progress);
+                who.position = Vector3.Lerp(from, to, progress);
                 yield return null;
             }
         }
 
-        // ---------------------------------------------------------------- helpers
+        // The purse goes into the character's right hand and stays there (it follows the arm while he runs).
+        private void HoldPurse(Transform holder)
+        {
+            Animator animator = holder.GetComponentInChildren<Animator>();
+            Transform hand = animator != null ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            if (hand == null)
+            {
+                // No skeleton (capsule fallback): hang it at his side.
+                purse.SetParent(holder, false);
+                purse.localPosition = new Vector3(0.35f, 1.0f, 0.5f);
+                purse.localRotation = Quaternion.identity;
+                return;
+            }
+
+            // "true" keeps its size and place in the scene while it becomes a child of the hand bone.
+            purse.SetParent(hand, true);
+            purse.position = hand.position - holder.up * 0.12f + holder.forward * 0.05f;
+            purse.rotation = holder.rotation;
+        }
+
+        // The thief turns his head over the shoulder the woman is on. The side is chosen once, so it never flips.
+        private void LookBackAtWoman()
+        {
+            HeadTurn head = thief.GetComponent<HeadTurn>();
+            if (head == null) return;
+            float side = Vector3.Dot(thief.right, woman.position - thief.position) >= 0f ? 1f : -1f;
+            head.LookOverShoulder(side * lookBackDegrees);
+        }
+
+        private static void ReleaseHeadTurn(Transform who)
+        {
+            HeadTurn head = who.GetComponent<HeadTurn>();
+            if (head != null) head.Release();
+        }
 
         private static void FreezeAnimation(Transform who)
         {
