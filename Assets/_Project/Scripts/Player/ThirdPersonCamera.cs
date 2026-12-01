@@ -38,6 +38,16 @@ namespace ApexSingularity.Player
         private float pitch = 12f;
         private float currentDistance;
 
+        /// <summary>
+        /// Turns the camera to look along a compass direction (0 = toward +Z) and levels it out.
+        /// Used by cutscenes when they restart.
+        /// </summary>
+        public void ResetLook(float yawDegrees)
+        {
+            yaw = yawDegrees;
+            pitch = 12f;
+        }
+
         private void Start()
         {
             currentDistance = distance;

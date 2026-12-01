@@ -2,6 +2,22 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02 (evening): Alley beat 1, the snatch
+**Done**
+- Read the owner's alley description and wrote it up as a beat sheet with polish ideas: `docs/ALLEY_SCENE.md`.
+- Playtest of step 1 reported OK by the owner (WASD and mouse work, rain and lamp look right).
+- Added `AlleyDirector` (runs the scene as small beats, one coroutine each). Beat 1: the woman walks, the thief lurks in a doorway, grabs her purse, she falls sideways and shouts "Help!", and the thief runs at Raaid and stops in front of him.
+- Added `StoryLine` (a data file for one line of text, so no story text is hard-coded) and `SubtitleBox` (a placeholder subtitle strip).
+- Builder now also makes the woman, the purse and the director. Raaid moved to the middle of the alley.
+- Press R in Play mode to replay the scene.
+- Checked all scripts against a stand-in Unity API with a C# compiler. Not run in real Unity yet.
+
+**Learned**
+- Moving a character with a CharacterController by script needs the controller switched off for a moment (the director does this when replaying).
+
+**Next**
+- Beats 3 and 4 of `ALLEY_SCENE.md`: the bump, the first story punch, the thief falls and drops the purse.
+
 ## 2026-12-02 (later): Alley step 1, blockout and camera
 **Done**
 - Decided the alley uses a third-person over-the-shoulder camera (D-014) and that capsules come before the real Raaid model (D-015).

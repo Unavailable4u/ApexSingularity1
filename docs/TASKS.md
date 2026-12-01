@@ -19,12 +19,13 @@ Mark a task `[x]` when done. Put new ideas in the Backlog. Keep this file short 
 ## Phase 1: "The Alley" prototype
 Goal: prove the core feel of the first scene (see `GamePlan.md`, section 5). Placeholder art only.
 
-T-101 to T-103 are built in one click by `Assets/_Project/Scripts/Editor/AlleyPrototypeBuilder.cs` (menu: **Apex Singularity > Build Alley Prototype**). They are written but **not yet playtested**; tick them once they work in Unity.
+T-101 to T-103 are built in one click by `Assets/_Project/Scripts/Editor/AlleyPrototypeBuilder.cs` (menu: **Apex Singularity > Build Alley Prototype**). They were playtested by the owner on 2026-12-02 and work.
 
-- [ ] **T-101 Blockout:** a rainy, dead-end alley made from boxes, wet ground, a lamp, a few lights, simple rain effect
-- [ ] **T-102 Placeholders:** a capsule for Raaid and a different-coloured capsule for the thief, lying on the ground
-- [ ] **T-103 Camera and control:** a simple third-person camera and movement. Camera is over-the-shoulder (D-014). Scripts: `PlayerMotor`, `ThirdPersonCamera`
-- [ ] **T-104 Story punches:** a Timeline cutscene with two scripted punches, then control passes to the player
+- [x] **T-101 Blockout:** a rainy, dead-end alley made from boxes, wet ground, a lamp, a few lights, simple rain effect
+- [x] **T-102 Placeholders:** capsules for Raaid, the thief and the woman
+- [x] **T-103 Camera and control:** a simple third-person camera and movement. Camera is over-the-shoulder (D-014). Scripts: `PlayerMotor`, `ThirdPersonCamera`
+- [ ] **T-104a The snatch:** woman walks, thief grabs the purse and runs, she falls and shouts "Help!". Written, not yet run in Unity (`AlleyDirector`, beat 1)
+- [ ] **T-104b The bump and story punches:** the thief bumps Raaid, two scripted punches, he drops the purse, Raaid sits on him. Then control passes to the player (see `docs/ALLEY_SCENE.md`)
 - [ ] **T-105 Player punch:** one punch lands, the punch counter shows 3 landed
 - [ ] **T-106 Warning bar:** a notification bar (Solo Leveling style) warns that two more punches will kill him
 - [ ] **T-107 Kill or spare:** at 5 total punches the thief dies. The player can instead spare him. (How the player chooses to spare is a design decision to make with the owner.)

@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-02 (evening)
 
 ## Summary
 Pre-production. The game is called **Apex Singularity**. The story is drafted, the art direction is chosen, the Unity project exists and is on GitHub with LFS. There is **no game code of our own yet** (the only scripts are from Unity's template).
@@ -17,12 +17,13 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 - 2026-12-02 cleanup: Unity tutorial content removed, ignore and LFS rules completed, `_Project` folders created, game renamed.
 
 ## In progress
-- Alley prototype step 1 (T-101 to T-103): scripts written, waiting for the first run in Unity and a playtest.
+- Alley prototype step 1 (T-101 to T-103): built and playtested by the owner. It works.
+- Alley beat 1, the snatch (T-104 part 1): scripts written and compile-checked, waiting for the first run in Unity. Beat sheet: `docs/ALLEY_SCENE.md`.
 
 ## Next
 1. Make the GitHub repo private.
-2. Open in Unity, check the Console, run **Apex Singularity > Build Alley Prototype**, press Play, commit.
-3. Continue "The Alley": T-104 onward (`TASKS.md`, Phase 1).
+2. Apply the beat 1 patch, run **Apex Singularity > Build Alley Prototype** again, press Play, tell Claude what you saw, commit.
+3. Continue "The Alley": the bump and the two story punches (`docs/ALLEY_SCENE.md`, beats 3 to 5).
 4. Side track, later: rebuild the Raaid face and body properly (D-015).
 
 ## Problems and blockers

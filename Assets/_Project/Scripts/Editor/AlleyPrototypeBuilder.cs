@@ -5,12 +5,15 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using ApexSingularity.Player;
+using ApexSingularity.Systems;
+using ApexSingularity.UI;
 
 namespace ApexSingularity.EditorTools
 {
     /// <summary>
     /// One-click builder for "The Alley" prototype scene:
-    /// T-101 blockout (rainy dead-end alley), T-102 capsule placeholders, T-103 camera and control.
+    /// T-101 blockout (rainy dead-end alley), T-102 capsule placeholders, T-103 camera and control,
+    /// and the start of T-104: the woman, the purse and the scene director (beat 1, the snatch).
     /// Why a script: it is repeatable, reviewable in Git, and a beginner does not have to place
     /// 30 objects by hand. Run it again any time to rebuild the scene from scratch.
     /// Menu: Apex Singularity > Build Alley Prototype
@@ -20,6 +23,7 @@ namespace ApexSingularity.EditorTools
         private const string SceneFolder = "Assets/_Project/Scenes/Prototype";
         private const string ScenePath = SceneFolder + "/Prototype_Alley.unity";
         private const string MaterialFolder = "Assets/_Project/Art/Materials";
+        private const string LineFolder = "Assets/_Project/Data/Alley";
 
         // Alley size in metres. The alley runs along Z. Open end is at -Z, dead end at +Z.
         private const float HalfWidth = 3f;
@@ -35,6 +39,7 @@ namespace ApexSingularity.EditorTools
 
             Directory.CreateDirectory(SceneFolder);
             Directory.CreateDirectory(MaterialFolder);
+            Directory.CreateDirectory(LineFolder);
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -51,6 +56,8 @@ namespace ApexSingularity.EditorTools
             Material raaidMat = MakeMaterial("M_RaaidPlaceholder", new Color(0.45f, 0.45f, 0.5f), 0.3f);
             Material thiefMat = MakeMaterial("M_ThiefPlaceholder", new Color(0.55f, 0.15f, 0.12f), 0.3f);
             Material markerMat = MakeMaterial("M_FacingMarker", new Color(0.95f, 0.95f, 0.95f), 0.3f);
+            Material womanMat = MakeMaterial("M_WomanPlaceholder", new Color(0.55f, 0.4f, 0.75f), 0.3f);
+            Material purseMat = MakeMaterial("M_PursePlaceholder", new Color(0.9f, 0.7f, 0.1f), 0.4f, 0f, new Color(0.4f, 0.28f, 0.02f));
 
             // ---------- Scene-wide look: dark, foggy night ----------
             RenderSettings.skybox = null;
@@ -141,7 +148,8 @@ namespace ApexSingularity.EditorTools
             raaid.tag = "Player";
             raaid.layer = 2; // "Ignore Raycast": the camera must not collide with the player.
             raaid.transform.SetParent(characters, false);
-            raaid.transform.localPosition = new Vector3(0f, 1.05f, -0.8f);
+            // Raaid stands in the middle of the alley, facing the dead end (+Z), and the thief will run at him.
+            raaid.transform.localPosition = new Vector3(0f, 1.05f, -4.5f);
             raaid.GetComponent<Renderer>().sharedMaterial = raaidMat;
             // The CharacterController replaces the capsule's own collider.
             UnityEngine.Object.DestroyImmediate(raaid.GetComponent<CapsuleCollider>());
@@ -154,12 +162,13 @@ namespace ApexSingularity.EditorTools
             GameObject facing = Prim(PrimitiveType.Cube, "FacingMarker", new Vector3(0f, 0.5f, 0.45f), new Vector3(0.35f, 0.2f, 0.25f), markerMat, raaid.transform, Vector3.zero, false);
             facing.layer = 2;
 
-            GameObject thief = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            thief.name = "Thief_Placeholder";
-            thief.transform.SetParent(characters, false);
-            thief.transform.localPosition = new Vector3(0f, 0.5f, 1.4f);
-            thief.transform.localEulerAngles = new Vector3(0f, 0f, 90f); // lying on the ground
-            thief.GetComponent<Renderer>().sharedMaterial = thiefMat;
+            // The woman starts near the dead end and walks toward the street. The thief lurks in a doorway
+            // (the door on the left wall) and she walks past him. Roots sit at the characters' feet.
+            Transform woman = MakeCapsuleCharacter("Woman_Placeholder", womanMat, markerMat, 0.85f, new Vector3(0.6f, 0f, 10.5f), 180f, characters);
+            Transform thief = MakeCapsuleCharacter("Thief_Placeholder", thiefMat, markerMat, 0.9f, new Vector3(-2.1f, 0f, 7.6f), 0f, characters);
+
+            // Her purse hangs at her side until the thief grabs it.
+            GameObject purse = Prim(PrimitiveType.Cube, "Purse_Placeholder", new Vector3(0.4f, 0.85f, 0.1f), new Vector3(0.3f, 0.22f, 0.1f), purseMat, woman, Vector3.zero, false);
 
             // ---------- T-103: camera and control ----------
             GameObject cameraObject = new GameObject("Main Camera");
@@ -180,6 +189,19 @@ namespace ApexSingularity.EditorTools
             PlayerMotor motor = raaid.AddComponent<PlayerMotor>();
             motor.cameraTransform = cameraObject.transform;
 
+            // ---------- T-104 (part 1): the scene director ----------
+            GameObject directorObject = new GameObject("AlleyDirector");
+            SubtitleBox subtitles = directorObject.AddComponent<SubtitleBox>();
+            AlleyDirector director = directorObject.AddComponent<AlleyDirector>();
+            director.raaid = raaid.transform;
+            director.raaidMotor = motor;
+            director.cameraRig = followCamera;
+            director.woman = woman;
+            director.thief = thief;
+            director.purse = purse.transform;
+            director.subtitles = subtitles;
+            director.womanHelpLine = MakeLine("Line_Woman_Help", "Woman", "Help!", 2.5f);
+
             // ---------- Save ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
@@ -190,11 +212,43 @@ namespace ApexSingularity.EditorTools
                 "Apex Singularity",
                 "Prototype_Alley is built and saved.\n\n" +
                 "Press the Play button at the top of Unity to try it.\n" +
-                "W A S D = move, Shift = run, mouse = look, Esc = free the mouse.",
+                "The scene starts by itself: watch the snatch.\n" +
+                "R = replay, W A S D = move (after the scene), Shift = run, mouse = look, Esc = free the mouse.",
                 "OK");
         }
 
         // ---------- helpers ----------
+
+        // A capsule person. The ROOT is at the feet, so turning the root makes them fall over their feet.
+        // A default Unity capsule is 2 m tall and 1 m wide; "size" scales it (0.9 = 1.8 m tall).
+        private static Transform MakeCapsuleCharacter(string name, Material material, Material markerMaterial, float size, Vector3 feetPosition, float yawDegrees, Transform parent)
+        {
+            GameObject root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            root.transform.position = feetPosition;
+            root.transform.rotation = Quaternion.Euler(0f, yawDegrees, 0f);
+
+            Prim(PrimitiveType.Capsule, "Body", new Vector3(0f, size, 0f), new Vector3(size, size, size), material, root.transform, Vector3.zero, true);
+            // The small white block shows which way they face.
+            Prim(PrimitiveType.Cube, "FacingMarker", new Vector3(0f, size * 1.5f, size * 0.5f), new Vector3(0.3f, 0.18f, 0.22f), markerMaterial, root.transform, Vector3.zero, false);
+            return root.transform;
+        }
+
+        // Creates a story line file the first time only, so wording you edit in the Inspector survives a rebuild.
+        private static StoryLine MakeLine(string name, string speaker, string text, float seconds)
+        {
+            string path = LineFolder + "/" + name + ".asset";
+            StoryLine line = AssetDatabase.LoadAssetAtPath<StoryLine>(path);
+            if (line == null)
+            {
+                line = ScriptableObject.CreateInstance<StoryLine>();
+                line.speaker = speaker;
+                line.text = text;
+                line.seconds = seconds;
+                AssetDatabase.CreateAsset(line, path);
+            }
+            return line;
+        }
 
         private static GameObject Box(string name, Vector3 position, Vector3 scale, Material material, Transform parent, Vector3? eulerAngles = null, bool keepCollider = true)
         {
