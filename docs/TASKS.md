@@ -24,8 +24,8 @@ T-101 to T-103 are built in one click by `Assets/_Project/Scripts/Editor/AlleyPr
 - [x] **T-101 Blockout:** a rainy, dead-end alley made from boxes, wet ground, a lamp, a few lights, simple rain effect
 - [x] **T-102 Placeholders:** capsules for Raaid, the thief and the woman
 - [x] **T-103 Camera and control:** a simple third-person camera and movement. Camera is over-the-shoulder (D-014). Scripts: `PlayerMotor`, `ThirdPersonCamera`
-- [ ] **T-104a The snatch:** woman walks, thief grabs the purse and runs, she falls and shouts "Help!". Written, not yet run in Unity (`AlleyDirector`, beat 1)
-- [ ] **T-104b The bump and story punches:** the thief bumps Raaid, two scripted punches, he drops the purse, Raaid sits on him. Then control passes to the player (see `docs/ALLEY_SCENE.md`)
+- [x] **T-104a The snatch:** woman walks, thief grabs the purse and runs, she falls and shouts "Help!". Played in Unity and works (`AlleyDirector`)
+- [ ] **T-104b The bump and story punches:** the thief bumps Raaid, two scripted punches, he drops the purse, Raaid sits on him. Then control passes to the player (see `docs/ALLEY_SCENE.md`). Done in code: bump, story punch 1, purse drop. Not yet run in Unity. Still to do: Raaid sits on him and story punch 2
 - [ ] **T-105 Player punch:** one punch lands, the punch counter shows 3 landed
 - [ ] **T-106 Warning bar:** a notification bar (Solo Leveling style) warns that two more punches will kill him
 - [ ] **T-107 Kill or spare:** at 5 total punches the thief dies. The player can instead spare him. (How the player chooses to spare is a design decision to make with the owner.)

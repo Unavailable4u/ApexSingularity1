@@ -37,6 +37,19 @@ namespace ApexSingularity.Player
         private float yaw;
         private float pitch = 12f;
         private float currentDistance;
+        private float shakeStrength;
+        private float shakeDuration;
+        private float shakeTimeLeft;
+
+        /// <summary>
+        /// Rattles the camera for a moment (an impact). The shake fades out by itself.
+        /// </summary>
+        public void Shake(float strength, float seconds)
+        {
+            shakeStrength = strength;
+            shakeDuration = Mathf.Max(0.01f, seconds);
+            shakeTimeLeft = shakeDuration;
+        }
 
         /// <summary>
         /// Turns the camera to look along a compass direction (0 = toward +Z) and levels it out.
@@ -116,6 +129,13 @@ namespace ApexSingularity.Player
 
             transform.position = origin + backward * currentDistance;
             transform.rotation = rotation;
+
+            if (shakeTimeLeft > 0f)
+            {
+                shakeTimeLeft -= Time.deltaTime;
+                float fade = Mathf.Clamp01(shakeTimeLeft / shakeDuration);
+                transform.position += Random.insideUnitSphere * shakeStrength * fade;
+            }
         }
 
         private Vector2 ReadLookInput()

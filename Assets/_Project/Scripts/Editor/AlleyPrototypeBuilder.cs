@@ -13,7 +13,7 @@ namespace ApexSingularity.EditorTools
     /// <summary>
     /// One-click builder for "The Alley" prototype scene:
     /// T-101 blockout (rainy dead-end alley), T-102 capsule placeholders, T-103 camera and control,
-    /// and the start of T-104: the woman, the purse and the scene director (beat 1, the snatch).
+    /// and T-104: the woman, the purse, the fist and the scene director (the snatch, the bump, story punch 1).
     /// Why a script: it is repeatable, reviewable in Git, and a beginner does not have to place
     /// 30 objects by hand. Run it again any time to rebuild the scene from scratch.
     /// Menu: Apex Singularity > Build Alley Prototype
@@ -56,6 +56,7 @@ namespace ApexSingularity.EditorTools
             Material raaidMat = MakeMaterial("M_RaaidPlaceholder", new Color(0.45f, 0.45f, 0.5f), 0.3f);
             Material thiefMat = MakeMaterial("M_ThiefPlaceholder", new Color(0.55f, 0.15f, 0.12f), 0.3f);
             Material markerMat = MakeMaterial("M_FacingMarker", new Color(0.95f, 0.95f, 0.95f), 0.3f);
+            Material fistMat = MakeMaterial("M_FistPlaceholder", new Color(0.8f, 0.6f, 0.5f), 0.3f);
             Material womanMat = MakeMaterial("M_WomanPlaceholder", new Color(0.55f, 0.4f, 0.75f), 0.3f);
             Material purseMat = MakeMaterial("M_PursePlaceholder", new Color(0.9f, 0.7f, 0.1f), 0.4f, 0f, new Color(0.4f, 0.28f, 0.02f));
 
@@ -162,6 +163,10 @@ namespace ApexSingularity.EditorTools
             GameObject facing = Prim(PrimitiveType.Cube, "FacingMarker", new Vector3(0f, 0.5f, 0.45f), new Vector3(0.35f, 0.2f, 0.25f), markerMat, raaid.transform, Vector3.zero, false);
             facing.layer = 2;
 
+            // A ball for the fist. It rests by his side and shoots forward when he punches.
+            GameObject fist = Prim(PrimitiveType.Sphere, "Fist_Placeholder", new Vector3(0.3f, 0.1f, 0.45f), new Vector3(0.28f, 0.28f, 0.28f), fistMat, raaid.transform, Vector3.zero, false);
+            fist.layer = 2;
+
             // The woman starts near the dead end and walks toward the street. The thief lurks in a doorway
             // (the door on the left wall) and she walks past him. Roots sit at the characters' feet.
             Transform woman = MakeCapsuleCharacter("Woman_Placeholder", womanMat, markerMat, 0.85f, new Vector3(0.6f, 0f, 10.5f), 180f, characters);
@@ -199,6 +204,7 @@ namespace ApexSingularity.EditorTools
             director.woman = woman;
             director.thief = thief;
             director.purse = purse.transform;
+            director.fist = fist.transform;
             director.subtitles = subtitles;
             director.womanHelpLine = MakeLine("Line_Woman_Help", "Woman", "Help!", 2.5f);
 
@@ -212,7 +218,7 @@ namespace ApexSingularity.EditorTools
                 "Apex Singularity",
                 "Prototype_Alley is built and saved.\n\n" +
                 "Press the Play button at the top of Unity to try it.\n" +
-                "The scene starts by itself: watch the snatch.\n" +
+                "The scene starts by itself: watch the snatch, the bump and the first punch.\n" +
                 "R = replay, W A S D = move (after the scene), Shift = run, mouse = look, Esc = free the mouse.",
                 "OK");
         }

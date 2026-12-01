@@ -2,6 +2,19 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02 (night): Alley beats 3 and 4, the bump and story punch 1
+**Done**
+- Owner ran beat 1 in Unity and pushed it. It worked (screenshot: thief in front of Raaid, woman on the ground).
+- The thief now crashes into Raaid, recoils, and there is one quiet second. Then Raaid punches: a fist ball shoots out, the game freezes for 0.07 s (hit-stop), the camera shakes, the thief is thrown backward onto the ground, and the purse flies out of his hand and lands beside him.
+- Added `Shake` to `ThirdPersonCamera`. The director is now split into small beats (`PlaySnatch`, `PlayBump`, `PlayFirstPunch`).
+- Builder adds a fist placeholder to Raaid.
+
+**Learned**
+- Hit-stop must always put `Time.timeScale` back to 1, also on replay, or the game stays frozen.
+
+**Next**
+- Raaid sits on the thief and throws story punch 2. Then the player's own punch (tutorial prompt).
+
 ## 2026-12-02 (evening): Alley beat 1, the snatch
 **Done**
 - Read the owner's alley description and wrote it up as a beat sheet with polish ideas: `docs/ALLEY_SCENE.md`.
