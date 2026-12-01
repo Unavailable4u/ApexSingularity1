@@ -169,3 +169,11 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# ---- Apex Singularity additions ----
+# Big binary types the Unity template does not cover. Without these, files go
+# into normal Git history and can never be removed cheaply.
+*.webm                   lfs
+*.kra                    lfs
+*.glb                    lfs
+*.flac                   lfs

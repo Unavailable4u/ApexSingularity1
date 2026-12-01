@@ -112,3 +112,18 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# ---- Apex Singularity additions ----
+# Editor folders
+.idea/
+.vscode/
+
+# Windows / macOS junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Blender and Krita/Photoshop backups
+*.blend2
+*.kra~
+*.psd~
