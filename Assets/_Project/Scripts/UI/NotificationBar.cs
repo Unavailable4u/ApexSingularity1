@@ -14,12 +14,15 @@ namespace ApexSingularity.UI
     {
         [Tooltip("Seconds the bar takes to slide in.")]
         public float slideSeconds = 0.35f;
+        [Tooltip("How many letters per second are typed out. 0 = show everything at once.")]
+        public float charsPerSecond = 38f;
 
         private string title = "";
         private string body = "";
         private bool shown;
         private float shownAtTime;
         private float hideAtTime; // 0 = stays until Hide() is called
+        private float typingStartTime;
 
         private GUIStyle titleStyle;
         private GUIStyle bodyStyle;
@@ -27,10 +30,17 @@ namespace ApexSingularity.UI
         /// <summary>Show the bar (or swap its words if it is already up). If seconds is 0 or less it stays until Hide() is called.</summary>
         public void Show(string titleText, string bodyText, float seconds)
         {
+            string newBody = bodyText ?? "";
             title = titleText ?? "";
-            body = bodyText ?? "";
+
             // If the bar is already up, only the words change. It does not slide in a second time.
             if (!shown) shownAtTime = Time.unscaledTime;
+
+            // The words are typed out. A fresh bar waits until it has slid in; new words on a bar that is up start now.
+            if (!shown) typingStartTime = shownAtTime + slideSeconds;
+            else if (newBody != body) typingStartTime = Time.unscaledTime;
+
+            body = newBody;
             shown = true;
             hideAtTime = seconds > 0f ? Time.unscaledTime + seconds : 0f;
         }
@@ -38,6 +48,14 @@ namespace ApexSingularity.UI
         public void Hide()
         {
             shown = false;
+        }
+
+        // The part of the message typed so far, like a system window writing out its words.
+        private string TypedPart()
+        {
+            if (charsPerSecond <= 0f) return body;
+            int letters = Mathf.FloorToInt(Mathf.Max(0f, Time.unscaledTime - typingStartTime) * charsPerSecond);
+            return letters >= body.Length ? body : body.Substring(0, letters);
         }
 
         private void OnGUI()
@@ -93,7 +111,7 @@ namespace ApexSingularity.UI
             {
                 GUI.Label(new Rect(panel.x + pad, panel.y + fontSize * 0.3f, panel.width - pad * 2f, fontSize * 1.2f), "[ " + title + " ]", titleStyle);
             }
-            GUI.Label(new Rect(panel.x + pad, panel.y + fontSize * 1.5f, panel.width - pad * 2f, panel.height - fontSize * 1.7f), body, bodyStyle);
+            GUI.Label(new Rect(panel.x + pad, panel.y + fontSize * 1.5f, panel.width - pad * 2f, panel.height - fontSize * 1.7f), TypedPart(), bodyStyle);
         }
     }
 }

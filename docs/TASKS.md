@@ -29,9 +29,9 @@ T-101 to T-103 are built in one click by `Assets/_Project/Scripts/Editor/AlleyPr
 - [x] **T-105 Player punch:** one punch lands, the punch counter shows 3 landed. Played in Unity and works (`PunchCounter`, `AlleyDirector`)
 - [x] **T-106 Warning bar:** a notification bar (Solo Leveling style) warns that two more punches will kill him. Played in Unity and works (`NotificationBar`, `Line_Warning_Two_More`)
 - [ ] **T-107 Kill or spare:** at 5 total punches the thief dies. The player can instead spare him. Decided with the owner: on-screen choice, "Left click: Punch" or "E: Let go". Written, not yet run in Unity (`ChoicePrompt`, `AlleyDirector`)
-- [ ] **T-108 Messenger window:** a simple window showing her lines, typed out
+- [x] **T-108 Messenger window:** a simple window showing her lines, typed out. Done as a placeholder: the notification bar types out her lines (`NotificationBar`). A nicer skinned window comes later
 - [ ] **T-109 Outcomes:** (the lines and the two endings are in patch 6, not yet run; the messenger still uses the plain notification bar until T-108) kill: she says *"Now you have to wash your hands again."* and he says *"Annoying."* Spare: she says *"What got into you today that you spared him?"* and he says *"Nothing."*
-- [ ] **T-110 Data:** messenger lines stored as ScriptableObjects, not hard-coded
+- [x] **T-110 Data:** messenger lines stored as ScriptableObjects, not hard-coded. All alley lines are `StoryLine` files in `Assets/_Project/Data/Alley/`
 - [ ] **T-111 Playtest:** play it five times. Write what feels good and bad in `DEVLOG.md`
 
 Acceptance: the whole scene plays start to finish with both endings, no errors in the Console.

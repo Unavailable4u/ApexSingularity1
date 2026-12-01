@@ -23,12 +23,12 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 - Alley beat 5, sit on the thief and story punch 2 (T-104b, second half): played in Unity and works.
 - Alley beat 6, the player's punch and the counter (T-105): played in Unity and works.
 - Alley beat 7, the messenger's warning bar (T-106): played in Unity and works.
-- Alley beat 8, kill or spare with both endings (T-107, and the ending lines of T-109): written (patch 6), not yet run in Unity. Beat sheet: `docs/ALLEY_SCENE.md`.
+- Alley beat 8, kill or spare with both endings (T-107, and the ending lines of T-109): the kill ending reached the end in Unity (Console: Ending reached: KILL). The spare ending is still to be played. Beat sheet: `docs/ALLEY_SCENE.md`.
 
 ## Next
 1. Make the GitHub repo private.
-2. Apply the patch 6 file, run **Apex Singularity > Build Alley Prototype** again, play BOTH endings (press R to replay), tell Claude what you saw, commit everything with `git add -A`.
-3. Then: the playtest (T-111), the proper messenger window (T-108) and the Guided Day scenes.
+2. Apply the patch 7 file (prompt position fix and typed-out messenger text), run **Apex Singularity > Build Alley Prototype** again, play the SPARE ending too, tell Claude what you saw, commit everything with `git add -A`.
+3. Then: the playtest (T-111) and the Guided Day scenes.
 4. Side track, later: rebuild the Raaid face and body properly (D-015).
 
 ## Problems and blockers

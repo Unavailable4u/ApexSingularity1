@@ -54,15 +54,21 @@ namespace ApexSingularity.UI
 
             if (promptStyle == null)
             {
-                promptStyle = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                promptStyle = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold };
             }
+            // Set every frame, because the prompt once jumped to the left corner. No word wrap and left
+            // alignment, and the centring is done by hand below, so nothing depends on style alignment.
+            promptStyle.alignment = TextAnchor.UpperLeft;
+            promptStyle.wordWrap = false;
             promptStyle.fontSize = Mathf.Max(18, Screen.height / 22);
 
             // Slow pulse so the eye is drawn to it.
             float pulse = 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 4f);
             promptStyle.normal.textColor = new Color(1f, 1f, 1f, pulse);
 
-            Rect area = new Rect(0f, Screen.height * 0.62f, Screen.width, promptStyle.fontSize * 2f);
+            // Measure the text, then put its box in the exact middle of the screen.
+            Vector2 size = promptStyle.CalcSize(new GUIContent(promptText));
+            Rect area = new Rect((Screen.width - size.x) * 0.5f, Screen.height * 0.62f, size.x + 4f, size.y);
             GUI.Label(area, promptText, promptStyle);
         }
 

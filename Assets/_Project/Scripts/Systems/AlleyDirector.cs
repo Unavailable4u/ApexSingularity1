@@ -409,8 +409,8 @@ namespace ApexSingularity.Systems
                 notificationBar.Show(warningLine.speaker, warningLine.text, warningLine.seconds);
             }
 
-            // A beat to read it before anything else happens.
-            yield return new WaitForSeconds(2.0f);
+            // A beat to read it (it is typed out first) before the choice appears.
+            yield return new WaitForSeconds(2.5f);
         }
 
         // ---------------------------------------------------------------- beat: kill or spare

@@ -2,6 +2,18 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02 (3 am): Prompt fix and typed-out messenger text
+**Done**
+- Owner played patch 6. The kill ending runs to the end (Console shows Ending reached: KILL). Owner reported that the "Left click to punch" text sometimes sits in the far left corner instead of the middle.
+- Fix in `SubtitleBox`: the prompt no longer relies on centred text alignment. It measures the text and puts the box in the exact middle of the screen, with word wrap off.
+- `NotificationBar` now types its words out (38 letters a second, change `charsPerSecond` in the Inspector, 0 turns it off). T-108 done as a placeholder. T-110 done for the alley (all lines are `StoryLine` files).
+
+**Learned**
+- I could not reproduce the corner problem without Unity, so the fix removes the thing it most likely depended on. If it still happens, send a screenshot and say what you did just before.
+
+**Next**
+- Play the spare ending. Then the playtest (T-111).
+
 ## 2026-12-02 (night, even later): Alley beat 8, kill or spare
 **Done**
 - Owner played patch 5 (warning bar): works.
