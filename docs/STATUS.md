@@ -30,6 +30,7 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 - Patch 13 (written, not yet played, D-022): `Death01` held part of the way for both falls, Raaid sits upright on the thief's chest and punches with his arms, `Sitting_Exit` to stand up, and the spared thief gets up by playing his fall backwards (T-115).
 - Decided (D-020): beats 1 to 5 of the alley move to Timeline and Cinemachine. The player's punch, warning, kill or spare and endings stay in C#. Plan in Phase 1c of `TASKS.md`.
 - Known (T-115): the woman and the thief fall like dolls, Raaid sits on the thief as a stiff, leaning body. The new library has no get-up or stumble clip.
+- Patch 15 (written, not yet played): Raaid bends over and punches DOWN at the thief's face from the seat (`LocomotionAnimator.AimSeatedPunch`). Patch 14 was played: the sit is right, the punch was straight.
 - Alley beat 8, kill or spare with both endings (T-107, and the ending lines of T-109): the kill ending reached the end in Unity (Console: Ending reached: KILL). The spare ending is still to be played. Beat sheet: `docs/ALLEY_SCENE.md`.
 
 ## Next

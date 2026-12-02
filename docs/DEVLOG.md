@@ -2,6 +2,16 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02 (afternoon): Punch down at the thief's face (patch 15)
+**Done**
+- Owner played patch 14: Raaid now sits on the thief correctly, but the punch goes straight ahead instead of down onto the face. Cause: `Punch_Cross` is a standing punch at chest height, and the upper-body mask leaves the spine out, so nothing bends him over.
+- `LocomotionAnimator` now aims the seated punch (`AimSeatedPunch`, runs in LateUpdate after the Animator): the spine bends forward (`seatPunchBendDegrees`, 35) and the punching arm turns toward the thief's face (`seatPunchAimWeight`, `seatPunchFaceHeight`). Both are strongest at the moment of impact and fade out as the fist returns. The punching arm is picked automatically (`seatPunchArm`: Auto, Right or Left).
+- `AlleyDirector.PunchFaceFromSeat` gives Raaid the thief's head bone before every seated punch (story punch 2, the player's punches).
+- No change to the Animator controller, so there is nothing new to rebuild. Run **Build Alley Prototype** anyway if the scene is stale.
+
+**Not done yet**
+- Written without Unity, not compiled or played. Tuning numbers: `seatPunchBendDegrees`, `seatPunchAimWeight`, `seatPunchFaceHeight`, `sitLeanDegrees` on the director.
+
 ## 2026-12-02 (midday): Falls and the sit with the Quaternius clips (patch 13)
 **Done**
 - Owner played patch 12. The punch and the sprint are OK. The woman lying flat looks odd, and Raaid lies flat on the thief instead of sitting on him and punching.

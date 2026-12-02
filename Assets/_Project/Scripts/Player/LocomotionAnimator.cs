@@ -43,6 +43,19 @@ namespace ApexSingularity.Player
         [Tooltip("Seconds to blend into a pose.")]
         public float poseBlendSeconds = 0.15f;
 
+        [Header("Seated punch aim (punching DOWN at a face)")]
+        [Tooltip("Extra forward bend of the spine at the moment of impact, in degrees. The seated punch clip is thrown straight ahead, so the body bends over to bring the fist down onto the face. 0 = no bend.")]
+        public float seatPunchBendDegrees = 35f;
+        [Tooltip("How much the punching arm is turned toward the face at impact. 1 = fully pointed at the face, 0 = the clip's own straight punch.")]
+        [Range(0f, 1f)] public float seatPunchAimWeight = 1f;
+        [Tooltip("The face is a bit above the head bone (the bone sits at the neck). Metres.")]
+        public float seatPunchFaceHeight = 0.08f;
+        [Tooltip("Which arm throws the punch. Auto picks the arm that reaches furthest from the chest. If the wrong arm is aimed, set Right or Left.")]
+        public SeatPunchArm seatPunchArm = SeatPunchArm.Auto;
+        [Tooltip("When the fist lands, as a fraction of the punch clip. Filled in by the director from its Punch impact fraction.")]
+        [Range(0.05f, 0.95f)] public float seatPunchImpactFraction = 0.4f;
+        public enum SeatPunchArm { Auto, Right, Left }
+
         [Header("Body position")]
         [Tooltip("Keeps the hips straight over the character's root. Run and walk clips sway the body from side to side or drift it forward, so it looks like it zigzags next to the spot the scripts move. Off during the punch, which needs the hip movement.")]
         public bool keepHipsOverRoot = true;
@@ -55,6 +68,11 @@ namespace ApexSingularity.Player
         private bool posed;   // a fall, sit or stand-up is playing (the hips must move freely)
         private bool seated;  // punches use the upper-body layer
         private Transform hips;
+        private Transform seatPunchTarget;      // the thief's head bone (set by the director)
+        private Transform spineBone, chestBone, upperChestBone;
+        private Transform rightUpperArm, rightHand, leftUpperArm, leftHand;
+        private bool aimArmLocked;              // the punching arm is chosen once per punch
+        private bool aimUseRight = true;
 
         private void Awake()
         {
@@ -65,13 +83,24 @@ namespace ApexSingularity.Player
 
         private void Start()
         {
-            if (animator != null) hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+            if (animator != null)
+            {
+                hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                spineBone = animator.GetBoneTransform(HumanBodyBones.Spine);
+                chestBone = animator.GetBoneTransform(HumanBodyBones.Chest);
+                upperChestBone = animator.GetBoneTransform(HumanBodyBones.UpperChest);
+                rightUpperArm = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+                rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
+                leftUpperArm = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+                leftHand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            }
         }
 
         private void LateUpdate()
         {
             // LateUpdate runs after the Animator has posed the body, so this is the last word on the hips.
             KeepHipsOverRoot();
+            AimSeatedPunch();
 
             if (animator == null || frozen) return;
 
@@ -97,6 +126,99 @@ namespace ApexSingularity.Player
             Transform body = animator.transform;
             Vector3 local = body.InverseTransformPoint(hips.position);
             hips.position = body.TransformPoint(new Vector3(0f, local.y, 0f));
+        }
+
+
+        /// <summary>
+        /// Tells the seated punch where the face is. Pass the thief's head bone and the fraction of the punch clip
+        /// at which the fist lands. Pass null to stop aiming.
+        /// </summary>
+        public void SetSeatPunchTarget(Transform headBone, float impactFraction)
+        {
+            seatPunchTarget = headBone;
+            seatPunchImpactFraction = Mathf.Clamp(impactFraction, 0.05f, 0.95f);
+        }
+
+        /// <summary>The Transform of a bone of this character's skeleton, or null.</summary>
+        public Transform GetBone(HumanBodyBones bone)
+        {
+            return animator != null ? animator.GetBoneTransform(bone) : null;
+        }
+
+        // The seated punch clip is a straight punch at chest height. To hit a face on the ground, the spine bends
+        // forward and the punching arm is turned toward the face, both strongest at the moment of impact and fading
+        // back out as the fist returns. It twists the bones after the Animator has posed them (like HeadTurn).
+        private void AimSeatedPunch()
+        {
+            if (!seated || seatPunchTarget == null || animator == null) return;
+            // During the hit-stop the Animator does not repose the bones. Turning them again would add up every frame.
+            if (Time.deltaTime < 0.0001f) return;
+
+            float weight = SeatPunchWeight();
+            if (weight <= 0.001f)
+            {
+                aimArmLocked = false;
+                return;
+            }
+
+            // 1. Bend over the thief. The turn is around the body's own right axis, so it works whichever way he faces.
+            Vector3 right = animator.transform.right;
+            float bend = seatPunchBendDegrees * weight;
+            Bend(spineBone, bend * 0.4f, right);
+            Bend(chestBone, bend * 0.4f, right);
+            Bend(upperChestBone, bend * 0.2f, right);
+            if (upperChestBone == null) Bend(chestBone, bend * 0.2f, right);
+
+            // 2. Turn the punching arm toward the face.
+            if (seatPunchAimWeight <= 0.001f) return;
+            ChoosePunchingArm(weight);
+            Transform upperArm = aimUseRight ? rightUpperArm : leftUpperArm;
+            Transform hand = aimUseRight ? rightHand : leftHand;
+            if (upperArm == null || hand == null) return;
+
+            Vector3 faceTarget = seatPunchTarget.position + Vector3.up * seatPunchFaceHeight;
+            Vector3 armNow = hand.position - upperArm.position;
+            Vector3 armWanted = faceTarget - upperArm.position;
+            if (armNow.sqrMagnitude < 0.0001f || armWanted.sqrMagnitude < 0.0001f) return;
+
+            Quaternion turn = Quaternion.FromToRotation(armNow, armWanted);
+            turn = Quaternion.Slerp(Quaternion.identity, turn, weight * seatPunchAimWeight);
+            upperArm.rotation = turn * upperArm.rotation;
+        }
+
+        // 0 outside the punch, rising to 1 at the moment of impact, then easing back to 0 as the fist returns.
+        private float SeatPunchWeight()
+        {
+            if (animator.layerCount < 2) return 0f;
+            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(1);
+            if (!state.IsName("SeatPunch")) return 0f;
+
+            float t = Mathf.Clamp01(state.normalizedTime);
+            float impact = seatPunchImpactFraction;
+            float rise = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / impact));
+            float fall = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - impact) / (0.85f - impact)));
+            return t < impact ? rise : fall;
+        }
+
+        // The arm that reaches furthest from the chest is the one throwing the punch. Decided once, when the punch
+        // is well under way, so the choice cannot flicker between the two arms.
+        private void ChoosePunchingArm(float weight)
+        {
+            if (seatPunchArm == SeatPunchArm.Right) { aimUseRight = true; return; }
+            if (seatPunchArm == SeatPunchArm.Left) { aimUseRight = false; return; }
+            if (aimArmLocked || weight < 0.5f) return;
+            Transform centre = chestBone != null ? chestBone : hips;
+            if (centre == null || rightHand == null || leftHand == null) return;
+            float rightReach = (rightHand.position - centre.position).sqrMagnitude;
+            float leftReach = (leftHand.position - centre.position).sqrMagnitude;
+            aimUseRight = rightReach >= leftReach;
+            aimArmLocked = true;
+        }
+
+        private static void Bend(Transform bone, float degrees, Vector3 axis)
+        {
+            if (bone == null || Mathf.Abs(degrees) < 0.01f) return;
+            bone.rotation = Quaternion.AngleAxis(degrees, axis) * bone.rotation;
         }
 
         /// <summary>Starts the punch animation. Returns how long the clip lasts, in seconds.</summary>
@@ -176,6 +298,7 @@ namespace ApexSingularity.Player
             if (animator == null) return;
             posed = false;
             seated = false;
+            aimArmLocked = false;
             frozen = false;
             lastPosition = transform.position;
             smoothedSpeed = 0f;
@@ -189,6 +312,7 @@ namespace ApexSingularity.Player
         {
             posed = false;
             seated = false;
+            aimArmLocked = false;
             Unfreeze();
             if (animator == null) return;
             int locomotion = Animator.StringToHash(locomotionState);

@@ -683,6 +683,14 @@ namespace ApexSingularity.Systems
         // shakeScale 1 is a normal hit.
         private IEnumerator PunchFaceFromSeat(float shakeScale)
         {
+            // The seated punch clip is straight ahead. Tell Raaid where the thief's face is, so he bends over and punches DOWN at it.
+            LocomotionAnimator raaidAnimation = raaid.GetComponent<LocomotionAnimator>();
+            LocomotionAnimator thiefAnimation = thief.GetComponent<LocomotionAnimator>();
+            if (raaidAnimation != null && thiefAnimation != null)
+            {
+                raaidAnimation.SetSeatPunchTarget(thiefAnimation.GetBone(HumanBodyBones.Head), punchImpactFraction);
+            }
+
             float punchLength = StartPunch(raaid);
             yield return new WaitForSeconds(punchLength * punchImpactFraction);
             yield return HitStop();
