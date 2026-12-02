@@ -16,6 +16,9 @@ Newest entries first. One entry per work session: what we did, what we learned, 
 - A mask that includes the hips would pull a sitting body up off the seat, because the punch clip stands the hips up. So the mask leaves out the hips and spine.
 - Measuring the hips in the pose beats guessing the seat height, since the root is at the feet and the hips are far above it.
 
+**Patch 14 (same day)**
+- Owner played patch 13: Raaid sat in front of the thief, not on him. Cause: the thief's root stays where he stood, and I guessed where the lying body is from it. Patch 14 measures the thief's hips, chest and head bones instead, seats Raaid between his hips and chest (`sitOffsetAlongBody`, `sitAboveBody`), takes the head direction from the bones, and waits for the fall to finish before measuring. The stand-up uses the same seat point. The old `sitAlongBody` and `sitHeight` are for the capsule fallback only.
+
 **Not done yet**
 - Patch 13 has not been played or compiled in Unity. Likely tuning: the two hold fractions, `deathFallsBackward`, `sitHeight`, `sitAlongBody`, `sitLeanDegrees`, `getUpSpeed`.
 - The arms-only punch may look weak from the seat. If so the spine can be added to the mask later, or fixed in the Timeline.

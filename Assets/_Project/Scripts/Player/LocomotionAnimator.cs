@@ -128,6 +128,14 @@ namespace ApexSingularity.Player
             get { return hips != null ? hips.position : transform.position; }
         }
 
+        /// <summary>Where a bone of the skeleton is in the world right now (for example the chest of a character lying on the ground).</summary>
+        public bool TryGetBonePosition(HumanBodyBones bone, out Vector3 position)
+        {
+            Transform found = animator != null ? animator.GetBoneTransform(bone) : null;
+            position = found != null ? found.position : transform.position;
+            return found != null;
+        }
+
         /// <summary>Starts the fall (Death01). Returns how long the whole clip lasts, or 0 if there is no fall state (capsule fallback).</summary>
         public float PlayFall()
         {

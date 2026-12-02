@@ -91,9 +91,13 @@ namespace ApexSingularity.Systems
         [Header("Sitting on the thief and story punch 2")]
         [Tooltip("How far Raaid leans forward over him, in degrees. 0 = upright, 90 = flat. The sitting pose is upright, so a small lean points the punch at his face.")]
         public float sitLeanDegrees = 20f;
-        [Tooltip("Height of Raaid's HIPS above the ground while he sits, so the seat. A lying thief is about 0.3 m thick. Raise it if Raaid floats, lower it if he sinks into the thief.")]
+        [Tooltip("Capsule fallback only: height of Raaid's hips above the ground while he sits.")]
         public float sitHeight = 0.35f;
-        [Tooltip("Where he sits, in metres from the thief's feet toward his head.")]
+        [Tooltip("Where Raaid sits, in metres along the thief's body, measured from the middle between his hips and his chest. Positive = toward his head, negative = toward his feet.")]
+        public float sitOffsetAlongBody = 0f;
+        [Tooltip("How high Raaid's hips are above the thief's chest while he sits. Raise it if Raaid floats, lower it if he sinks into the thief.")]
+        public float sitAboveBody = 0.2f;
+        [Tooltip("Capsule fallback only (no skeleton to measure): metres from the thief's feet toward his head.")]
         public float sitAlongBody = 1.0f;
         public float sitSeconds = 0.6f;
         [Tooltip("Pause after he sits, before the second punch.")]
@@ -153,7 +157,8 @@ namespace ApexSingularity.Systems
         private GUIStyle hintStyle;
         private bool sceneEnded;
         private bool thiefKilled;
-        private Vector3 thiefHeadDirection = Vector3.forward; // flat; where his head points once he is down
+        private Vector3 thiefHeadDirection = Vector3.forward; // flat; where his head points once he is down (a first guess, replaced by a measurement)
+        private Vector3 raaidSeatPoint;                       // where Raaid's hips sit on the thief (set when he sits)
 
         private void Awake()
         {
@@ -333,7 +338,7 @@ namespace ApexSingularity.Systems
             Vector3 awayFromRaaid = FlatDirection(raaid.position, thief.position);
             Vector3 slide = awayFromRaaid * knockbackDistance;
             thiefHeadDirection = deathFallsBackward ? -FlatDirection(Vector3.zero, thief.forward) : FlatDirection(Vector3.zero, thief.forward);
-            StartCoroutine(FallDown(thief, -thief.right, slide, thiefKnockbackSeconds, thiefFallHoldFraction));
+            Coroutine thiefFall = StartCoroutine(FallDown(thief, -thief.right, slide, thiefKnockbackSeconds, thiefFallHoldFraction));
 
             // The purse flies out of his hand and lands on the ground beside him.
             Vector3 purseLanding = thief.position + slide + new Vector3(0.9f, 0f, 0.5f);
@@ -342,6 +347,9 @@ namespace ApexSingularity.Systems
             // Let the punch finish, then let him land and the purse settle before the next beat.
             yield return new WaitForSeconds(Mathf.Max(0.2f, punchLength * (1f - punchImpactFraction)));
             yield return new WaitForSeconds(1.0f);
+
+            // Raaid measures where the thief lies, so make sure the fall has finished first.
+            yield return thiefFall;
         }
 
         private IEnumerator WalkWoman()
@@ -417,13 +425,31 @@ namespace ApexSingularity.Systems
             CharacterController controller = raaid.GetComponent<CharacterController>();
             if (controller != null) controller.enabled = false;
 
-            // The thief lies on his back with his head pointing the way worked out when he fell.
+            // Where the thief really lies is MEASURED from his skeleton: his head is the way he points, and
+            // Raaid sits between his hips and his chest. (The root object stays where he stood, so it cannot tell.)
             Vector3 bodyDirection = thiefHeadDirection;
-
-            // Raaid steps over him and sits on his chest, facing his head, leaning in a little.
-            // "seatPoint" is where Raaid's HIPS go. The feet are wherever the sitting pose puts them.
             Vector3 seatPoint = thief.position + bodyDirection * sitAlongBody;
             seatPoint.y = sitHeight;
+            LocomotionAnimator thiefAnimation = thief.GetComponent<LocomotionAnimator>();
+            Vector3 thiefHips, thiefChest, thiefHead;
+            if (thiefAnimation != null
+                && thiefAnimation.TryGetBonePosition(HumanBodyBones.Hips, out thiefHips)
+                && thiefAnimation.TryGetBonePosition(HumanBodyBones.Chest, out thiefChest)
+                && thiefAnimation.TryGetBonePosition(HumanBodyBones.Head, out thiefHead))
+            {
+                Vector3 towardHead = thiefHead - thiefHips;
+                towardHead.y = 0f;
+                if (towardHead.sqrMagnitude > 0.01f) bodyDirection = towardHead.normalized;
+                thiefHeadDirection = bodyDirection; // the stand-up later uses it too
+
+                Vector3 middle = Vector3.Lerp(thiefHips, thiefChest, 0.5f);
+                seatPoint = middle + bodyDirection * sitOffsetAlongBody;
+                seatPoint.y = Mathf.Max(thiefHips.y, thiefChest.y) + sitAboveBody;
+            }
+            raaidSeatPoint = seatPoint;
+
+            // Raaid steps over him and sits, facing his head, leaning in a little.
+            // "seatPoint" is where Raaid's HIPS go. The feet are wherever the sitting pose puts them.
             Quaternion seatRotation = Quaternion.LookRotation(bodyDirection, Vector3.up) * Quaternion.Euler(sitLeanDegrees, 0f, 0f);
 
             LocomotionAnimator raaidAnimation = raaid.GetComponent<LocomotionAnimator>();
@@ -582,9 +608,9 @@ namespace ApexSingularity.Systems
 
             // Stand on whichever side of the body is nearer the middle of the alley.
             Vector3 side = Vector3.Cross(Vector3.up, body).normalized;
-            if (Mathf.Abs((thief.position + side).x) > Mathf.Abs((thief.position - side).x)) side = -side;
+            if (Mathf.Abs((raaidSeatPoint + side).x) > Mathf.Abs((raaidSeatPoint - side).x)) side = -side;
 
-            Vector3 standPosition = thief.position + body * sitAlongBody + side * 1.3f;
+            Vector3 standPosition = raaidSeatPoint + side * 1.3f;
             standPosition.x = Mathf.Clamp(standPosition.x, -HalfAlleyWidth, HalfAlleyWidth);
             standPosition.y = raaidStartPose.position.y;
             Quaternion standRotation = Quaternion.LookRotation(FlatDirection(standPosition, thief.position), Vector3.up);
