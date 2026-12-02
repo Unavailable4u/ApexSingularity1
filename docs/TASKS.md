@@ -60,6 +60,7 @@ Goal: beats 1 to 5 run from Timeline and Cinemachine. The player's punch, the wa
 
 ## Phase 1e: Cutscene camera (D-025)
 - [ ] **T-123 Cutscene camera (patch 21):** no WASD, no mouse look. Raaid walks in by himself. Third person over his right shoulder, first person from the bump until he stands up, third person again after. Written, not yet played. Tuning on `CutsceneCamera` (`thirdDistance`, `thirdShoulder`, `thirdHeight`, `eyeUp`, `eyeForward`) and `AlleyDirector` (`raaidWalkSpeed`, `toFirstPersonSeconds`, `toThirdPersonSeconds`, `endHoldSeconds`). Owner to play and report
+- [ ] **T-124 Alley fixes (patch 22):** no floor tiles, no punch count on screen, left arm still during punches, thief gets up before running, Raaid stays in the escape shot. Written, not yet played. Owner to play and report
 - [ ] **T-123b Camera polish:** thief's head turn or a hit-kick on impact in first person, a stain-checking shoulder look after the bump (needs the real model), and moving the shots to Cinemachine and Timeline (T-118b to T-118d)
 
 ## Phase 1d: Visual polish (docs/VISUAL_POLISH.md)

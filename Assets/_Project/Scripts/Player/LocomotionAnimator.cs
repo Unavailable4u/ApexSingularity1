@@ -56,6 +56,12 @@ namespace ApexSingularity.Player
         [Range(0.05f, 0.95f)] public float seatPunchImpactFraction = 0.4f;
         public enum SeatPunchArm { Auto, Right, Left }
 
+        [Header("Left arm during a punch")]
+        [Tooltip("Keeps the left arm where it was just before the punch (standing or sitting), so only the right arm moves.")]
+        public bool freezeLeftArm = true;
+        [Tooltip("Seconds the left arm takes to blend back into the animation after a punch.")]
+        public float leftArmReleaseSeconds = 0.25f;
+
         [Header("Body position")]
         [Tooltip("Keeps the hips straight over the character's root. Run and walk clips sway the body from side to side or drift it forward, so it looks like it zigzags next to the spot the scripts move. Off during the punch, which needs the hip movement.")]
         public bool keepHipsOverRoot = true;
@@ -73,6 +79,11 @@ namespace ApexSingularity.Player
         private Transform rightUpperArm, rightHand, leftUpperArm, leftHand;
         private bool aimArmLocked;              // the punching arm is chosen once per punch
         private bool aimUseRight = true;
+        private Transform[] leftArmBones;        // shoulder down to the finger tips
+        private Quaternion[] leftArmRest;        // their pose while he was last calm
+        private bool hasLeftArmRest;
+        private float leftArmHoldSeconds;        // time left in the current punch
+        private float leftArmWeight;             // 1 = held, 0 = the animation
 
         private void Awake()
         {
@@ -93,6 +104,14 @@ namespace ApexSingularity.Player
                 rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
                 leftUpperArm = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
                 leftHand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+
+                Transform leftTop = animator.GetBoneTransform(HumanBodyBones.LeftShoulder);
+                if (leftTop == null) leftTop = leftUpperArm;
+                if (leftTop != null)
+                {
+                    leftArmBones = leftTop.GetComponentsInChildren<Transform>();
+                    leftArmRest = new Quaternion[leftArmBones.Length];
+                }
             }
         }
 
@@ -101,6 +120,7 @@ namespace ApexSingularity.Player
             // LateUpdate runs after the Animator has posed the body, so this is the last word on the hips.
             KeepHipsOverRoot();
             AimSeatedPunch();
+            HoldLeftArm();
 
             if (animator == null || frozen) return;
 
@@ -143,6 +163,39 @@ namespace ApexSingularity.Player
         public Transform GetBone(HumanBodyBones bone)
         {
             return animator != null ? animator.GetBoneTransform(bone) : null;
+        }
+
+        // The punch clip lifts the left arm into a guard. While a punch plays, put that arm back the way it was just
+        // before. The rotations are relative to the parent bone, so the arm still travels with the body.
+        private void HoldLeftArm()
+        {
+            if (!freezeLeftArm || leftArmBones == null) return;
+
+            if (leftArmHoldSeconds > 0f)
+            {
+                leftArmHoldSeconds -= Time.deltaTime;
+                leftArmWeight = 1f;
+            }
+            else
+            {
+                leftArmWeight = Mathf.MoveTowards(leftArmWeight, 0f, Time.deltaTime / Mathf.Max(0.01f, leftArmReleaseSeconds));
+            }
+
+            if (leftArmWeight > 0f)
+            {
+                for (int i = 0; i < leftArmBones.Length; i++)
+                {
+                    leftArmBones[i].localRotation = Quaternion.Slerp(leftArmBones[i].localRotation, leftArmRest[i], leftArmWeight);
+                }
+                return;
+            }
+
+            // Calm (sitting, or standing still): remember how the arm hangs.
+            if (seated || (!posed && smoothedSpeed < 0.2f))
+            {
+                for (int i = 0; i < leftArmBones.Length; i++) leftArmRest[i] = leftArmBones[i].localRotation;
+                hasLeftArmRest = true;
+            }
         }
 
         // The seated punch clip is a straight punch at chest height. To hit a face on the ground, the spine bends
@@ -206,6 +259,7 @@ namespace ApexSingularity.Player
         {
             if (seatPunchArm == SeatPunchArm.Right) { aimUseRight = true; return; }
             if (seatPunchArm == SeatPunchArm.Left) { aimUseRight = false; return; }
+            if (freezeLeftArm) { aimUseRight = true; return; } // a held arm cannot be the punching one
             if (aimArmLocked || weight < 0.5f) return;
             Transform centre = chestBone != null ? chestBone : hips;
             if (centre == null || rightHand == null || leftHand == null) return;
@@ -230,7 +284,9 @@ namespace ApexSingularity.Player
             if (seated && HasParameter(seatPunchTrigger)) trigger = Animator.StringToHash(seatPunchTrigger);
             animator.ResetTrigger(trigger);
             animator.SetTrigger(trigger);
-            return PunchSeconds();
+            float seconds = PunchSeconds();
+            if (freezeLeftArm && hasLeftArmRest) leftArmHoldSeconds = seconds + 0.2f; // 0.2 covers the blend back
+            return seconds;
         }
 
         /// <summary>How long the punch clip lasts (read from the Animator, so a new clip is picked up by itself).</summary>
@@ -298,15 +354,30 @@ namespace ApexSingularity.Player
             return ClipSeconds(fallClipName, 2f);
         }
 
-        /// <summary>Plays the held fall backwards, which is a get-up (the library has no get-up clip). Returns how long it takes.</summary>
-        public float PlayGetUp(float speedMultiplier)
+        /// <summary>
+        /// Gets ready to play the held fall backwards, which is a get-up (the library has no get-up clip).
+        /// Gives back how far into the clip the body is being held, and how long the whole clip lasts.
+        /// Returns false if there is no fall to reverse (capsule fallback).
+        /// </summary>
+        public bool TryBeginGetUp(out float heldFraction, out float clipSeconds)
         {
-            if (animator == null) return 0f;
-            float fraction = Mathf.Clamp01(animator.GetCurrentAnimatorStateInfo(0).normalizedTime);
-            frozen = false;
+            heldFraction = 0f;
+            clipSeconds = 0f;
+            if (animator == null || !animator.HasState(0, Animator.StringToHash(fallState))) return false;
+            heldFraction = Mathf.Clamp01(animator.GetCurrentAnimatorStateInfo(0).normalizedTime);
+            if (heldFraction < 0.01f) return false;
+            clipSeconds = ClipSeconds(fallClipName, 2f);
             posed = true;
-            animator.speed = -Mathf.Abs(speedMultiplier);
-            return ClipSeconds(fallClipName, 2f) * fraction / Mathf.Abs(speedMultiplier);
+            frozen = true;
+            animator.speed = 0f;
+            return true;
+        }
+
+        /// <summary>Shows one frame of the fall clip (0 = standing, 1 = the end). Call TryBeginGetUp first.</summary>
+        public void ShowFallFrame(float fraction)
+        {
+            animator.Play(Animator.StringToHash(fallState), 0, fraction);
+            animator.Update(0f); // pose the bones now, so they can be measured in the same frame
         }
 
         /// <summary>Sit down (Sitting_Idle_Loop). Returns false if there is no sit state.</summary>
@@ -346,6 +417,8 @@ namespace ApexSingularity.Player
             posed = false;
             seated = false;
             aimArmLocked = false;
+            leftArmHoldSeconds = 0f;
+            leftArmWeight = 0f;
             Unfreeze();
             if (animator == null) return;
             int locomotion = Animator.StringToHash(locomotionState);

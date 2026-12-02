@@ -67,6 +67,8 @@ namespace ApexSingularity.Systems
         public float toFirstPersonSeconds = 0.12f;
         [Tooltip("Seconds the camera takes to come back over his shoulder when he has stood up.")]
         public float toThirdPersonSeconds = 0.8f;
+        [Tooltip("Spare ending: how fast (degrees per second) Raaid turns to watch the thief leave. The shoulder camera turns with him, so he stays in the shot.")]
+        public float watchTurnSpeed = 240f;
         [Tooltip("Kill ending: seconds the camera stays on the scene after he has stood up, before it ends.")]
         public float endHoldSeconds = 2.5f;
 
@@ -156,8 +158,10 @@ namespace ApexSingularity.Systems
         public float standUpSeconds = 0.5f;
         [Tooltip("Where the thief runs to when he is spared (ground level).")]
         public Vector3 thiefEscapeTarget = new Vector3(0f, 0f, -11f);
-        [Tooltip("The spared thief gets up by playing his fall backwards (the library has no get-up clip). Higher = quicker.")]
-        public float getUpSpeed = 1.5f;
+        [Tooltip("The spared thief gets up by playing Death01 backwards (the library has no get-up clip). 1 = the clip's own speed, higher = quicker.")]
+        public float getUpPlaybackSpeed = 1f;
+        [Tooltip("Seconds the spared thief stands still after getting up, before he turns and runs.")]
+        public float afterGetUpPause = 0.25f;
 
         // Inner half-width of the alley (the builder uses 3). Keeps Raaid from standing inside a wall.
         private const float HalfAlleyWidth = 2.3f;
@@ -589,8 +593,7 @@ namespace ApexSingularity.Systems
         {
             yield return new WaitForSeconds(beforePromptPause);
 
-            // The counter appears showing 2, and the game waits for the player. Nothing else moves.
-            if (punchCounter != null) punchCounter.visible = true;
+            // The game waits for the player. Nothing else moves.
             if (subtitles != null && punchPromptLine != null) subtitles.ShowPrompt(punchPromptLine.text);
 
             while (!PunchButtonPressed())
@@ -600,7 +603,7 @@ namespace ApexSingularity.Systems
 
             if (subtitles != null) subtitles.HidePrompt();
 
-            // The player's punch looks exactly like the story ones, and the counter goes to 3.
+            // The player's punch looks exactly like the story ones (it is the third one counted).
             yield return PunchFaceFromSeat(1.0f);
 
             yield return new WaitForSeconds(1.0f);
@@ -624,7 +627,7 @@ namespace ApexSingularity.Systems
 
         // ---------------------------------------------------------------- beat: kill or spare
 
-        // The player decides again and again: punch (the counter goes up) or let go. At killPunches he dies.
+        // The player decides again and again: punch or let go. At killPunches he dies.
         private IEnumerator PlayChoice()
         {
             thiefKilled = false;
@@ -676,8 +679,10 @@ namespace ApexSingularity.Systems
             else
             {
                 yield return StandUpRaaid();
+                Coroutine watch = StartCoroutine(WatchThief());
                 ShowThirdPerson(); // he is standing again: back over his shoulder to watch the thief run
                 yield return ThiefEscapes();
+                StopCoroutine(watch);
                 yield return new WaitForSeconds(0.6f);
                 yield return MessengerSays(messengerSpareLine);
                 yield return RaaidSays(raaidSpareLine);
@@ -734,33 +739,46 @@ namespace ApexSingularity.Systems
             if (raaidAnimation != null) raaidAnimation.EndPose(); // back to standing and walking
         }
 
-        // The spared thief scrambles to his feet and runs out of the alley, never looking back.
-        // He gets up by playing his fall backwards, because the library has no get-up clip.
+        // Raaid keeps turning to face the thief. The shoulder camera sits behind the way Raaid faces, so if he stood
+        // still while the camera followed the thief, he would slide out of the frame.
+        private IEnumerator WatchThief()
+        {
+            LocomotionAnimator thiefAnimation = thief.GetComponent<LocomotionAnimator>();
+            Transform head = thiefAnimation != null ? thiefAnimation.GetBone(HumanBodyBones.Head) : null;
+            Transform target = head != null ? head : thief;
+            while (true)
+            {
+                Quaternion look = Quaternion.LookRotation(FlatDirection(raaid.position, target.position), Vector3.up);
+                raaid.rotation = Quaternion.RotateTowards(raaid.rotation, look, watchTurnSpeed * Time.deltaTime);
+                yield return null;
+            }
+        }
+
+        // The spared thief gets to his feet, then turns and runs out of the alley, never looking back.
         private IEnumerator ThiefEscapes()
         {
             LocomotionAnimator thiefAnimation = thief.GetComponent<LocomotionAnimator>();
-            float getUpSeconds = thiefAnimation != null ? thiefAnimation.PlayGetUp(getUpSpeed) : 0f;
-            bool animated = getUpSeconds > 0f;
-            float seconds = animated ? getUpSeconds : 0.6f;
-
-            Quaternion fromRotation = thief.rotation;
-            Quaternion toRotation = Quaternion.LookRotation(FlatDirection(thief.position, thiefEscapeTarget), Vector3.up);
-            Vector3 fromPosition = thief.position;
-            Vector3 toPosition = new Vector3(fromPosition.x, 0f, fromPosition.z);
-
-            // Back up onto his feet. He only turns toward the exit in the second half, when he is mostly upright,
-            // because turning while lying would swing the whole body around his feet.
-            float progress = 0f;
-            while (progress < 1f)
+            float heldFraction = 0f;
+            float clipSeconds = 0f;
+            if (thiefAnimation != null && thiefAnimation.TryBeginGetUp(out heldFraction, out clipSeconds))
             {
-                progress = Mathf.Clamp01(progress + Time.deltaTime / seconds);
-                float eased = progress * progress * (3f - 2f * progress);
-                float turn = animated ? Mathf.Clamp01((progress - 0.5f) / 0.5f) : eased;
-                thief.rotation = Quaternion.Slerp(fromRotation, toRotation, turn);
-                thief.position = Vector3.Lerp(fromPosition, toPosition, eased);
+                yield return ReverseFall(thiefAnimation, heldFraction, clipSeconds);
+                thiefAnimation.EndPose();
+            }
+            else
+            {
+                yield return TipUp(thief, 0.6f);
+            }
+
+            yield return new WaitForSeconds(afterGetUpPause);
+
+            // Turn on the spot first, so he does not run off in a curve.
+            Quaternion toExit = Quaternion.LookRotation(FlatDirection(thief.position, thiefEscapeTarget), Vector3.up);
+            while (Quaternion.Angle(thief.rotation, toExit) > 1f)
+            {
+                thief.rotation = Quaternion.RotateTowards(thief.rotation, toExit, 720f * Time.deltaTime);
                 yield return null;
             }
-            if (thiefAnimation != null) thiefAnimation.EndPose();
 
             // Then run.
             while (FlatDistance(thief.position, thiefEscapeTarget) > 0.1f)
@@ -769,6 +787,50 @@ namespace ApexSingularity.Systems
                 yield return null;
             }
             thief.gameObject.SetActive(false);
+        }
+
+        // Death01 backwards, from the frame he is lying in to the first (standing) frame. Each frame is set by hand,
+        // because an Animator cannot play with a negative speed. Whatever part of him is lowest stays on the ground,
+        // so he can never float.
+        private IEnumerator ReverseFall(LocomotionAnimator animation, float heldFraction, float clipSeconds)
+        {
+            float seconds = Mathf.Max(0.1f, clipSeconds * heldFraction / Mathf.Max(0.1f, getUpPlaybackSpeed));
+            float progress = 0f;
+            while (progress < 1f)
+            {
+                progress = Mathf.Clamp01(progress + Time.deltaTime / seconds);
+                animation.ShowFallFrame(Mathf.Lerp(heldFraction, 0f, progress));
+
+                float lowest;
+                // A huge gap means the measurement is wrong, so leave the body alone (as SettleOnGround does).
+                if (animation.TryGetLowestPoint(out lowest) && Mathf.Abs(lowest - groundLevel) < 1.5f)
+                {
+                    thief.position += Vector3.down * (lowest - groundLevel);
+                }
+                yield return null;
+            }
+
+            // Standing again: his root goes back to the height it started at.
+            thief.position = new Vector3(thief.position.x, thiefStartPose.position.y, thief.position.z);
+        }
+
+        // Capsule fallback only: the tipped-over body swings back upright.
+        private IEnumerator TipUp(Transform who, float seconds)
+        {
+            Quaternion fromRotation = who.rotation;
+            Quaternion toRotation = Quaternion.LookRotation(FlatDirection(who.position, thiefEscapeTarget), Vector3.up);
+            Vector3 fromPosition = who.position;
+            Vector3 toPosition = new Vector3(fromPosition.x, 0f, fromPosition.z);
+
+            float progress = 0f;
+            while (progress < 1f)
+            {
+                progress = Mathf.Clamp01(progress + Time.deltaTime / seconds);
+                float eased = progress * progress * (3f - 2f * progress);
+                who.rotation = Quaternion.Slerp(fromRotation, toRotation, eased);
+                who.position = Vector3.Lerp(fromPosition, toPosition, eased);
+                yield return null;
+            }
         }
 
         // Punch the thief while sitting on him: the real punch animation, impact, then the rest of the swing.

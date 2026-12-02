@@ -2,6 +2,21 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-03: Floor tiles, punch count, left arm, get-up and escape shot (patch 22)
+**Done**
+- Removed the three puddle boxes from the builder. They read as flat square tiles.
+- The punch count is no longer drawn. `PunchCounter` still counts, so the kill at 5 works as before.
+- The left arm holds its pre-punch pose during every punch, standing or sitting (`freezeLeftArm` on `LocomotionAnimator`). The seated aim always uses the right arm.
+- Spared thief get-up: `Death01` is now stepped backwards frame by frame, with his lowest point kept on the ground, then he turns and runs. The old code set a negative Animator speed.
+- Escape shot: Raaid now turns to watch the thief (`watchTurnSpeed`), so the shoulder camera keeps him in frame.
+- Changed gameplay scripts checked with a C# compiler against a stand-in for the Unity API. The camera framing was checked with a small simulation. Not run in Unity.
+
+**Learned**
+- To play a clip backwards from a script, set each frame with `Animator.Play` and a normalized time. A negative `Animator.speed` does not do it.
+
+**Next**
+- Owner rebuilds the scene (**Apex Singularity > Build Alley Prototype**), plays the spare ending, then commits the rebuilt scene.
+
 ## 2026-12-03: The alley becomes a cutscene with a shoulder camera and a first-person beating (patch 21)
 **Done**
 - Owner's brief: Raaid is WALKING when the scene starts, not standing. The camera starts close over his shoulder (the old one was far away and looked down from above). At the bump it goes first person for the whole beating. Only when Raaid is standing again does it return to third person. No WASD, no mouse look.

@@ -64,7 +64,6 @@ namespace ApexSingularity.EditorTools
             Material metal = MakeMaterial("M_GreenMetal", new Color(0.12f, 0.2f, 0.17f), 0.55f, 0.6f);
             Material crate = MakeMaterial("M_WoodCrate", new Color(0.3f, 0.2f, 0.1f), 0.15f);
             Material pipe = MakeMaterial("M_GreyPipe", new Color(0.3f, 0.3f, 0.33f), 0.5f, 0.7f);
-            Material puddle = MakeMaterial("M_Puddle", new Color(0.02f, 0.025f, 0.035f), 1f);
             Material lampGlow = MakeMaterial("M_LampGlow", new Color(1f, 0.8f, 0.5f), 0.1f, 0f, new Color(3f, 2.2f, 1.2f));
             Material neon = MakeMaterial("M_NeonSign", new Color(0.9f, 0.2f, 0.6f), 0.1f, 0f, new Color(3f, 0.4f, 1.6f));
             Material raaidMat = MakeMaterial("M_RaaidPlaceholder", new Color(0.45f, 0.45f, 0.5f), 0.3f);
@@ -132,11 +131,6 @@ namespace ApexSingularity.EditorTools
             // Lamp post: pole, glowing bulb, and the light itself.
             Prim(PrimitiveType.Cylinder, "Lamp_Pole", new Vector3(2.6f, 2.5f, 3f), new Vector3(0.12f, 2.5f, 0.12f), pipe, props, Vector3.zero, false);
             Prim(PrimitiveType.Sphere, "Lamp_Bulb", new Vector3(2.6f, 5.1f, 3f), new Vector3(0.45f, 0.45f, 0.45f), lampGlow, props, Vector3.zero, false);
-
-            // Puddles: flat, mirror-like patches (no colliders).
-            Box("Puddle_A", new Vector3(0.3f, 0.006f, 1f), new Vector3(1.6f, 0.01f, 2.2f), puddle, environment, null, false);
-            Box("Puddle_B", new Vector3(-1.2f, 0.006f, -3f), new Vector3(1.2f, 0.01f, 1.6f), puddle, environment, null, false);
-            Box("Puddle_C", new Vector3(1.0f, 0.006f, 6f), new Vector3(1.4f, 0.01f, 1.0f), puddle, environment, null, false);
 
             // ---------- Lights ----------
             GameObject moon = new GameObject("Moonlight");
