@@ -181,6 +181,11 @@ namespace ApexSingularity.EditorTools
                 raaidAnimation.animator = raaidBody.GetComponent<Animator>();
                 HeadTurn raaidHead = raaid.AddComponent<HeadTurn>();
                 raaidHead.animator = raaidBody.GetComponent<Animator>();
+
+                // Raaid's hand-made sit-and-punch pose (spine, knees, lean). It does the bending over, so the automatic
+                // spine bend of LocomotionAnimator is switched off for him. The arm still aims at the thief's face.
+                raaidBody.AddComponent<SeatPunchPose>();
+                raaidAnimation.seatPunchBendDegrees = 0f;
             }
             else
             {

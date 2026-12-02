@@ -197,6 +197,20 @@ Newest entries first. One entry per work session: what we did, what we learned, 
 **Next**
 - Raaid sits on the thief and throws story punch 2. Then the player's own punch (tutorial prompt).
 
+## 2026-12-02 (night): Make the pose show up in the game (patch 17)
+**Found (git pull of `f8744bb punching fix`)**
+- Patch 15 is in the repo and saved in the scene (`seatPunchBendDegrees: 35` on all three characters). It only bends the spine and aims the arm. It never touches the thighs or knees.
+- Patch 16 (`SeatPunchPose`) is committed as a script, but no scene object and no Timeline uses it (its GUID is not referenced anywhere). Even if it were added, it only did something when the Timeline keyed its Weight, and the Timeline is not played with the game (Play On Awake is off). So the knees and lean could not show in Play.
+
+**Done**
+- `SeatPunchPose` now follows the real seated punch by itself (`followSeatPunch`, on by default): its weight is 0 before the punch, 1 at the moment of impact (`impactFraction` 0.4, same as the director), and back to 0 as the fist returns. The Timeline Weight still works; the bigger of the two wins.
+- It writes a line in the Console when the game starts (how many Animator layers it sees) and each time the full pose is reached (`logWhatItDoes`). That tells us at once whether it runs.
+- `AlleyPrototypeBuilder` adds `SeatPunchPose` to Raaid's body and sets his `seatPunchBendDegrees` to 0, because the pose now does the bending over. The arm still aims at the thief's face (`seatPunchAimWeight` 1).
+- Compile-checked against a stand-in UnityEngine. Not run in Unity.
+
+**Next**
+- Owner adds the component by hand to the current scene (or rebuilds the scene), presses Play, and reports what the Console says and how the punch looks.
+
 ## 2026-12-02 (evening): Alley beat 1, the snatch
 **Done**
 - Read the owner's alley description and wrote it up as a beat sheet with polish ideas: `docs/ALLEY_SCENE.md`.
