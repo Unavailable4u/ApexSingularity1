@@ -23,7 +23,7 @@ T-101 to T-103 are built in one click by `Assets/_Project/Scripts/Editor/AlleyPr
 
 - [x] **T-101 Blockout:** a rainy, dead-end alley made from boxes, wet ground, a lamp, a few lights, simple rain effect
 - [x] **T-102 Placeholders:** capsules for Raaid, the thief and the woman
-- [x] **T-103 Camera and control:** a simple third-person camera and movement. Camera is over-the-shoulder (D-014). Scripts: `PlayerMotor`, `ThirdPersonCamera`
+- [x] **T-103 Camera and control:** a simple third-person camera and movement. Camera is over-the-shoulder (D-014). Scripts: `PlayerMotor`, `ThirdPersonCamera`. No longer used in the alley since patch 21 (D-025), kept for later scenes
 - [x] **T-104a The snatch:** woman walks, thief grabs the purse and runs, she falls and shouts "Help!". Played in Unity and works (`AlleyDirector`)
 - [x] **T-104b The bump and story punches:** the thief bumps Raaid, two scripted punches, he drops the purse, Raaid sits on him. Then control passes to the player (see `docs/ALLEY_SCENE.md`). Done and played: bump, story punch 1, purse drop, Raaid sits on him, story punch 2. Control is handed to the player in T-105
 - [x] **T-105 Player punch:** one punch lands, the punch counter shows 3 landed. Played in Unity and works (`PunchCounter`, `AlleyDirector`)
@@ -57,6 +57,10 @@ Goal: beats 1 to 5 run from Timeline and Cinemachine. The player's punch, the wa
 - [ ] **T-118d Signals:** Timeline signals for the purse (into the thief's hand, then the drop), hit-stop, camera shake and the punch counter, received by small C# scripts
 - [ ] **T-118e Hand-over:** at the end of beat 5 the Timeline stops and `AlleyDirector` takes over for beat 6 onward (player punch, warning, kill or spare, endings). Replay with R still works
 - [ ] **T-118f Docs:** update `ALLEY_SCENE.md` with how it is built once it works
+
+## Phase 1e: Cutscene camera (D-025)
+- [ ] **T-123 Cutscene camera (patch 21):** no WASD, no mouse look. Raaid walks in by himself. Third person over his right shoulder, first person from the bump until he stands up, third person again after. Written, not yet played. Tuning on `CutsceneCamera` (`thirdDistance`, `thirdShoulder`, `thirdHeight`, `eyeUp`, `eyeForward`) and `AlleyDirector` (`raaidWalkSpeed`, `toFirstPersonSeconds`, `toThirdPersonSeconds`, `endHoldSeconds`). Owner to play and report
+- [ ] **T-123b Camera polish:** thief's head turn or a hit-kick on impact in first person, a stain-checking shoulder look after the bump (needs the real model), and moving the shots to Cinemachine and Timeline (T-118b to T-118d)
 
 ## Phase 1d: Visual polish (docs/VISUAL_POLISH.md)
 - [ ] **T-119 Film look (patch 19):** post-processing and SMAA. Owner to play and tune the Volume Profile

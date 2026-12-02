@@ -5,6 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using ApexSingularity.Cinematics;
 using ApexSingularity.Combat;
 using ApexSingularity.Player;
 using ApexSingularity.Systems;
@@ -14,7 +15,7 @@ namespace ApexSingularity.EditorTools
 {
     /// <summary>
     /// One-click builder for "The Alley" prototype scene:
-    /// T-101 blockout (rainy dead-end alley), T-102 capsule placeholders, T-103 camera and control,
+    /// T-101 blockout (rainy dead-end alley), T-102 capsule placeholders, the cutscene camera (patch 21: no walking, no mouse look),
     /// and T-104: the woman, the purse and the scene director (the snatch, the bump, both story punches, the player's punch, the messenger's warning bar, kill or spare).
     /// Why a script: it is repeatable, reviewable in Git, and a beginner does not have to place
     /// 30 objects by hand. Run it again any time to rebuild the scene from scratch.
@@ -37,6 +38,10 @@ namespace ApexSingularity.EditorTools
         // Alley size in metres. The alley runs along Z. Open end is at -Z, dead end at +Z.
         private const float HalfWidth = 3f;
         private const float HalfLength = 12f;
+
+        // Where Raaid starts walking (metres along the alley). About 2.5 m inside the entrance wall, so the shoulder camera
+        // that sits 1.5 m behind him is still inside the alley.
+        private const float RaaidStartZ = -9.5f;
 
         [MenuItem("Apex Singularity/Build Alley Prototype")]
         public static void Build()
@@ -161,21 +166,17 @@ namespace ApexSingularity.EditorTools
             raaid.tag = "Player";
             raaid.layer = 2; // "Ignore Raycast": the camera must not collide with the player.
             raaid.transform.SetParent(characters, false);
-            // Raaid stands in the middle of the alley, facing the dead end (+Z), and the thief will run at him.
-            raaid.transform.localPosition = new Vector3(0f, 1.05f, -4.5f);
+            // Raaid starts at the street end of the alley, facing the dead end (+Z). The director makes him walk down the
+            // alley by himself (patch 21), and the thief runs at him. The player cannot move him: no CharacterController.
+            raaid.transform.localPosition = new Vector3(0f, 1.05f, RaaidStartZ);
             raaid.GetComponent<Renderer>().sharedMaterial = raaidMat;
-            // The CharacterController replaces the capsule's own collider.
             UnityEngine.Object.DestroyImmediate(raaid.GetComponent<CapsuleCollider>());
-            CharacterController controller = raaid.AddComponent<CharacterController>();
-            controller.height = 2f;
-            controller.radius = 0.5f;
-            controller.center = Vector3.zero;
 
             // The mannequin stands on the ground (his root is at waist height, 1.05 m up).
             GameObject raaidBody = MakeMannequin(MaleModelPath, raaid.transform, 1.85f, null, mannequinController);
             if (raaidBody != null)
             {
-                // The capsule's own mesh is not needed any more. The CharacterController stays.
+                // The capsule's own mesh is not needed any more.
                 UnityEngine.Object.DestroyImmediate(raaid.GetComponent<MeshRenderer>());
                 UnityEngine.Object.DestroyImmediate(raaid.GetComponent<MeshFilter>());
                 LocomotionAnimator raaidAnimation = raaid.AddComponent<LocomotionAnimator>();
@@ -206,22 +207,21 @@ namespace ApexSingularity.EditorTools
             // ---------- T-103: camera and control ----------
             GameObject cameraObject = new GameObject("Main Camera");
             cameraObject.tag = "MainCamera";
-            cameraObject.transform.position = new Vector3(0.6f, 2.6f, -4f);
-            cameraObject.transform.rotation = Quaternion.Euler(12f, 0f, 0f);
+            // CutsceneCamera puts the camera over Raaid's right shoulder by itself on the first frame; this is only a placeholder.
+            cameraObject.transform.position = new Vector3(0.55f, 1.9f, RaaidStartZ - 1.5f);
+            cameraObject.transform.rotation = Quaternion.identity;
             Camera cam = cameraObject.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.02f, 0.025f, 0.04f);
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 80f;
-            cam.fieldOfView = 60f;
+            cam.fieldOfView = 52f;
             cameraObject.AddComponent<AudioListener>();
             AlleyPostProcessing.Apply(cam); // the film look: post-processing and anti-aliasing (visual polish step 1)
 
-            ThirdPersonCamera followCamera = cameraObject.AddComponent<ThirdPersonCamera>();
-            followCamera.target = raaid.transform;
-
-            PlayerMotor motor = raaid.AddComponent<PlayerMotor>();
-            motor.cameraTransform = cameraObject.transform;
+            // The cutscene camera: over Raaid's shoulder, then his eyes during the beating. The player cannot move it.
+            CutsceneCamera cutsceneCamera = cameraObject.AddComponent<CutsceneCamera>();
+            cutsceneCamera.subject = raaid.transform;
 
             // ---------- T-104 (part 1): the scene director ----------
             GameObject directorObject = new GameObject("AlleyDirector");
@@ -231,8 +231,7 @@ namespace ApexSingularity.EditorTools
             ChoicePrompt choicePrompt = directorObject.AddComponent<ChoicePrompt>();
             AlleyDirector director = directorObject.AddComponent<AlleyDirector>();
             director.raaid = raaid.transform;
-            director.raaidMotor = motor;
-            director.cameraRig = followCamera;
+            director.cameraRig = cutsceneCamera;
             director.woman = woman;
             director.thief = thief;
             director.purse = purse.transform;
@@ -270,9 +269,9 @@ namespace ApexSingularity.EditorTools
                 "Apex Singularity",
                 "Prototype_Alley is built and saved.\n\n" +
                 "Press the Play button at the top of Unity to try it.\n" +
-                "The scene starts by itself: watch the beating, then click to throw your own punch.\n" +
-                "Then choose: left click = punch again (5 total kills him), E = let go.\n" +
-                "R = replay, W A S D = move (after the scene), Shift = run, mouse = look, Esc = free the mouse.",
+                "The scene starts by itself: Raaid walks down the alley, the thief bumps into him, and you watch the beating from his eyes.\n" +
+                "Then click to throw your own punch, and choose: left click = punch again (5 total kills him), E = let go.\n" +
+                "There is no walking and no mouse look. R = replay, Esc = free the mouse.",
                 "OK");
         }
 

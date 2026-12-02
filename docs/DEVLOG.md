@@ -2,6 +2,25 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-03: The alley becomes a cutscene with a shoulder camera and a first-person beating (patch 21)
+**Done**
+- Owner's brief: Raaid is WALKING when the scene starts, not standing. The camera starts close over his shoulder (the old one was far away and looked down from above). At the bump it goes first person for the whole beating. Only when Raaid is standing again does it return to third person. No WASD, no mouse look.
+- Found why the old camera was so high and far: Raaid's root object sits at his waist (y 1.05), unlike the thief and the woman whose roots are at their feet, and the camera aimed 1.6 m above that root, 3.2 m back. The new camera follows his head bone instead, so it does not care where the root is.
+- New script `CutsceneCamera` (`Scripts/Cinematics/`). Two shots. Third person: 1.5 m behind his head, 0.55 m to the right, 0.15 m above, field of view 52. First person: at his eyes (above and in front of the head bone), looking at the thief's head bone, field of view 72, and his head is shrunk to nothing during the shot so the camera never sees inside his face. Blends between shots (`toFirstPersonSeconds` 0.12, `toThirdPersonSeconds` 0.8), keeps the old `Shake`, and keeps Esc to free the mouse. It has no mouse look.
+- `AlleyDirector`: Raaid now walks down the alley by himself (`raaidWalkSpeed` 1.5, same as the Walk_Loop clip) from z -9.5 until the thief bumps into him. The thief aims at where Raaid is now, every frame. At the bump Raaid stops and the camera cuts to first person. It stays there through both story punches, the sit, the player's punches and the choice. After `StandUpRaaid` it comes back to third person. In the kill ending Raaid says his lines while still sitting (first person) and the third-person shot comes when he has stood up, then holds 2.5 s (`endHoldSeconds`). In the spare ending the third-person shot is on while the thief gets up and runs.
+- The player no longer gets walking control at the end. The scene stays on the shoulder shot and R replays it. The hint text says so.
+- Builder: Raaid starts at z -9.5, no `CharacterController`, no `PlayerMotor`, no `ThirdPersonCamera`, field of view 52. `PlayerMotor` and `ThirdPersonCamera` are still in the repo, unused, for later scenes.
+- Checked `CutsceneCamera` and `AlleyDirector` with a C# compiler against a stand-in for the Unity API. Not run in Unity.
+- Simulated the timing of the walk: the snatch happens about 4.3 s in, the bump about 5.7 s in at z -0.9. The woman is snatched about 8 m in front of the camera and the thief then runs straight at it.
+
+**Not done yet**
+- Not played. Likely tuning: `thirdDistance`, `thirdShoulder`, `thirdHeight` (how close the shoulder shot is), `eyeUp` and `eyeForward` (where the eyes are), `hideHeadInFirstPerson` (untick if his head shows up wrongly), `raaidWalkSpeed` (raise it if his feet slide), `bumpDistance`.
+- Raaid's own shadow has no head during first person (the head is shrunk). It should not be noticeable.
+- The shots are driven by code, not by Cinemachine and Timeline (D-025). That is still T-118b to T-118d.
+
+**Next**
+- Owner presses Play, then reports: does the shoulder shot feel close enough, is the cut to first person at the right moment, can the fist be seen in first person, does the camera clip into anything, does the third-person shot after standing frame the body well. Send the Console text if anything is red.
+
 ## 2026-12-02 (evening): Shadows, textures and a wet look (patch 20)
 **Done**
 - Visual polish steps 2 and 3 (`docs/VISUAL_POLISH.md`). Four new scripts: `AlleyShadows`, `AlleyTextures`, `AlleyWetness` (editor tools, each with a menu item) and `BlobShadow` (runs in the game). The builder calls the three tools as its last steps, so a rebuilt scene has everything.

@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using ApexSingularity.Cinematics;
 using ApexSingularity.Combat;
 using ApexSingularity.Player;
 using ApexSingularity.UI;
@@ -15,7 +16,11 @@ namespace ApexSingularity.Systems
     /// Built so far (see docs/ALLEY_SCENE.md): the snatch, the bump, story punch 1, and Raaid
     /// sitting on the thief for story punch 2, the player's own punch (the tutorial), and the
     /// messenger's warning bar, and the choice: keep punching until he dies, or let go.
-    /// Both endings are built. The player gets control back at the very end.
+    /// Both endings are built.
+    ///
+    /// The whole scene is a directed cutscene. The player's only input is the click (punch) and E (let go).
+    /// Raaid walks down the alley by himself. The camera (CutsceneCamera) starts over his right shoulder, cuts to
+    /// his eyes at the bump and stays there for the whole beating, and comes back over his shoulder once he stands up.
     ///
     /// All characters are Quaternius Superhero models (or a capsule if the files are missing). Their root object sits at their FEET.
     /// </summary>
@@ -24,8 +29,7 @@ namespace ApexSingularity.Systems
     {
         [Header("Cast (filled in by the builder)")]
         public Transform raaid;
-        public PlayerMotor raaidMotor;
-        public ThirdPersonCamera cameraRig;
+        public CutsceneCamera cameraRig;
         public Transform woman;
         public Transform thief;
         public Transform purse;
@@ -53,6 +57,18 @@ namespace ApexSingularity.Systems
         public StoryLine messengerSpareLine;
         [Tooltip("Ending: spare. Raaid's cold reply.")]
         public StoryLine raaidSpareLine;
+
+        [Header("Raaid's walk")]
+        [Tooltip("Raaid walks along the alley by himself until the thief bumps into him. Metres per second. About 1.5 matches the Walk_Loop clip, so his feet do not slide.")]
+        public float raaidWalkSpeed = 1.5f;
+
+        [Header("Camera")]
+        [Tooltip("Seconds the camera takes to move from over his shoulder to his eyes at the bump. 0 = a hard cut.")]
+        public float toFirstPersonSeconds = 0.12f;
+        [Tooltip("Seconds the camera takes to come back over his shoulder when he has stood up.")]
+        public float toThirdPersonSeconds = 0.8f;
+        [Tooltip("Kill ending: seconds the camera stays on the scene after he has stood up, before it ends.")]
+        public float endHoldSeconds = 2.5f;
 
         [Header("The snatch")]
         [Tooltip("Seconds of quiet rain before the woman starts walking.")]
@@ -160,6 +176,7 @@ namespace ApexSingularity.Systems
         private Quaternion purseStartLocalRotation;
         private Vector3 purseStartLocalScale;
         private Coroutine womanWalk;
+        private Coroutine raaidWalk;
         private GUIStyle hintStyle;
         private bool sceneEnded;
         private bool thiefKilled;
@@ -202,6 +219,7 @@ namespace ApexSingularity.Systems
         {
             StopAllCoroutines();
             womanWalk = null;
+            raaidWalk = null;
             if (subtitles != null)
             {
                 subtitles.Clear();
@@ -226,7 +244,7 @@ namespace ApexSingularity.Systems
             purse.localRotation = purseStartLocalRotation;
             purse.localScale = purseStartLocalScale; // it was resized while parented to a hand
 
-            if (cameraRig != null) cameraRig.ResetLook(raaidStartPose.rotation.eulerAngles.y);
+            if (cameraRig != null) cameraRig.ResetShot();
 
             StartCoroutine(PlayScene());
         }
@@ -245,7 +263,7 @@ namespace ApexSingularity.Systems
             yield return PlayChoice();
             yield return PlayEnding();
 
-            // The scene is over. The player has control again and can walk around the empty alley.
+            // The scene is over. There is no walking: the camera stays over Raaid's shoulder until R replays it.
             sceneEnded = true;
             Debug.Log("[AlleyDirector] Ending reached: " + (thiefKilled ? "KILL" : "SPARE") + ". Punches counted: " + (punchCounter != null ? punchCounter.Landed : -1) + ". Press R to watch it again.");
         }
@@ -254,11 +272,14 @@ namespace ApexSingularity.Systems
 
         private IEnumerator PlaySnatch()
         {
-            // Raaid just stands there and watches. The player cannot move him during the cutscene.
-            raaidMotor.enabled = false;
-            // The CharacterController is only for walking. Off, so it cannot fight our scripted moves (the step before the first punch).
-            CharacterController raaidController = raaid.GetComponent<CharacterController>();
-            if (raaidController != null) raaidController.enabled = false;
+            // Raaid walks down the alley by himself (the player cannot move him) and does not look at what happens ahead.
+            // The camera starts over his right shoulder. LocomotionAnimator turns his real speed into the walk animation.
+            if (cameraRig != null)
+            {
+                cameraRig.SetFocus(null, 0f);
+                cameraRig.CutTo(CutsceneCamera.Shot.ThirdPerson, 0f);
+            }
+            raaidWalk = StartCoroutine(WalkRaaid());
             yield return new WaitForSeconds(startDelay);
 
             // The woman walks toward the open end of the alley and the thief lurks in the doorway.
@@ -282,12 +303,12 @@ namespace ApexSingularity.Systems
             Say(womanHelpLine);
 
             // The thief runs straight at Raaid and does not slow down. Once he is past her he looks back over
-            // his shoulder at the woman, and that is why he does not see Raaid.
-            Vector3 bumpPoint = new Vector3(raaid.position.x, 0f, raaid.position.z + bumpDistance);
+            // his shoulder at the woman, and that is why he does not see Raaid. Raaid is still walking toward him,
+            // so the thief aims at where Raaid is NOW, every frame, and the bump comes when they are bumpDistance apart.
             bool lookingBack = false;
-            while (FlatDistance(thief.position, bumpPoint) > 0.05f)
+            while (FlatDistance(thief.position, raaid.position) > bumpDistance)
             {
-                MoveToward(thief, bumpPoint, thiefRunSpeed);
+                MoveToward(thief, raaid.position, thiefRunSpeed);
                 if (!lookingBack && FlatDistance(thief.position, woman.position) > 1.6f)
                 {
                     lookingBack = true;
@@ -301,8 +322,16 @@ namespace ApexSingularity.Systems
 
         private IEnumerator PlayBump()
         {
-            // He hits Raaid and bounces off. Raaid does not move an inch.
+            // He hits Raaid and bounces off. Raaid stops dead, as if a wall had touched him.
+            if (raaidWalk != null)
+            {
+                StopCoroutine(raaidWalk);
+                raaidWalk = null;
+            }
             ReleaseHeadTurn(thief);
+
+            // The camera moves into Raaid's eyes at the moment of the bump and stays there until he stands up again.
+            ShowFirstPerson();
             if (cameraRig != null) cameraRig.Shake(shakeStrength * 0.4f, 0.15f);
             Vector3 awayFromRaaid = FlatDirection(raaid.position, thief.position);
             Vector3 recoilStart = thief.position;
@@ -356,6 +385,45 @@ namespace ApexSingularity.Systems
 
             // Raaid measures where the thief lies, so make sure the fall has finished first.
             yield return thiefFall;
+        }
+
+        // Raaid walks straight ahead (the way he faces) until the bump stops this coroutine.
+        private IEnumerator WalkRaaid()
+        {
+            while (true)
+            {
+                Vector3 forward = raaid.forward;
+                forward.y = 0f;
+                if (forward.sqrMagnitude > 0.0001f) raaid.position += forward.normalized * raaidWalkSpeed * Time.deltaTime;
+                yield return null;
+            }
+        }
+
+        // ---------------------------------------------------------------- camera shots
+
+        // First person: Raaid's eyes, looking at the thief's head. Used from the bump until he stands up again.
+        private void ShowFirstPerson()
+        {
+            if (cameraRig == null) return;
+            FocusCameraOn(thief);
+            cameraRig.CutTo(CutsceneCamera.Shot.FirstPerson, toFirstPersonSeconds);
+        }
+
+        // Third person: close over Raaid's right shoulder, turned toward the thief's body.
+        private void ShowThirdPerson()
+        {
+            if (cameraRig == null) return;
+            FocusCameraOn(thief);
+            cameraRig.CutTo(CutsceneCamera.Shot.ThirdPerson, toThirdPersonSeconds);
+        }
+
+        // Aim the camera at a character's head bone. Without a skeleton (capsule fallback) it aims at a point above his feet.
+        private void FocusCameraOn(Transform who)
+        {
+            LocomotionAnimator animation = who.GetComponent<LocomotionAnimator>();
+            Transform bone = animation != null ? animation.GetBone(HumanBodyBones.Head) : null;
+            if (bone != null) cameraRig.SetFocus(bone, 0.06f);
+            else cameraRig.SetFocus(who, 1.0f);
         }
 
         private IEnumerator WalkWoman()
@@ -455,10 +523,6 @@ namespace ApexSingularity.Systems
 
         private IEnumerator PlaySitAndSecondPunch()
         {
-            // The CharacterController is only for walking. Switch it off so it cannot fight our scripted moves.
-            CharacterController controller = raaid.GetComponent<CharacterController>();
-            if (controller != null) controller.enabled = false;
-
             // Where the thief really lies is MEASURED from his skeleton: his head is the way he points, and
             // Raaid sits between his hips and his chest. (The root object stays where he stood, so it cannot tell.)
             Vector3 bodyDirection = thiefHeadDirection;
@@ -606,10 +670,13 @@ namespace ApexSingularity.Systems
                 yield return MessengerSays(messengerKillLine);
                 yield return RaaidSays(raaidKillLine);
                 yield return StandUpRaaid();
+                ShowThirdPerson();
+                yield return new WaitForSeconds(endHoldSeconds);
             }
             else
             {
                 yield return StandUpRaaid();
+                ShowThirdPerson(); // he is standing again: back over his shoulder to watch the thief run
                 yield return ThiefEscapes();
                 yield return new WaitForSeconds(0.6f);
                 yield return MessengerSays(messengerSpareLine);
@@ -617,7 +684,6 @@ namespace ApexSingularity.Systems
             }
 
             if (notificationBar != null) notificationBar.Hide();
-            GiveControlBack();
         }
 
         // The notification bar is now her voice: the same bar, new words.
@@ -705,14 +771,6 @@ namespace ApexSingularity.Systems
             thief.gameObject.SetActive(false);
         }
 
-        // The cutscene is over. Put the walking controls back, so the player can look around and move.
-        private void GiveControlBack()
-        {
-            CharacterController controller = raaid.GetComponent<CharacterController>();
-            if (controller != null) controller.enabled = true;
-            raaidMotor.enabled = true;
-        }
-
         // Punch the thief while sitting on him: the real punch animation, impact, then the rest of the swing.
         // shakeScale 1 is a normal hit.
         private IEnumerator PunchFaceFromSeat(float shakeScale)
@@ -736,7 +794,7 @@ namespace ApexSingularity.Systems
         // Left mouse button, or the west button on a gamepad (X on an Xbox controller).
         private static bool PunchButtonPressed()
         {
-            // A click while the mouse is free only grabs the mouse back (see ThirdPersonCamera). It is not a punch.
+            // A click while the mouse is free only grabs the mouse back (see CutsceneCamera). It is not a punch.
             if (Cursor.lockState != CursorLockMode.Locked) return false;
 
             Mouse mouse = Mouse.current;
@@ -901,11 +959,7 @@ namespace ApexSingularity.Systems
 
         private static void Restore(Transform who, SavedPose pose)
         {
-            // A CharacterController (Raaid) ignores direct moves unless it is switched off first.
-            CharacterController controller = who.GetComponent<CharacterController>();
-            if (controller != null) controller.enabled = false;
             who.SetPositionAndRotation(pose.position, pose.rotation);
-            if (controller != null) controller.enabled = true;
         }
 
         private void OnGUI()
@@ -917,7 +971,7 @@ namespace ApexSingularity.Systems
             }
             hintStyle.fontSize = Mathf.Max(12, Screen.height / 60);
             string hint = "R = replay the scene   Esc = free the mouse";
-            if (sceneEnded) hint += "\nThe Alley prototype is complete: both endings are in. WASD to walk around.";
+            if (sceneEnded) hint += "\nThe Alley prototype is complete: both endings are in. Press R to watch it again.";
             GUI.Label(new Rect(12f, 8f, Screen.width * 0.8f, hintStyle.fontSize * 4f), hint, hintStyle);
         }
     }

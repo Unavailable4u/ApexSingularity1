@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-02 (evening)
+**Last updated:** 2026-12-03
 
 ## Summary
 Pre-production. The game is called **Apex Singularity**. The story is drafted, the art direction is chosen, the Unity project exists and is on GitHub with LFS. The alley prototype is built and plays (code under `Assets/_Project/Scripts/`).
@@ -30,6 +30,7 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 - Patch 13 (written, not yet played, D-022): `Death01` held part of the way for both falls, Raaid sits upright on the thief's chest and punches with his arms, `Sitting_Exit` to stand up, and the spared thief gets up by playing his fall backwards (T-115).
 - Decided (D-020): beats 1 to 5 of the alley move to Timeline and Cinemachine. The player's punch, warning, kill or spare and endings stay in C#. Plan in Phase 1c of `TASKS.md`.
 - Known (T-115): the woman and the thief fall like dolls, Raaid sits on the thief as a stiff, leaning body. The new library has no get-up or stumble clip.
+- Patch 21 (written, compile-checked with a stand-in, not run in Unity, D-025): the alley is a directed cutscene. Raaid walks down the alley by himself, the camera starts over his right shoulder, cuts to first person at the bump and stays there for the whole beating, and returns over his shoulder when he stands up. No WASD and no mouse look; the only inputs are click (punch) and E (let go). New script `CutsceneCamera`. Run **Apex Singularity > Build Alley Prototype** to rebuild.
 - Patch 20 (written, compile-checked against a stand-in, not run in Unity): visual polish steps 2 and 3. Lamp shadows, contact ovals under the characters (`BlobShadow`), CC0 textures from ambientCG on the asphalt, brick and concrete, a baked reflection probe and rain splashes. Run **Apex Singularity > Download Alley Textures (CC0)** once, then **Build Alley Prototype**. Details and tuning: `docs/VISUAL_POLISH.md`. Patch 19 (post-processing) is also not yet played.
 - Patch 18 (written, not run in Unity): the sitting pose is held for the whole sit, and fallen bodies are settled onto the ground by measuring their lowest point.
 - Patches 16 and 17 (written, compile-checked with a stand-in, not run in Unity): `SeatPunchPose` holds the owner's hand-made sit-and-punch pose (spine, both knees, forward lean). It follows the seated punch in the game by itself and the builder adds it to Raaid. Check the Console for `[SeatPunchPose]` lines. Thighs still to be added.
@@ -37,7 +38,8 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 - Alley beat 8, kill or spare with both endings (T-107, and the ending lines of T-109): the kill ending reached the end in Unity (Console: Ending reached: KILL). The spare ending is still to be played. Beat sheet: `docs/ALLEY_SCENE.md`.
 
 ## Next
-1. Apply patch 13, run **Apex Singularity > Build Alley Prototype**, press Play. Report how the woman's fall, the thief's fall, Raaid sitting and punching, and the stand-up look (T-115). Press R to replay. Send the Console text if anything is red. The numbers to tune are on `AlleyDirector` (falls, sitting).
+1. Apply patch 21, run **Apex Singularity > Build Alley Prototype**, press Play. Report how the shoulder shot and the first-person shots feel (see the 2026-12-03 DEVLOG entry for what to look at). Patches 13 to 20 are still to be played as well.
+1b. (older step, still valid) Apply patch 13, run the builder, press Play. Report how the woman's fall, the thief's fall, Raaid sitting and punching, and the stand-up look (T-115). Press R to replay. Send the Console text if anything is red. The numbers to tune are on `AlleyDirector` (falls, sitting).
 2. Build the alley Timeline: an Animation track per character, Cinemachine shots, and signals for the purse, hit-stop, camera shake and the punch counter (T-118b to T-118e).
 3. If a pose still looks wrong after tuning, decide where to get one extra clip (T-115).
 4. Then sound (T-116).
