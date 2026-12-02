@@ -2,6 +2,27 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02 (midday): Falls and the sit with the Quaternius clips (patch 13)
+**Done**
+- Owner played patch 12. The punch and the sprint are OK. The woman lying flat looks odd, and Raaid lies flat on the thief instead of sitting on him and punching.
+- Owner previewed the clips: `Death01` goes from standing to lying down and then carries on, so only about half of it is wanted. `Sitting_Idle_Loop` is a sit on an invisible object.
+- `AC_Mannequin` now has three extra states (no arrows, the scripts switch to them by name): `Fall` (Death01), `Sit` (Sitting_Idle_Loop), `StandUp` (Sitting_Exit). A second layer, `UpperBody`, uses a new mask (`Mask_UpperBody.mask`: arms, fingers, head) to play the punch while the legs stay seated.
+- `LocomotionAnimator` got `PlayFall`, `PlayGetUp`, `PlaySit`, `PlayStandUp`, `EndPose`, `ResetPose` and `HipsPosition`. While a pose plays, the hips are no longer pulled over the root.
+- `AlleyDirector`: both falls play Death01 and hold it at a fraction of the clip (`womanFallHoldFraction`, `thiefFallHoldFraction`). Raaid hops over and sits with his HIPS on the thief's chest (`sitHeight`). The script measures where the hips are and shifts the root to match, so the seat height needs no guessing. The seated punch uses the arms only. Raaid stands up with Sitting_Exit. The spared thief gets up by playing his fall backwards (`getUpSpeed`), because the library has no get-up clip. R still replays everything.
+- Capsule fallback still tips over like before.
+- Decision D-022. The Timeline build (D-020) comes after this, using the same clips and numbers.
+
+**Learned**
+- A mask that includes the hips would pull a sitting body up off the seat, because the punch clip stands the hips up. So the mask leaves out the hips and spine.
+- Measuring the hips in the pose beats guessing the seat height, since the root is at the feet and the hips are far above it.
+
+**Not done yet**
+- Patch 13 has not been played or compiled in Unity. Likely tuning: the two hold fractions, `deathFallsBackward`, `sitHeight`, `sitAlongBody`, `sitLeanDegrees`, `getUpSpeed`.
+- The arms-only punch may look weak from the seat. If so the spine can be added to the mask later, or fixed in the Timeline.
+
+**Next**
+- Owner plays and reports. Then the alley Timeline (T-118b to T-118e).
+
 ## 2026-12-02 (morning): Quaternius cast, and the plan for a Timeline
 **Done**
 - The first patch 12 never reached the repo (it only lived in a temporary copy). Re-applied it from the saved patch file. Same content, authored by the owner.

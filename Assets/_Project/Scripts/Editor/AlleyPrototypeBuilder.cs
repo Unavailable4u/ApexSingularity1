@@ -31,6 +31,7 @@ namespace ApexSingularity.EditorTools
         private const string AnimationLibraryPath = "Assets/ThirdParty/Quaternius/AnimationLibrary/UAL1_Standard.fbx";
         private const string AnimationFolder = "Assets/_Project/Art/Animations";
         private const string ControllerPath = AnimationFolder + "/AC_Mannequin.controller";
+        private const string UpperBodyMaskPath = AnimationFolder + "/Mask_UpperBody.mask";
 
         // Alley size in metres. The alley runs along Z. Open end is at -Z, dead end at +Z.
         private const float HalfWidth = 3f;
@@ -398,13 +399,16 @@ namespace ApexSingularity.EditorTools
 
             bool hasSpeed = false;
             bool hasPunch = false;
+            bool hasSeatPunch = false;
             foreach (AnimatorControllerParameter parameter in controller.parameters)
             {
                 if (parameter.name == "Speed") hasSpeed = true;
                 if (parameter.name == "Punch") hasPunch = true;
+                if (parameter.name == "SeatPunch") hasSeatPunch = true;
             }
             if (!hasSpeed) controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
             if (!hasPunch) controller.AddParameter("Punch", AnimatorControllerParameterType.Trigger);
+            if (!hasSeatPunch) controller.AddParameter("SeatPunch", AnimatorControllerParameterType.Trigger);
 
             AnimatorStateMachine machine = controller.layers[0].stateMachine;
             foreach (ChildAnimatorState child in machine.states)
@@ -448,9 +452,72 @@ namespace ApexSingularity.EditorTools
                 Debug.LogWarning("[Builder] Punch_Cross not found in " + AnimationLibraryPath + ". The punches will not play an animation.");
             }
 
+            // Poses. These states have no arrows in or out: the scripts switch to them by name
+            // (LocomotionAnimator.PlayFall, PlaySit, PlayStandUp), so the Animator stays simple.
+            AnimationClip fall = LoadAnimationClip("Death01");
+            AnimationClip sit = LoadAnimationClip("Sitting_Idle_Loop");
+            AnimationClip standUp = LoadAnimationClip("Sitting_Exit");
+            if (fall != null) machine.AddState("Fall").motion = fall;
+            else Debug.LogWarning("[Builder] Death01 not found in " + AnimationLibraryPath + ". Falls will tip the body over like before.");
+            if (sit != null) machine.AddState("Sit").motion = sit;
+            else Debug.LogWarning("[Builder] Sitting_Idle_Loop not found in " + AnimationLibraryPath + ". Raaid will not sit.");
+            if (standUp != null) machine.AddState("StandUp").motion = standUp;
+
+            // A second layer that only moves the arms and head, so Raaid can punch while the legs stay seated.
+            while (controller.layers.Length > 1) controller.RemoveLayer(controller.layers.Length - 1);
+            if (punch != null)
+            {
+                controller.AddLayer("UpperBody");
+                AnimatorControllerLayer[] layers = controller.layers;
+                layers[1].avatarMask = LoadOrMakeUpperBodyMask();
+                layers[1].defaultWeight = 1f;
+                layers[1].blendingMode = AnimatorLayerBlendingMode.Override;
+                controller.layers = layers;
+
+                AnimatorStateMachine upper = controller.layers[1].stateMachine;
+                AnimatorState none = upper.AddState("None");
+                upper.defaultState = none;
+                AnimatorState seatPunch = upper.AddState("SeatPunch");
+                seatPunch.motion = punch;
+
+                AnimatorStateTransition toSeatPunch = upper.AddAnyStateTransition(seatPunch);
+                toSeatPunch.AddCondition(AnimatorConditionMode.If, 0f, "SeatPunch");
+                toSeatPunch.hasExitTime = false;
+                toSeatPunch.duration = 0.05f;
+                toSeatPunch.canTransitionToSelf = false;
+
+                AnimatorStateTransition seatBack = seatPunch.AddTransition(none);
+                seatBack.hasExitTime = true;
+                seatBack.exitTime = 0.85f;
+                seatBack.duration = 0.15f;
+            }
+
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
             return controller;
+        }
+
+        // The arms, fingers and head only. The hips and spine are left out on purpose: the punch clip stands the
+        // hips up, which would pull a sitting body up off the seat.
+        private static AvatarMask LoadOrMakeUpperBodyMask()
+        {
+            AvatarMask mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(UpperBodyMaskPath);
+            bool isNew = mask == null;
+            if (isNew) mask = new AvatarMask();
+
+            for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++)
+            {
+                mask.SetHumanoidBodyPartActive((AvatarMaskBodyPart)i, false);
+            }
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.Head, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftArm, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.RightArm, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftFingers, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.RightFingers, true);
+
+            if (isNew) AssetDatabase.CreateAsset(mask, UpperBodyMaskPath);
+            else EditorUtility.SetDirty(mask);
+            return mask;
         }
 
         // Finds a clip inside the Quaternius Animation Library by its name, for example Idle_Loop.

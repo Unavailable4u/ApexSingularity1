@@ -44,14 +44,14 @@ Goal: replace the capsules with a mannequin and real animations, then judge how 
 - [x] **T-113b Real mannequin mesh:** done, then replaced by the Quaternius characters (D-019). Nothing left to do
 - [ ] **T-114 Punch animation:** play the punch clip for all punches. Written (patch 11), the fist ball is gone. Patch 12 changes the clip to `Punch_Cross`. Owner to play and report how the timing feels (`Punch impact fraction` in `AlleyDirector`)
 - [ ] **T-114b Thief run:** straight run with no walk/run mix, hips kept over the root (no sway), head turned back over the shoulder, purse in his right hand. Written (patch 11), owner to play
-- [ ] **T-115 Fall, sit and get up:** the woman sits on the ground and reaches toward the thief, the thief falls and gets up, Raaid kneels or sits on the thief and punches properly. The Quaternius library has no get-up or stumble clip. Candidates to try in the Timeline work (T-118): `Death01`, `Hit_Head`, `Hit_Chest`, `Roll`, `Sitting_Enter`, `Sitting_Idle_Loop`, `Sitting_Exit`. If none look right, the get-up needs a clip from somewhere else (decide with the owner)
+- [ ] **T-115 Fall, sit and get up:** written in patch 13 (D-022), not yet played. The woman and the thief collapse with `Death01` held at a fraction of the clip (`womanFallHoldFraction` 0.4, `thiefFallHoldFraction` 0.5, `deathFallsBackward`). Raaid sits on the thief's chest with `Sitting_Idle_Loop`, hips on `sitHeight` (0.35), arms-only `Punch_Cross` from the seat. Raaid stands with `Sitting_Exit`. The spared thief gets up by playing his fall backwards (`getUpSpeed`). Owner to play and report: does the woman look odd, do the thief and Raaid sit right, which way does Death01 fall
 - [ ] **T-116 Sound:** rain, footsteps, the hit, a blood splash for the kill ending
 - [ ] **T-117 Playtest the feel:** play five times, write what feels good and bad in `DEVLOG.md` (this is T-111)
 
 ## Phase 1c: The alley as a Timeline (D-020)
 Goal: beats 1 to 5 run from Timeline and Cinemachine. The player's punch, the warning, kill or spare and the endings stay in C#.
 
-- [ ] **T-118a Try patch 12:** run **Apex Singularity > Build Alley Prototype**, press Play. Check the three characters show with the right bodies, idle, walk and sprint look right, and Punch_Cross plays. Check Raaid and the thief stand on the ground at the right height
+- [x] **T-118a Try patch 12:** played by the owner on 2026-12-02: punch and sprint are OK. Original wording: run **Apex Singularity > Build Alley Prototype**, press Play. Check the three characters show with the right bodies, idle, walk and sprint look right, and Punch_Cross plays. Check Raaid and the thief stand on the ground at the right height
 - [ ] **T-118b Timeline asset:** a `PlayableDirector` and a Timeline asset for beats 1 to 5, with an Animation track per character (woman, thief, Raaid)
 - [ ] **T-118c Cinemachine shots:** a `CinemachineBrain` on the Main Camera, one virtual camera per shot, a Cinemachine track in the Timeline
 - [ ] **T-118d Signals:** Timeline signals for the purse (into the thief's hand, then the drop), hit-stop, camera shake and the punch counter, received by small C# scripts

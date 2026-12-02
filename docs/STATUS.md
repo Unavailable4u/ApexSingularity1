@@ -26,15 +26,16 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 - Mixamo mannequin was the first stand-in (T-112, T-113, done). Replaced by Quaternius in patch 12 (D-019).
 - Quaternius Universal Base Characters and Universal Animation Library are in `Assets/ThirdParty/Quaternius/`, set to Humanoid (about 43 clips, no get-up or stumble).
 - Patch 12 (applied to the repo, not yet run in Unity): the alley cast is the Quaternius Superhero male (Raaid, and the thief with a flat red tint) and female (the woman). Controller uses Idle_Loop, Walk_Loop, Sprint_Loop and Punch_Cross. New editor tool `QuaterniusSetup` renames clips (`Armature|Idle_Loop` to `Idle_Loop`) and makes every `_Loop` clip repeat. The builder runs it by itself.
-- Patch 11 (real punch animation, straight thief run with a look back, purse in his hand) has still not been played (T-114, T-114b). Play it together with patch 12.
+- Patch 12 played by the owner (2026-12-02): the punch and the sprint are OK. The woman's fall (lying flat) and Raaid lying flat on the thief look wrong. `Death01` is usable for about its first half. `Sitting_Idle_Loop` is a sit on an invisible object.
+- Patch 13 (written, not yet played, D-022): `Death01` held part of the way for both falls, Raaid sits upright on the thief's chest and punches with his arms, `Sitting_Exit` to stand up, and the spared thief gets up by playing his fall backwards (T-115).
 - Decided (D-020): beats 1 to 5 of the alley move to Timeline and Cinemachine. The player's punch, warning, kill or spare and endings stay in C#. Plan in Phase 1c of `TASKS.md`.
 - Known (T-115): the woman and the thief fall like dolls, Raaid sits on the thief as a stiff, leaning body. The new library has no get-up or stumble clip.
 - Alley beat 8, kill or spare with both endings (T-107, and the ending lines of T-109): the kill ending reached the end in Unity (Console: Ending reached: KILL). The spare ending is still to be played. Beat sheet: `docs/ALLEY_SCENE.md`.
 
 ## Next
-1. Pull patch 12, open Unity, run **Apex Singularity > Build Alley Prototype**, press Play. Report how the characters, the walk, the sprint, the punch timing, the thief's run, the look-back and the purse look (T-118a, T-114, T-114b). Send the Console text if anything is red.
+1. Apply patch 13, run **Apex Singularity > Build Alley Prototype**, press Play. Report how the woman's fall, the thief's fall, Raaid sitting and punching, and the stand-up look (T-115). Press R to replay. Send the Console text if anything is red. The numbers to tune are on `AlleyDirector` (falls, sitting).
 2. Build the alley Timeline: an Animation track per character, Cinemachine shots, and signals for the purse, hit-stop, camera shake and the punch counter (T-118b to T-118e).
-3. Fix the falls and Raaid on top of the thief with the Quaternius clips, or decide where to get a get-up clip (T-115).
+3. If a pose still looks wrong after tuning, decide where to get one extra clip (T-115).
 4. Then sound (T-116).
 5. After that: the proper Raaid model on the same Humanoid skeleton (D-015, D-017).
 6. Side track, later: rebuild the Raaid face and body properly (D-015).
