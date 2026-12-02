@@ -26,7 +26,9 @@ namespace ApexSingularity.EditorTools
         private const string ScenePath = SceneFolder + "/Prototype_Alley.unity";
         private const string MaterialFolder = "Assets/_Project/Art/Materials";
         private const string LineFolder = "Assets/_Project/Data/Alley";
-        private const string MannequinPath = "Assets/_Project/Art/Characters/Char_Mannequin.fbx";
+        private const string MaleModelPath = "Assets/ThirdParty/Quaternius/BaseCharacters/Characters/Superhero_Male_FullBody.fbx";
+        private const string FemaleModelPath = "Assets/ThirdParty/Quaternius/BaseCharacters/Characters/Superhero_Female_FullBody.fbx";
+        private const string AnimationLibraryPath = "Assets/ThirdParty/Quaternius/AnimationLibrary/UAL1_Standard.fbx";
         private const string AnimationFolder = "Assets/_Project/Art/Animations";
         private const string ControllerPath = AnimationFolder + "/AC_Mannequin.controller";
 
@@ -148,7 +150,7 @@ namespace ApexSingularity.EditorTools
             BuildRain(environment);
 
             // ---------- T-113: the mannequin's animation controller (Idle, Walk, Run, Punch) ----------
-            // If the Mixamo files are missing, mannequinController stays null and the old capsules are used.
+            // If the Quaternius files are missing, mannequinController stays null and the old capsules are used.
             AnimatorController mannequinController = BuildMannequinController();
 
             // ---------- T-102: placeholders ----------
@@ -168,7 +170,7 @@ namespace ApexSingularity.EditorTools
             controller.center = Vector3.zero;
 
             // The mannequin stands on the ground (his root is at waist height, 1.05 m up).
-            GameObject raaidBody = MakeMannequin(raaid.transform, 1.85f, raaidMat, mannequinController);
+            GameObject raaidBody = MakeMannequin(MaleModelPath, raaid.transform, 1.85f, null, mannequinController);
             if (raaidBody != null)
             {
                 // The capsule's own mesh is not needed any more. The CharacterController stays.
@@ -188,8 +190,8 @@ namespace ApexSingularity.EditorTools
 
             // The woman starts near the dead end and walks toward the street. The thief lurks in a doorway
             // (the door on the left wall) and she walks past him. Roots sit at the characters' feet.
-            Transform woman = MakeCapsuleCharacter("Woman_Placeholder", womanMat, markerMat, 0.85f, new Vector3(0.6f, 0f, 10.5f), 180f, characters, mannequinController);
-            Transform thief = MakeCapsuleCharacter("Thief_Placeholder", thiefMat, markerMat, 0.9f, new Vector3(-2.1f, 0f, 7.6f), 0f, characters, mannequinController);
+            Transform woman = MakeCapsuleCharacter("Woman_Placeholder", FemaleModelPath, false, womanMat, markerMat, 0.85f, new Vector3(0.6f, 0f, 10.5f), 180f, characters, mannequinController);
+            Transform thief = MakeCapsuleCharacter("Thief_Placeholder", MaleModelPath, true, thiefMat, markerMat, 0.9f, new Vector3(-2.1f, 0f, 7.6f), 0f, characters, mannequinController);
 
             // Her purse hangs at her side until the thief grabs it.
             GameObject purse = Prim(PrimitiveType.Cube, "Purse_Placeholder", new Vector3(0.4f, 0.85f, 0.1f), new Vector3(0.3f, 0.22f, 0.1f), purseMat, woman, Vector3.zero, false);
@@ -262,16 +264,16 @@ namespace ApexSingularity.EditorTools
         // ---------- helpers ----------
 
         // A person. The ROOT is at the feet, so turning the root makes them fall over their feet.
-        // "size" is half the height (0.9 = 1.8 m tall). It is the Mixamo mannequin if the files exist,
+        // "size" is half the height (0.9 = 1.8 m tall). It is a Quaternius character if the files exist,
         // otherwise the old capsule (a default Unity capsule is 2 m tall and 1 m wide; size scales it).
-        private static Transform MakeCapsuleCharacter(string name, Material material, Material markerMaterial, float size, Vector3 feetPosition, float yawDegrees, Transform parent, AnimatorController mannequinController)
+        private static Transform MakeCapsuleCharacter(string name, string modelPath, bool tintBody, Material material, Material markerMaterial, float size, Vector3 feetPosition, float yawDegrees, Transform parent, AnimatorController mannequinController)
         {
             GameObject root = new GameObject(name);
             root.transform.SetParent(parent, false);
             root.transform.position = feetPosition;
             root.transform.rotation = Quaternion.Euler(0f, yawDegrees, 0f);
 
-            GameObject mannequin = MakeMannequin(root.transform, size * 2f, material, mannequinController);
+            GameObject mannequin = MakeMannequin(modelPath, root.transform, size * 2f, tintBody ? material : null, mannequinController);
             if (mannequin != null)
             {
                 // The mannequin has no collider of its own, so the root gets one that hugs the body.
@@ -294,19 +296,19 @@ namespace ApexSingularity.EditorTools
             return root.transform;
         }
 
-        // Puts the Mixamo mannequin under a character root, scaled to the wanted height with its feet on the ground (y = 0).
-        // Returns null if the mannequin file is not in the project, so the caller can fall back to a capsule.
-        private static GameObject MakeMannequin(Transform parent, float height, Material material, AnimatorController controller)
+        // Puts a Quaternius character under a character root, scaled to the wanted height with its feet on the ground (y = 0).
+        // Returns null if the model file is not in the project, so the caller can fall back to a capsule.
+        private static GameObject MakeMannequin(string modelPath, Transform parent, float height, Material tint, AnimatorController controller)
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MannequinPath);
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
             if (prefab == null)
             {
-                Debug.LogWarning("[Builder] " + MannequinPath + " not found. Using capsules instead.");
+                Debug.LogWarning("[Builder] " + modelPath + " not found. Using capsules instead.");
                 return null;
             }
 
             GameObject body = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-            body.name = "Body_Mannequin";
+            body.name = "Body_" + Path.GetFileNameWithoutExtension(modelPath);
             body.transform.SetParent(parent, false);
             body.transform.localPosition = Vector3.zero;
             body.transform.localRotation = Quaternion.identity;
@@ -317,7 +319,7 @@ namespace ApexSingularity.EditorTools
             if (animator == null) animator = body.AddComponent<Animator>();
             if (animator.avatar == null)
             {
-                foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(MannequinPath))
+                foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(modelPath))
                 {
                     Avatar avatar = asset as Avatar;
                     if (avatar != null) animator.avatar = avatar;
@@ -328,7 +330,7 @@ namespace ApexSingularity.EditorTools
             // characters would be invisible. Give it simple blocks on the bones. A real mesh skips this.
             if (body.GetComponentsInChildren<Renderer>().Length == 0)
             {
-                Debug.LogWarning("[Builder] " + MannequinPath + " has no mesh (skeleton only). Using a simple block body instead. Download the character from Mixamo WITH skin to get the real Y Bot.");
+                Debug.LogWarning("[Builder] " + modelPath + " has no mesh (skeleton only). Using a simple block body instead.");
                 if (!MannequinBlockBody.Add(body, animator))
                 {
                     UnityEngine.Object.DestroyImmediate(body);
@@ -346,12 +348,16 @@ namespace ApexSingularity.EditorTools
                 body.transform.position += Vector3.up * (0f - bounds.min.y);
             }
 
-            // One flat colour for the whole body, so the three characters can be told apart.
-            foreach (Renderer renderer in body.GetComponentsInChildren<Renderer>())
+            // A tint paints the whole body one flat colour (used for the thief, so he can be told apart from Raaid,
+            // who has the same body). No tint keeps the character's own materials and textures.
+            if (tint != null)
             {
-                Material[] materials = new Material[renderer.sharedMaterials.Length];
-                for (int i = 0; i < materials.Length; i++) materials[i] = material;
-                renderer.sharedMaterials = materials;
+                foreach (Renderer renderer in body.GetComponentsInChildren<Renderer>())
+                {
+                    Material[] materials = new Material[renderer.sharedMaterials.Length];
+                    for (int i = 0; i < materials.Length; i++) materials[i] = tint;
+                    renderer.sharedMaterials = materials;
+                }
             }
 
             animator.runtimeAnimatorController = controller;
@@ -368,16 +374,19 @@ namespace ApexSingularity.EditorTools
             return bounds;
         }
 
-        // The mannequin's brain: one blend tree (the Speed number, in metres per second, blends Idle, Walk and Run) and a Punch state.
+        // The characters' brain: one blend tree (the Speed number, in metres per second, blends Idle_Loop, Walk_Loop and Sprint_Loop) and a Punch state.
         // Rebuilt in place every time, so a changed clip is picked up and the file keeps its identity in Git.
         private static AnimatorController BuildMannequinController()
         {
-            AnimationClip idle = LoadClip("Anim_Idle");
-            AnimationClip walk = LoadClip("Anim_Walk");
-            AnimationClip run = LoadClip("Anim_Run");
+            // Makes sure the Quaternius files are Humanoid and their clips have plain names and loop (see QuaterniusSetup).
+            QuaterniusSetup.Apply();
+
+            AnimationClip idle = LoadAnimationClip("Idle_Loop");
+            AnimationClip walk = LoadAnimationClip("Walk_Loop");
+            AnimationClip run = LoadAnimationClip("Sprint_Loop");
             if (idle == null || walk == null || run == null)
             {
-                Debug.LogWarning("[Builder] Anim_Idle, Anim_Walk or Anim_Run not found in " + AnimationFolder + ". Did you run Apex Singularity > Setup Mixamo Files?");
+                Debug.LogWarning("[Builder] Idle_Loop, Walk_Loop or Sprint_Loop not found in " + AnimationLibraryPath + ". Did the Quaternius files import? Try Apex Singularity > Setup Quaternius Files.");
                 return null;
             }
 
@@ -417,7 +426,7 @@ namespace ApexSingularity.EditorTools
             machine.defaultState = locomotion;
 
             // The punch: the Punch trigger plays the clip from anywhere, then it blends back to Locomotion.
-            AnimationClip punch = LoadClip("Anim_Punch");
+            AnimationClip punch = LoadAnimationClip("Punch_Cross");
             if (punch != null)
             {
                 AnimatorState punchState = machine.AddState("Punch");
@@ -436,7 +445,7 @@ namespace ApexSingularity.EditorTools
             }
             else
             {
-                Debug.LogWarning("[Builder] Anim_Punch not found in " + AnimationFolder + ". The punches will not play an animation.");
+                Debug.LogWarning("[Builder] Punch_Cross not found in " + AnimationLibraryPath + ". The punches will not play an animation.");
             }
 
             EditorUtility.SetDirty(controller);
@@ -444,13 +453,15 @@ namespace ApexSingularity.EditorTools
             return controller;
         }
 
-        // Finds a clip inside one of the Mixamo files (the setup tool named it after the file).
-        private static AnimationClip LoadClip(string fileName)
+        // Finds a clip inside the Quaternius Animation Library by its name, for example Idle_Loop.
+        // (Unity names them "Armature|Idle_Loop" until QuaterniusSetup has run, so both spellings are accepted.)
+        private static AnimationClip LoadAnimationClip(string clipName)
         {
-            foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(AnimationFolder + "/" + fileName + ".fbx"))
+            foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(AnimationLibraryPath))
             {
                 AnimationClip clip = asset as AnimationClip;
-                if (clip != null && !clip.name.StartsWith("__preview__")) return clip;
+                if (clip == null || clip.name.StartsWith("__preview__")) continue;
+                if (clip.name == clipName || clip.name == "Armature|" + clipName) return clip;
             }
             return null;
         }

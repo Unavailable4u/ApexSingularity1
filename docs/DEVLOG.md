@@ -2,6 +2,26 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02 (morning): Quaternius cast, and the plan for a Timeline
+**Done**
+- The first patch 12 never reached the repo (it only lived in a temporary copy). Re-applied it from the saved patch file. Same content, authored by the owner.
+- The alley cast is now the Quaternius Superhero characters: male for Raaid and the thief (flat red tint on the thief only), female for the woman. The Mixamo mannequin is no longer used by the builder.
+- `AC_Mannequin` is rebuilt from the Quaternius library: Idle_Loop at speed 0, Walk_Loop at 1.5, Sprint_Loop at 5 (the thief runs at 5.2), and Punch_Cross for the Punch state. `LocomotionAnimator.punchClipName` is `Punch_Cross`.
+- New `QuaterniusSetup` editor script (menu: Apex Singularity > Setup Quaternius Files). It sets Humanoid, renames clips from `Armature|Idle_Loop` to `Idle_Loop` and makes every `_Loop` clip repeat. The builder runs it first, and it skips files that are already right.
+- Decisions D-019 to D-021, the Quaternius rows in `ASSET_LOG.md`, a new Phase 1c in `TASKS.md`, and notes in `ALLEY_SCENE.md` and `MIXAMO_STEPS.md`.
+- Updated a few comments that still said Mixamo.
+
+**Learned**
+- Unity names clips inside an FBX `Armature|Name` when the file comes from Blender. Setting the names in the importer makes code and the Animator readable.
+- A patch that only exists in a chat copy is lost when the chat ends. Commit and push it the same hour.
+
+**Not done yet**
+- Patch 11 and patch 12 have not been run in Unity. The scripts could not be test-compiled here.
+- The Timeline and Cinemachine work (T-118b to T-118e). The new library has no get-up or stumble clip (T-115).
+
+**Next**
+- Owner pulls, runs **Apex Singularity > Build Alley Prototype**, presses Play and reports (T-118a, T-114, T-114b). Then the alley Timeline.
+
 ## 2026-12-03 (late morning): Real punches, straight run, purse in hand
 **Done**
 - Owner re-downloaded Y Bot with the body (so the block body is no longer used) and played the alley. Reported: a ball does the punching, the thief runs in a zigzag and does not look back, the woman and the thief fall like dolls, Raaid does not sit on the thief properly, the purse flew in the air next to the thief.

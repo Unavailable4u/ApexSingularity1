@@ -12,7 +12,7 @@ Mark a task `[x]` when done. Put new ideas in the Backlog. Keep this file short 
 - [x] Copy this scaffold into the project folder and create the `_Project` folders (folders created by the 2026-12-02 patch)
 - [x] Check Unity settings: Visible Meta Files and Force Text (Force Text verified; `.meta` files are present)
 - [x] `git init`, `git lfs install`, first commit, push to GitHub (LFS verified working)
-- [ ] **Make the GitHub repo private.** It is currently public (see `STATUS.md`)
+- [x] GitHub repo visibility: the owner decided it stays public (D-021)
 - [ ] Open the project in Unity once after applying the 2026-12-02 patch. Fix any Console errors, then commit the changed `Packages/packages-lock.json` and the new folder `.meta` files
 - [ ] Quick performance test: a scene with about 30 boxes and some lights runs smoothly on the laptop
 
@@ -40,13 +40,23 @@ Acceptance: the whole scene plays start to finish with both endings, no errors i
 Goal: replace the capsules with a mannequin and real animations, then judge how the alley feels.
 
 - [x] **T-112 Mixamo files:** make the repo private, download the mannequin and Idle, Walk, Run, Punch, import them, run **Apex Singularity > Setup Mixamo Files** (steps: `docs/MIXAMO_STEPS.md`)
-- [ ] **T-113 Mannequin in the alley:** swap the capsules for the mannequin (Raaid, thief, woman in different colours) with Idle, Walk, Run. Patch 9 ran but the characters were invisible (the FBX has no mesh). Patch 10 adds a block body on the skeleton (`MannequinBlockBody`). Owner to rebuild and check (`LocomotionAnimator`, builder, `AC_Mannequin`)
-- [ ] **T-113b (optional) Real mannequin mesh:** re-download Y Bot from Mixamo WITH skin (FBX for Unity, T-pose), replace `Char_Mannequin.fbx` in Unity, run **Setup Mixamo Files**, rebuild. The builder then uses the real mesh by itself
-- [ ] **T-114 Punch animation:** play the punch clip for all punches. Written (patch 11), the fist ball is gone. Owner to play and report how the timing feels (`Punch impact fraction` in `AlleyDirector`)
+- [x] **T-113 Mannequin in the alley:** the characters show and animate. Patch 12 now swaps the Mixamo mannequin for the Quaternius Superhero characters (D-019)
+- [x] **T-113b Real mannequin mesh:** done, then replaced by the Quaternius characters (D-019). Nothing left to do
+- [ ] **T-114 Punch animation:** play the punch clip for all punches. Written (patch 11), the fist ball is gone. Patch 12 changes the clip to `Punch_Cross`. Owner to play and report how the timing feels (`Punch impact fraction` in `AlleyDirector`)
 - [ ] **T-114b Thief run:** straight run with no walk/run mix, hips kept over the root (no sway), head turned back over the shoulder, purse in his right hand. Written (patch 11), owner to play
-- [ ] **T-115 Fall, sit and get up:** needs new Mixamo clips (list in `MIXAMO_STEPS.md`, round 2): the woman sits on the ground and reaches toward the thief, the thief falls and gets up, Raaid kneels or sits on the thief and punches properly. Waiting for the owner to download the clips (patch 12)
+- [ ] **T-115 Fall, sit and get up:** the woman sits on the ground and reaches toward the thief, the thief falls and gets up, Raaid kneels or sits on the thief and punches properly. The Quaternius library has no get-up or stumble clip. Candidates to try in the Timeline work (T-118): `Death01`, `Hit_Head`, `Hit_Chest`, `Roll`, `Sitting_Enter`, `Sitting_Idle_Loop`, `Sitting_Exit`. If none look right, the get-up needs a clip from somewhere else (decide with the owner)
 - [ ] **T-116 Sound:** rain, footsteps, the hit, a blood splash for the kill ending
 - [ ] **T-117 Playtest the feel:** play five times, write what feels good and bad in `DEVLOG.md` (this is T-111)
+
+## Phase 1c: The alley as a Timeline (D-020)
+Goal: beats 1 to 5 run from Timeline and Cinemachine. The player's punch, the warning, kill or spare and the endings stay in C#.
+
+- [ ] **T-118a Try patch 12:** run **Apex Singularity > Build Alley Prototype**, press Play. Check the three characters show with the right bodies, idle, walk and sprint look right, and Punch_Cross plays. Check Raaid and the thief stand on the ground at the right height
+- [ ] **T-118b Timeline asset:** a `PlayableDirector` and a Timeline asset for beats 1 to 5, with an Animation track per character (woman, thief, Raaid)
+- [ ] **T-118c Cinemachine shots:** a `CinemachineBrain` on the Main Camera, one virtual camera per shot, a Cinemachine track in the Timeline
+- [ ] **T-118d Signals:** Timeline signals for the purse (into the thief's hand, then the drop), hit-stop, camera shake and the punch counter, received by small C# scripts
+- [ ] **T-118e Hand-over:** at the end of beat 5 the Timeline stops and `AlleyDirector` takes over for beat 6 onward (player punch, warning, kill or spare, endings). Replay with R still works
+- [ ] **T-118f Docs:** update `ALLEY_SCENE.md` with how it is built once it works
 
 ## Backlog
 - Guided Day scenes 2 to 11 (the purse, the long way, the buyer, the checkpoint, the wetlands, the tail, the wash, the workshop, the control room, dinner and sleep)

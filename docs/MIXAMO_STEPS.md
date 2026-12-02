@@ -1,5 +1,7 @@
 # Mixamo steps: the stand-in character and animations
 
+**Superseded on 2026-12-02 (D-019).** The alley now uses the Quaternius characters and animations. Keep this page only for reference. Round 2 below is no longer needed.
+
 Why: the alley uses capsules. We swap them for a plain humanoid mannequin with real animations, so we can judge how the scene FEELS (D-017). The real Raaid is built later on the same Humanoid skeleton, so the animations carry over.
 
 ## Before you start: make the GitHub repo private

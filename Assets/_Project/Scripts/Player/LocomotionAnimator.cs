@@ -23,7 +23,7 @@ namespace ApexSingularity.Player
         [Tooltip("The trigger in AC_Mannequin that starts the punch.")]
         public string punchTrigger = "Punch";
         [Tooltip("The name of the punch clip, used to read how long it lasts.")]
-        public string punchClipName = "Anim_Punch";
+        public string punchClipName = "Punch_Cross";
         [Tooltip("Used if the clip cannot be found.")]
         public float fallbackPunchSeconds = 0.8f;
 

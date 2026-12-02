@@ -1,7 +1,9 @@
 # The Alley: beat sheet
 
 Tags: **[CANON]** = the owner's own description. **[PROPOSED]** = Claude's polish idea, change freely.
-Placeholder capsules for now. See `GamePlan.md` section 5 for the story reasons behind this scene.
+Placeholder characters for now (Quaternius Superhero models, D-019). See `GamePlan.md` section 5 for the story reasons behind this scene.
+
+**Plan (D-020):** beats 1 to 5 move to Timeline and Cinemachine (one Animation track per character, Cinemachine shots, signals for the purse, hit-stop, camera shake and the punch counter). Beats 6 to 8 (the player's punch, the warning bar, kill or spare, the endings) stay in C#. The table below describes what happens, not how it is built.
 
 Built so far: beats 1 and 2 (patch 1, the walk and the snatch), beats 3 and 4 (patch 2, the bump and story punch 1), both played in Unity and OK. Beat 5 (patch 3, sit on him and story punch 2) was played and is OK. Beat 6 (patch 4, the player's punch) and beat 7 (patch 5, the warning bar) were played and are OK. Beat 8 (patch 6, kill or spare, both endings) is written but not yet run. Everything else is planned, one small patch at a time.
 

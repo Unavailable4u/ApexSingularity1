@@ -17,7 +17,7 @@ namespace ApexSingularity.Systems
     /// messenger's warning bar, and the choice: keep punching until he dies, or let go.
     /// Both endings are built. The player gets control back at the very end.
     ///
-    /// All characters are the Mixamo mannequin (or a capsule if the files are missing). Their root object sits at their FEET.
+    /// All characters are Quaternius Superhero models (or a capsule if the files are missing). Their root object sits at their FEET.
     /// </summary>
     [DisallowMultipleComponent]
     public class AlleyDirector : MonoBehaviour

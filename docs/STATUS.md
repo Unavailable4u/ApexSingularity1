@@ -1,9 +1,9 @@
 # Project Status
 
-**Last updated:** 2026-12-03 (late morning)
+**Last updated:** 2026-12-02 (morning)
 
 ## Summary
-Pre-production. The game is called **Apex Singularity**. The story is drafted, the art direction is chosen, the Unity project exists and is on GitHub with LFS. There is **no game code of our own yet** (the only scripts are from Unity's template).
+Pre-production. The game is called **Apex Singularity**. The story is drafted, the art direction is chosen, the Unity project exists and is on GitHub with LFS. The alley prototype is built and plays (code under `Assets/_Project/Scripts/`).
 
 ## Done
 - Story: Edition 1 and Chapter 2 drafted in `GamePlan.md`.
@@ -23,24 +23,28 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 - Alley beat 5, sit on the thief and story punch 2 (T-104b, second half): played in Unity and works.
 - Alley beat 6, the player's punch and the counter (T-105): played in Unity and works.
 - Alley beat 7, the messenger's warning bar (T-106): played in Unity and works.
-- Mixamo mannequin (real Y Bot, with body) and Idle, Walk, Run, Punch are imported and set to Humanoid (T-112, done). Owner played the alley with the mannequins (T-113): they show.
-- Patch 11 (written, not yet played): real punch animation instead of the fist ball, the thief runs straight and looks back, the purse is in his hand (T-114, T-114b).
-- Known and waiting for new clips (T-115): the woman and the thief fall like dolls, Raaid sits on the thief as a stiff, leaning body.
+- Mixamo mannequin was the first stand-in (T-112, T-113, done). Replaced by Quaternius in patch 12 (D-019).
+- Quaternius Universal Base Characters and Universal Animation Library are in `Assets/ThirdParty/Quaternius/`, set to Humanoid (about 43 clips, no get-up or stumble).
+- Patch 12 (applied to the repo, not yet run in Unity): the alley cast is the Quaternius Superhero male (Raaid, and the thief with a flat red tint) and female (the woman). Controller uses Idle_Loop, Walk_Loop, Sprint_Loop and Punch_Cross. New editor tool `QuaterniusSetup` renames clips (`Armature|Idle_Loop` to `Idle_Loop`) and makes every `_Loop` clip repeat. The builder runs it by itself.
+- Patch 11 (real punch animation, straight thief run with a look back, purse in his hand) has still not been played (T-114, T-114b). Play it together with patch 12.
+- Decided (D-020): beats 1 to 5 of the alley move to Timeline and Cinemachine. The player's punch, warning, kill or spare and endings stay in C#. Plan in Phase 1c of `TASKS.md`.
+- Known (T-115): the woman and the thief fall like dolls, Raaid sits on the thief as a stiff, leaning body. The new library has no get-up or stumble clip.
 - Alley beat 8, kill or spare with both endings (T-107, and the ending lines of T-109): the kill ending reached the end in Unity (Console: Ending reached: KILL). The spare ending is still to be played. Beat sheet: `docs/ALLEY_SCENE.md`.
 
 ## Next
-1. Make the GitHub repo private (still public, and it now holds the Mixamo files, see D-018).
-2. Apply the patch 11 file, run **Apex Singularity > Build Alley Prototype**, press Play, say how the punch timing, the thief's run, the look-back and the purse look (T-114, T-114b).
-3. Download the round 2 Mixamo clips (list in `MIXAMO_STEPS.md`) so patch 12 can fix the woman's fall, the thief's fall and getting up, and Raaid on top of the thief (T-115).
+1. Pull patch 12, open Unity, run **Apex Singularity > Build Alley Prototype**, press Play. Report how the characters, the walk, the sprint, the punch timing, the thief's run, the look-back and the purse look (T-118a, T-114, T-114b). Send the Console text if anything is red.
+2. Build the alley Timeline: an Animation track per character, Cinemachine shots, and signals for the purse, hit-stop, camera shake and the punch counter (T-118b to T-118e).
+3. Fix the falls and Raaid on top of the thief with the Quaternius clips, or decide where to get a get-up clip (T-115).
 4. Then sound (T-116).
 5. After that: the proper Raaid model on the same Humanoid skeleton (D-015, D-017).
 6. Side track, later: rebuild the Raaid face and body properly (D-015).
 
 ## Problems and blockers
-- **The GitHub repo is public**, but the plan says private. Anyone can read the story, concept art and asset log, and Mixamo files must not be handed out (D-018). **Make it private BEFORE adding the Mixamo files.** GitHub: Settings, General, Danger Zone, Change visibility.
+- The repo is public by the owner's choice (D-021).
 - About 148 MB of tutorial videos are still in Git history (commit 1) even though the files are removed. Harmless for now. Optional fix: rewrite history while the repo is tiny (needs a force push, ask first).
 - Unity template content still sits in `Assets/` (see `CONVENTIONS.md`).
 - The scripts could not be test-compiled in Unity by the assistant. Any red error in the Unity Console after the first open should be sent back for a fix.
+- `QuaterniusSetup.cs` is new and has no `.meta` file yet. Unity creates it when the project opens. Commit it then.
 
 ## Tool versions (fill in)
 - Unity: 6000.6.11f1 (from `ProjectSettings/ProjectVersion.txt`).
