@@ -88,6 +88,12 @@ namespace ApexSingularity.Systems
         [Tooltip("How far the punch throws the thief across the ground, in metres.")]
         public float knockbackDistance = 0.6f;
 
+        [Header("Lying on the ground")]
+        [Tooltip("Height of the ground's top surface (metres). After a fall, the body is lowered or raised until its lowest point touches this.")]
+        public float groundLevel = 0f;
+        [Tooltip("Seconds the body takes to settle onto the ground after the fall is held.")]
+        public float settleSeconds = 0.25f;
+
         [Header("Sitting on the thief and story punch 2")]
         [Tooltip("How far Raaid leans forward over him, in degrees. 0 = upright, 90 = flat. The sitting pose is upright, so a small lean points the punch at his face.")]
         public float sitLeanDegrees = 20f;
@@ -396,6 +402,34 @@ namespace ApexSingularity.Systems
                 yield return null;
             }
             if (!held) animation.Freeze();
+
+            // The clip is held part of the way, so the body may still hang above the floor. Lower it onto the ground.
+            yield return SettleOnGround(who, settleSeconds);
+        }
+
+        // Measures the lowest point of a fallen body and moves it until that point touches the ground. Raaid sits on the
+        // thief by measuring his bones afterwards, so he lands on the ground too.
+        private IEnumerator SettleOnGround(Transform who, float seconds)
+        {
+            LocomotionAnimator animation = who.GetComponent<LocomotionAnimator>();
+            float lowest;
+            if (animation == null || !animation.TryGetLowestPoint(out lowest)) yield break;
+
+            float drop = lowest - groundLevel;
+            // Only correct a believable gap. A huge number means the measurement is wrong, so leave the body alone.
+            if (Mathf.Abs(drop) < 0.01f || Mathf.Abs(drop) > 1.5f) yield break;
+
+            Vector3 from = who.position;
+            Vector3 to = from + Vector3.down * drop;
+            seconds = Mathf.Max(seconds, 0.01f);
+            float elapsed = 0f;
+            while (elapsed < seconds)
+            {
+                elapsed += Time.deltaTime;
+                who.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, elapsed / seconds));
+                yield return null;
+            }
+            who.position = to;
         }
 
         // The old fall, for capsules: the body tips over its feet (turning around the given axis) and ends up lying on the ground.

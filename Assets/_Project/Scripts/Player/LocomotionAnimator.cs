@@ -258,6 +258,39 @@ namespace ApexSingularity.Player
             return found != null;
         }
 
+        /// <summary>True while this character is sitting (from PlaySit until PlayStandUp or EndPose).</summary>
+        public bool IsSeated { get { return seated; } }
+
+        /// <summary>
+        /// The lowest point of this character's skin in the world right now, in metres. It is measured from the
+        /// posed mesh itself, so a body lying on the ground reports the height of whatever part touches (or hovers over) it.
+        /// Returns false if the character has no skinned mesh.
+        /// </summary>
+        public bool TryGetLowestPoint(out float lowestY)
+        {
+            lowestY = float.MaxValue;
+            bool any = false;
+            SkinnedMeshRenderer[] renderers = GetComponentsInChildren<SkinnedMeshRenderer>();
+            Mesh baked = new Mesh();
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                SkinnedMeshRenderer renderer = renderers[i];
+                if (renderer == null || !renderer.enabled || renderer.sharedMesh == null) continue;
+
+                renderer.BakeMesh(baked, true); // the posed shape, with the object's scale already in it
+                Matrix4x4 toWorld = Matrix4x4.TRS(renderer.transform.position, renderer.transform.rotation, Vector3.one);
+                Vector3[] vertices = baked.vertices;
+                for (int v = 0; v < vertices.Length; v++)
+                {
+                    float y = toWorld.MultiplyPoint3x4(vertices[v]).y;
+                    if (y < lowestY) lowestY = y;
+                    any = true;
+                }
+            }
+            Destroy(baked);
+            return any;
+        }
+
         /// <summary>Starts the fall (Death01). Returns how long the whole clip lasts, or 0 if there is no fall state (capsule fallback).</summary>
         public float PlayFall()
         {

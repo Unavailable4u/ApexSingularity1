@@ -38,6 +38,12 @@ namespace ApexSingularity.Player
         [Tooltip("0 = the animation as it is. 1 = the full pose below. Key this in the Timeline (0, then 1 at impact, then 0). Leave it at 0 otherwise.")]
         [Range(0f, 1f)] public float weight = 0f;
 
+        [Header("Hold the pose while he is sitting")]
+        [Tooltip("Keep the full pose (knees bent, leaning over) for as long as Raaid is seated, not only at the punch. It blends in as he sits down and out as he gets up.")]
+        public bool holdWhileSeated = true;
+        [Tooltip("Seconds to blend into the pose when he sits and out of it when he stands.")]
+        public float blendSeconds = 0.35f;
+
         [Header("Play in the game (no Timeline needed)")]
         [Tooltip("Follow the seated punch that AlleyDirector plays: the pose blends in, is full at the moment of impact, then blends out. The Timeline Weight above still works too. The bigger of the two wins.")]
         public bool followSeatPunch = true;
@@ -65,12 +71,15 @@ namespace ApexSingularity.Player
         private readonly Dictionary<string, Transform> found = new Dictionary<string, Transform>();
         private readonly HashSet<string> warned = new HashSet<string>();
         private Animator animator;
+        private LocomotionAnimator locomotion;
+        private float holdWeight;
         private bool wasFull;
 
         private void LateUpdate()
         {
             float w = Mathf.Clamp01(weight);
             if (followSeatPunch && Application.isPlaying) w = Mathf.Max(w, SeatPunchCurve());
+            if (Application.isPlaying) w = Mathf.Max(w, SeatedHold());
             LogFullPose(w);
 
             if (poses != null)
@@ -91,6 +100,8 @@ namespace ApexSingularity.Player
         private void OnEnable()
         {
             animator = GetComponent<Animator>();
+            locomotion = GetComponentInParent<LocomotionAnimator>();
+            holdWeight = 0f;
             if (logWhatItDoes && Application.isPlaying)
             {
                 int layers = animator != null ? animator.layerCount : 0;
@@ -98,6 +109,14 @@ namespace ApexSingularity.Player
                     + (layers < 2 ? " (needs 2: run Apex Singularity > Build Alley Prototype)" : "")
                     + ". Follows the seated punch: " + followSeatPunch + ".");
             }
+        }
+
+        // 1 for as long as Raaid is seated, eased in and out. Time stands still in a hit-stop, so it does not move then.
+        private float SeatedHold()
+        {
+            float target = holdWhileSeated && locomotion != null && locomotion.IsSeated ? 1f : 0f;
+            holdWeight = Mathf.MoveTowards(holdWeight, target, Time.deltaTime / Mathf.Max(0.01f, blendSeconds));
+            return holdWeight;
         }
 
         // 0 outside the seated punch, rising to 1 at the moment of impact, then easing back to 0 as the fist returns.

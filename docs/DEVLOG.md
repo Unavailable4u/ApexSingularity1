@@ -184,6 +184,19 @@ Newest entries first. One entry per work session: what we did, what we learned, 
 **Next**
 - The player's own punch: a prompt on screen, the scene waits until the player clicks, then the counter shows 3 landed.
 
+## 2026-12-03 (early): Hold the sitting pose and put the bodies on the ground (patch 18)
+**Reported by the owner (played patch 17)**
+- The thief and Raaid float above the ground.
+- The bent-knee, leaning pose showed only at the moment of the punch. The owner wants it held for the whole time Raaid sits.
+
+**Done**
+- `SeatPunchPose` now holds the full pose for as long as Raaid is seated (`holdWhileSeated`, on by default). It blends in over 0.35 s (`blendSeconds`) as he sits down and out as he gets up. `LocomotionAnimator` has a new `IsSeated` property for this.
+- `AlleyDirector.FallDown` now ends with `SettleOnGround`. The fall clip is held part of the way (thief 0.5, woman 0.4), so the body could still hang in the air. `LocomotionAnimator.TryGetLowestPoint` bakes the posed skin and finds its lowest vertex, and the body is moved until that touches the ground (`groundLevel` 0, `settleSeconds` 0.25). A gap over 1.5 m is ignored as a bad measurement. Raaid sits by measuring the thief's bones afterwards, so he lands on the ground too.
+- Compile-checked in pieces against a stand-in UnityEngine. Not run in Unity.
+
+**Not done**
+- The cause of the floating was not measured in Unity. If it still floats, the Console and the owner's numbers are needed.
+
 ## 2026-12-02 (night): Alley beats 3 and 4, the bump and story punch 1
 **Done**
 - Owner ran beat 1 in Unity and pushed it. It worked (screenshot: thief in front of Raaid, woman on the ground).
