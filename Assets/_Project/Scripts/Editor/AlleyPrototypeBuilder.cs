@@ -214,6 +214,7 @@ namespace ApexSingularity.EditorTools
             cam.farClipPlane = 80f;
             cam.fieldOfView = 60f;
             cameraObject.AddComponent<AudioListener>();
+            AlleyPostProcessing.Apply(cam); // the film look: post-processing and anti-aliasing (visual polish step 1)
 
             ThirdPersonCamera followCamera = cameraObject.AddComponent<ThirdPersonCamera>();
             followCamera.target = raaid.transform;
