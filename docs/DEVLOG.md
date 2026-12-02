@@ -2,6 +2,27 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-02 (evening): Shadows, textures and a wet look (patch 20)
+**Done**
+- Visual polish steps 2 and 3 (`docs/VISUAL_POLISH.md`). Four new scripts: `AlleyShadows`, `AlleyTextures`, `AlleyWetness` (editor tools, each with a menu item) and `BlobShadow` (runs in the game). The builder calls the three tools as its last steps, so a rebuilt scene has everything.
+- Shadows: the street lamp now casts soft shadows (medium size, because six sides of the default size would not fit the 2048 shadow atlas). The glowing bulb does not cast. Each character gets a soft dark oval on the ground that follows the body's footprint.
+- Textures: a menu tool downloads three CC0 packs from ambientCG (Asphalt031, Bricks097, Concrete034, 1K JPG), imports the colour, normal and occlusion maps, converts roughness into URP smoothness (squeezed into a wet range) and wires the three materials. The tiling is fixed from the real box sizes. The ids, tile sizes, tints and shine ranges are in one table at the top of `AlleyTextures.cs`.
+- Wet look: a baked reflection probe over the whole alley (characters hidden during the bake) and rain splash rings on the ground.
+- Checked the four scripts with a C# compiler against a stand-in for the Unity API. Not run in Unity.
+
+**Learned**
+- The URP asset already allowed additional light shadows. The only trap was the default shadow size for a point light.
+- ambientCG's direct links look like `ambientcg.com/get?file=<id>_1K-JPG.zip`. Their old v2 API is frozen, v3 is current. The packs are CC0.
+- `Mathf.SmoothStep` is not the shader smoothstep, so `AlleyTextures.Ramp` is used for soft edges.
+
+**Not done yet**
+- I picked the three ambientCG ids from the current popular list without seeing them. If a pack looks wrong, change the id in the table and download again.
+- Tint, tile size and shine numbers are first guesses. Tune them by eye (cheatsheet in `VISUAL_POLISH.md`).
+- Rain splashes and contact ovals are simple. Camera and timing (Cinemachine, Timeline) come next.
+
+**Next**
+- Owner runs the download, rebuilds, plays and reports how it looks and how it runs on the laptop. Then the alley Timeline (T-118b to T-118e).
+
 ## 2026-12-02 (afternoon): Punch down at the thief's face (patch 15)
 **Done**
 - Owner played patch 14: Raaid now sits on the thief correctly, but the punch goes straight ahead instead of down onto the face. Cause: `Punch_Cross` is a standing punch at chest height, and the upper-body mask leaves the spine out, so nothing bends him over.

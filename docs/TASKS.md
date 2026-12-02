@@ -58,6 +58,12 @@ Goal: beats 1 to 5 run from Timeline and Cinemachine. The player's punch, the wa
 - [ ] **T-118e Hand-over:** at the end of beat 5 the Timeline stops and `AlleyDirector` takes over for beat 6 onward (player punch, warning, kill or spare, endings). Replay with R still works
 - [ ] **T-118f Docs:** update `ALLEY_SCENE.md` with how it is built once it works
 
+## Phase 1d: Visual polish (docs/VISUAL_POLISH.md)
+- [ ] **T-119 Film look (patch 19):** post-processing and SMAA. Owner to play and tune the Volume Profile
+- [ ] **T-120 Shadows (patch 20):** lamp shadows and contact ovals. Run **Add Shadows To Open Scene** or rebuild. Check the characters look planted and the laptop still runs smoothly
+- [ ] **T-121 Textures and wet look (patch 20):** run **Download Alley Textures (CC0)**, then rebuild. Check the bricks, asphalt and concrete scale and brightness, the reflections in the ground, the rain splashes. Commit the new textures (LFS) and `.meta` files
+- [ ] **T-122 Camera and timing:** this is T-118b to T-118e above (cuts, close-up, slow motion at impact)
+
 ## Backlog
 - Guided Day scenes 2 to 11 (the purse, the long way, the buyer, the checkpoint, the wetlands, the tail, the wash, the workshop, the control room, dinner and sleep)
 - The cold-open wake-up and pool jump (first person), then the rewind

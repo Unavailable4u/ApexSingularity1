@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-02 (morning)
+**Last updated:** 2026-12-02 (evening)
 
 ## Summary
 Pre-production. The game is called **Apex Singularity**. The story is drafted, the art direction is chosen, the Unity project exists and is on GitHub with LFS. The alley prototype is built and plays (code under `Assets/_Project/Scripts/`).
@@ -30,6 +30,7 @@ Pre-production. The game is called **Apex Singularity**. The story is drafted, t
 - Patch 13 (written, not yet played, D-022): `Death01` held part of the way for both falls, Raaid sits upright on the thief's chest and punches with his arms, `Sitting_Exit` to stand up, and the spared thief gets up by playing his fall backwards (T-115).
 - Decided (D-020): beats 1 to 5 of the alley move to Timeline and Cinemachine. The player's punch, warning, kill or spare and endings stay in C#. Plan in Phase 1c of `TASKS.md`.
 - Known (T-115): the woman and the thief fall like dolls, Raaid sits on the thief as a stiff, leaning body. The new library has no get-up or stumble clip.
+- Patch 20 (written, compile-checked against a stand-in, not run in Unity): visual polish steps 2 and 3. Lamp shadows, contact ovals under the characters (`BlobShadow`), CC0 textures from ambientCG on the asphalt, brick and concrete, a baked reflection probe and rain splashes. Run **Apex Singularity > Download Alley Textures (CC0)** once, then **Build Alley Prototype**. Details and tuning: `docs/VISUAL_POLISH.md`. Patch 19 (post-processing) is also not yet played.
 - Patch 18 (written, not run in Unity): the sitting pose is held for the whole sit, and fallen bodies are settled onto the ground by measuring their lowest point.
 - Patches 16 and 17 (written, compile-checked with a stand-in, not run in Unity): `SeatPunchPose` holds the owner's hand-made sit-and-punch pose (spine, both knees, forward lean). It follows the seated punch in the game by itself and the builder adds it to Raaid. Check the Console for `[SeatPunchPose]` lines. Thighs still to be added.
 - Patch 15 (written, not yet played): Raaid bends over and punches DOWN at the thief's face from the seat (`LocomotionAnimator.AimSeatedPunch`). Patch 14 was played: the sit is right, the punch was straight.

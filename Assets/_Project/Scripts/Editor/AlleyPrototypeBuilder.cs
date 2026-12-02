@@ -18,6 +18,7 @@ namespace ApexSingularity.EditorTools
     /// and T-104: the woman, the purse and the scene director (the snatch, the bump, both story punches, the player's punch, the messenger's warning bar, kill or spare).
     /// Why a script: it is repeatable, reviewable in Git, and a beginner does not have to place
     /// 30 objects by hand. Run it again any time to rebuild the scene from scratch.
+    /// The look is added by small helpers at the end of Build: AlleyPostProcessing (film look), AlleyTextures, AlleyShadows, AlleyWetness.
     /// Menu: Apex Singularity > Build Alley Prototype
     /// </summary>
     public static class AlleyPrototypeBuilder
@@ -251,6 +252,13 @@ namespace ApexSingularity.EditorTools
             director.raaidKillLine = MakeLine("Line_Raaid_Kill", "Raaid", "Annoying.", 1.5f);
             director.messengerSpareLine = MakeLine("Line_Messenger_Spare", "MESSENGER", "What got into you today that you spared him?", 3f);
             director.raaidSpareLine = MakeLine("Line_Raaid_Spare", "Raaid", "Nothing.", 1.5f);
+
+            // ---------- Visual polish steps 2 and 3: shadows, textures, wet look ----------
+            // Everything is built by now, so these can find their objects by name. Each step skips itself politely when its
+            // ingredients are missing (for example the textures, until they are downloaded), so the builder never breaks.
+            AlleyTextures.Apply();  // CC0 textures and correct tiling on the asphalt, brick and concrete
+            AlleyShadows.Apply();   // soft shadows from the lamp, contact shadows under the characters
+            AlleyWetness.Apply();   // reflection probe (baked last so it sees the textures) and rain splashes
 
             // ---------- Save ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -586,7 +594,7 @@ namespace ApexSingularity.EditorTools
             light.color = color;
             light.intensity = intensity;
             light.range = range;
-            light.shadows = LightShadows.None; // cheap on the laptop; turn on later if it can afford it
+            light.shadows = LightShadows.None; // cheap on the laptop. AlleyShadows switches shadows on for the street lamp, the one light that earns them.
         }
 
         private static Material MakeMaterial(string name, Color color, float smoothness, float metallic = 0f, Color? emission = null)
