@@ -2,6 +2,24 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-03: Thief pleads and squirms, slow-motion seated punches, sit-hop fix (patch 23)
+**Done**
+- Owner's brief: a messy animation shows when Raaid jumps onto the thief to sit. The thief should act while he is punched, sat on and lying there (move, beg: "sorry, don't beat me"). The seated punches are too fast: slow motion, and the thief's head should move with each hit. After the fifth punch he must not move at all.
+- Sit hop: while Raaid hops onto the thief the script moves his root about a metre in 0.6 s. `LocomotionAnimator` read that as walking, so the Speed number rose and walk or run legs mixed into the sit blend. Now Speed is held at 0 for as long as a fall, sit or stand-up pose is playing, and every pose blends out of idle. The sit blend is longer (`sitBlendSeconds` 0.3) so the legs fold in the air instead of snapping.
+- New `ThiefReactions` (`Scripts/Combat/`). Twists a few thief bones on top of the held fall pose: breathing, a "no, no" head shake, arm and leg twitches. Each punch snaps the head (alternating sides, pushed down and away from the fist) and jolts the chest and arms, through a small spring. He gets weaker with each punch. `Die` gives one last snap, slumps the head a little, and then nothing moves again. The director adds the component by itself if the scene was built before it existed.
+- Thief lines: `thiefPleaLines` on `AlleyDirector`, seven `StoryLine` files (`Line_Thief_Plea_01` to `07`) made by the builder. He speaks when he lands after punch 1, at every punch, and again every few seconds while the game waits for the player. They stop at the killing punch and when he is let go. If the scene has no lines yet the director uses a built-in copy of the same text.
+- `SubtitleBox` has a second strip (`ShowSecondary`) so his lines do not wipe out the woman's. Subtitles now count real time, so slow motion does not stretch them.
+- Slow motion: every punch from the seat runs at `seatPunchTimeScale` (0.45) and eases back to 1 afterwards (`slowMotionEaseSeconds`). The hit-stop gives back the speed it found instead of always 1. The standing punch 1 is unchanged.
+- `CutsceneCamera`: the aim point trails the thief's head a little (`focusFollowSharpness` 5), otherwise the camera would follow his head and the snap would not show.
+- Compile-checked with a C# compiler against a stand-in for the Unity API (`AlleyDirector`, `ThiefReactions`, `LocomotionAnimator`, `SubtitleBox`, `CutsceneCamera`). The head spring was simulated: same size at 30, 60 and 120 fps. Not run in Unity. The builder change is editor-only and was checked by eye.
+
+**Learned**
+- A hand-written spring that takes one big step per frame loses most of its kick at a low frame rate. Use small fixed sub-steps.
+- A character whose root is moved by a script should hold the Animator Speed at 0 during poses, or the blend tree plays walk legs.
+
+**Next**
+- Owner rebuilds the scene (**Apex Singularity > Build Alley Prototype**) so the plea files are made, plays it, and reports: is the sit hop clean now, how do the thief's movement and head snaps look, are the seated punches slow enough (`seatPunchTimeScale`), and does he stay completely still after the fifth punch.
+
 ## 2026-12-03: Floor tiles, punch count, left arm, get-up and escape shot (patch 22)
 **Done**
 - Removed the three puddle boxes from the builder. They read as flat square tiles.

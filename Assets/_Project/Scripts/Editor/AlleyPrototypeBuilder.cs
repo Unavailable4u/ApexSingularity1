@@ -194,6 +194,8 @@ namespace ApexSingularity.EditorTools
             // (the door on the left wall) and she walks past him. Roots sit at the characters' feet.
             Transform woman = MakeCapsuleCharacter("Woman_Placeholder", FemaleModelPath, false, womanMat, markerMat, 0.85f, new Vector3(0.6f, 0f, 10.5f), 180f, characters, mannequinController);
             Transform thief = MakeCapsuleCharacter("Thief_Placeholder", MaleModelPath, true, thiefMat, markerMat, 0.9f, new Vector3(-2.1f, 0f, 7.6f), 0f, characters, mannequinController);
+            // Lets him squirm, snap his head at each punch and go still after the last one. Idle until the director wakes it.
+            thief.gameObject.AddComponent<ThiefReactions>();
 
             // Her purse hangs at her side until the thief grabs it.
             GameObject purse = Prim(PrimitiveType.Cube, "Purse_Placeholder", new Vector3(0.4f, 0.85f, 0.1f), new Vector3(0.3f, 0.22f, 0.1f), purseMat, woman, Vector3.zero, false);
@@ -245,6 +247,13 @@ namespace ApexSingularity.EditorTools
             director.raaidKillLine = MakeLine("Line_Raaid_Kill", "Raaid", "Annoying.", 1.5f);
             director.messengerSpareLine = MakeLine("Line_Messenger_Spare", "MESSENGER", "What got into you today that you spared him?", 3f);
             director.raaidSpareLine = MakeLine("Line_Raaid_Spare", "Raaid", "Nothing.", 1.5f);
+            // What the thief begs while he is beaten. One data file per line, so each can be reworded in the Inspector.
+            string[] pleas = AlleyDirector.DefaultThiefPleas;
+            director.thiefPleaLines = new StoryLine[pleas.Length];
+            for (int i = 0; i < pleas.Length; i++)
+            {
+                director.thiefPleaLines[i] = MakeLine("Line_Thief_Plea_" + (i + 1).ToString("00"), "Thief", pleas[i], 2.4f);
+            }
 
             // ---------- Visual polish steps 2 and 3: shadows, textures, wet look ----------
             // Everything is built by now, so these can find their objects by name. Each step skips itself politely when its

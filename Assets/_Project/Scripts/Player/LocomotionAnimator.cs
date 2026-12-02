@@ -42,6 +42,8 @@ namespace ApexSingularity.Player
         public string standUpClipName = "Sitting_Exit";
         [Tooltip("Seconds to blend into a pose.")]
         public float poseBlendSeconds = 0.15f;
+        [Tooltip("Seconds to blend from standing into the sit. Longer than the other poses, so the legs fold while he is in the air over the thief instead of snapping into the sit.")]
+        public float sitBlendSeconds = 0.3f;
 
         [Header("Seated punch aim (punching DOWN at a face)")]
         [Tooltip("Extra forward bend of the spine at the moment of impact, in degrees. The seated punch clip is thrown straight ahead, so the body bends over to bring the fist down onto the face. 0 = no bend.")]
@@ -126,6 +128,17 @@ namespace ApexSingularity.Player
 
             float dt = Time.deltaTime;
             if (dt < 0.0001f) return; // the game is frozen for a hit-stop
+
+            // A fall, sit or stand-up is playing. The scripts move the root during it (the hop onto the thief, the knockback
+            // slide), and that must NOT count as walking: the Speed number would rise and the walk or run legs would mix
+            // into the pose for a moment. That was the messy look when Raaid jumped onto the thief.
+            if (posed)
+            {
+                lastPosition = transform.position;
+                smoothedSpeed = 0f;
+                animator.SetFloat(speedHash, 0f);
+                return;
+            }
 
             Vector3 moved = transform.position - lastPosition;
             moved.y = 0f; // falling or hopping is not walking
@@ -383,7 +396,7 @@ namespace ApexSingularity.Player
         /// <summary>Sit down (Sitting_Idle_Loop). Returns false if there is no sit state.</summary>
         public bool PlaySit()
         {
-            if (!StartPose(sitState)) return false;
+            if (!StartPose(sitState, sitBlendSeconds)) return false;
             seated = true;
             return true;
         }
@@ -431,13 +444,23 @@ namespace ApexSingularity.Player
 
         private bool StartPose(string stateName)
         {
+            return StartPose(stateName, poseBlendSeconds);
+        }
+
+        private bool StartPose(string stateName, float blendSeconds)
+        {
             if (animator == null) return false;
             int hash = Animator.StringToHash(stateName);
             if (!animator.HasState(0, hash)) return false;
             posed = true;
             frozen = false;
             animator.speed = 1f;
-            animator.CrossFadeInFixedTime(hash, poseBlendSeconds, 0);
+
+            // Blend out of IDLE, never out of a walk: whatever speed the root had a moment ago must not leak into the blend.
+            smoothedSpeed = 0f;
+            lastPosition = transform.position;
+            animator.SetFloat(speedHash, 0f);
+            animator.CrossFadeInFixedTime(hash, Mathf.Max(0.01f, blendSeconds), 0);
             return true;
         }
 

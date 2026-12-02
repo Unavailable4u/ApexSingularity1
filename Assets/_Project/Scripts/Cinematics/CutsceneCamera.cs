@@ -55,6 +55,8 @@ namespace ApexSingularity.Cinematics
         [Header("Feel")]
         [Tooltip("How quickly the camera turns to its aim. Higher = snappier.")]
         public float turnSharpness = 10f;
+        [Tooltip("How quickly the aim point follows the focus (the thief's head). Lower = the head can snap away from the middle of the picture when a punch lands, so you SEE it move. Higher = the camera glues itself to the head.")]
+        public float focusFollowSharpness = 5f;
         [Tooltip("What can block the third-person camera (walls). By default everything except the Ignore Raycast layer.")]
         public LayerMask obstacleMask = ~(1 << 2);
         public float collisionRadius = 0.2f;
@@ -73,6 +75,8 @@ namespace ApexSingularity.Cinematics
         private Shot shot = Shot.ThirdPerson;
         private Transform focus;
         private float focusHeight;
+        private Vector3 focusSmoothed;     // the aim point, following the focus a little late
+        private bool focusSmoothedValid;
 
         private CameraPose live;          // the active shot's own smoothed pose
         private Vector3 positionVelocity;
@@ -111,6 +115,7 @@ namespace ApexSingularity.Cinematics
         {
             focus = target;
             focusHeight = heightOffset;
+            focusSmoothedValid = false;
         }
 
         /// <summary>Rattles the camera for a moment (an impact). It fades out by itself.</summary>
@@ -125,6 +130,7 @@ namespace ApexSingularity.Cinematics
         public void ResetShot()
         {
             focus = null;
+            focusSmoothedValid = false;
             shot = Shot.ThirdPerson;
             blending = false;
             snap = true;
@@ -176,6 +182,7 @@ namespace ApexSingularity.Cinematics
             ApplyHeadVisibility();
 
             float dt = Time.deltaTime;
+            UpdateFocusPoint(dt);
             CameraPose target = EvaluateShot(shot);
 
             if (snap)
@@ -288,9 +295,30 @@ namespace ApexSingularity.Cinematics
             return head != null ? head.position : subject.position + Vector3.up * 0.6f;
         }
 
+        // The aim point trails the real focus a little. If the camera followed the thief's head exactly, a punch that
+        // snaps his head sideways would just swing the whole picture with it and the head would look still.
+        private void UpdateFocusPoint(float dt)
+        {
+            if (focus == null)
+            {
+                focusSmoothedValid = false;
+                return;
+            }
+            Vector3 raw = focus.position + Vector3.up * focusHeight;
+            if (!focusSmoothedValid || snap)
+            {
+                focusSmoothed = raw;
+                focusSmoothedValid = true;
+            }
+            else if (dt > 0f)
+            {
+                focusSmoothed = Vector3.Lerp(focusSmoothed, raw, 1f - Mathf.Exp(-focusFollowSharpness * dt));
+            }
+        }
+
         private Vector3 FocusPoint()
         {
-            return focus.position + Vector3.up * focusHeight;
+            return focusSmoothedValid ? focusSmoothed : focus.position + Vector3.up * focusHeight;
         }
 
         // The way Raaid faces on the flat ground. A tilted root (he leans while sitting) still gives a sensible answer.

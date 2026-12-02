@@ -39,6 +39,8 @@ namespace ApexSingularity.Systems
         public ChoicePrompt choicePrompt;
 
         [Header("Story lines")]
+        [Tooltip("What the thief says while he is beaten: begging, apologising. Shown one after another, and again and again while the game waits for the player. Filled in by the builder (Line_Thief_Plea_01 and so on). If it is empty the director uses its own built-in list, so the scene still works before you rebuild.")]
+        public StoryLine[] thiefPleaLines;
         public StoryLine womanHelpLine;
         public StoryLine womanHelpAgainLine;
         [Tooltip("The tutorial prompt, for example: Left click to punch.")]
@@ -127,6 +129,17 @@ namespace ApexSingularity.Systems
         [Tooltip("Pause after he sits, before the second punch.")]
         public float beforePunch2Pause = 0.6f;
 
+        [Header("The thief pleads and moves")]
+        [Tooltip("While the game waits for the player (to punch, or to choose), the thief pleads again after this many seconds of quiet.")]
+        public float pleaPauseSeconds = 3.2f;
+
+        [Header("Slow motion while sitting on him")]
+        [Tooltip("Game speed during every punch Raaid throws from the seat. 1 = normal, 0.45 = a bit slow, 0.2 = very slow. The thief's head snap slows down with it.")]
+        [Range(0.1f, 1f)]
+        public float seatPunchTimeScale = 0.45f;
+        [Tooltip("Real seconds the game takes to speed back up to normal after the punch.")]
+        public float slowMotionEaseSeconds = 0.25f;
+
         [Header("Falls (the Death01 clip)")]
         [Tooltip("Death01 goes from standing to lying down and then carries on. This is how far into the clip the thief is held (0 = still standing, 1 = the whole clip). Raise it if he is not down yet, lower it if the body has gone past lying.")]
         [Range(0.05f, 1f)]
@@ -163,6 +176,21 @@ namespace ApexSingularity.Systems
         [Tooltip("Seconds the spared thief stands still after getting up, before he turns and runs.")]
         public float afterGetUpPause = 0.25f;
 
+        /// <summary>
+        /// The thief's lines. The builder turns each one into a data file (Line_Thief_Plea_01 and so on) that you can reword
+        /// in the Inspector. They are only used directly if the director has no data files yet.
+        /// </summary>
+        public static readonly string[] DefaultThiefPleas =
+        {
+            "Ugh... wait... please, stop!",
+            "I'm sorry! Please, don't beat me!",
+            "Aargh! Stop! I'll give it back!",
+            "Sorry, sorry, sorry... please!",
+            "Take the purse! Just let me go!",
+            "I'll never do it again, I swear!",
+            "Please... no more..."
+        };
+
         // Inner half-width of the alley (the builder uses 3). Keeps Raaid from standing inside a wall.
         private const float HalfAlleyWidth = 2.3f;
 
@@ -186,6 +214,10 @@ namespace ApexSingularity.Systems
         private bool thiefKilled;
         private Vector3 thiefHeadDirection = Vector3.forward; // flat; where his head points once he is down (a first guess, replaced by a measurement)
         private Vector3 raaidSeatPoint;                       // where Raaid's hips sit on the thief (set when he sits)
+        private ThiefReactions thiefReactions;                // the thief's squirming and head snaps
+        private bool thiefPleading;                           // he is down and still allowed to speak
+        private int pleaCursor;                               // which plea comes next
+        private float nextPleaTime;
 
         private void Awake()
         {
@@ -197,6 +229,25 @@ namespace ApexSingularity.Systems
             purseStartLocalPosition = purse.localPosition;
             purseStartLocalRotation = purse.localRotation;
             purseStartLocalScale = purse.localScale;
+
+            // The thief's squirming. The builder puts the component on him; if the scene was built before this existed, add it now.
+            thiefReactions = thief.GetComponent<ThiefReactions>();
+            if (thiefReactions == null) thiefReactions = thief.gameObject.AddComponent<ThiefReactions>();
+
+            // Same idea for his lines: no data files yet means use the built-in ones.
+            if (thiefPleaLines == null || thiefPleaLines.Length == 0)
+            {
+                thiefPleaLines = new StoryLine[DefaultThiefPleas.Length];
+                for (int i = 0; i < DefaultThiefPleas.Length; i++)
+                {
+                    StoryLine line = ScriptableObject.CreateInstance<StoryLine>();
+                    line.speaker = "Thief";
+                    line.text = DefaultThiefPleas[i];
+                    line.seconds = 2.4f;
+                    thiefPleaLines[i] = line;
+                }
+                Debug.Log("[AlleyDirector] No thief lines in the scene yet, using the built-in ones. Run Apex Singularity > Build Alley Prototype to make them editable data files.");
+            }
         }
 
         private void Start()
@@ -243,6 +294,9 @@ namespace ApexSingularity.Systems
             sceneEnded = false;
             if (punchCounter != null) punchCounter.ResetCount();
             ReleaseHeadTurn(thief);
+            if (thiefReactions != null) thiefReactions.Release();
+            thiefPleading = false;
+            pleaCursor = 0;
             purse.SetParent(purseStartParent, false);
             purse.localPosition = purseStartLocalPosition;
             purse.localRotation = purseStartLocalRotation;
@@ -389,6 +443,11 @@ namespace ApexSingularity.Systems
 
             // Raaid measures where the thief lies, so make sure the fall has finished first.
             yield return thiefFall;
+
+            // He is down, but not out: he groans, squirms and starts to plead.
+            thiefReactions.Begin(ThiefReactions.Mode.Dazed);
+            thiefPleading = true;
+            ThiefSpeaks();
         }
 
         // Raaid walks straight ahead (the way he faces) until the bump stops this coroutine.
@@ -577,6 +636,9 @@ namespace ApexSingularity.Systems
                 yield return null;
             }
 
+            // He feels the weight land on him and fights it. (His line is on its own subtitle strip, so hers stays up.)
+            thiefReactions.Begin(ThiefReactions.Mode.Struggling);
+
             // She is still on the ground, still calling. Raaid never looks at her.
             Say(womanHelpAgainLine);
             yield return new WaitForSeconds(beforePunch2Pause);
@@ -598,6 +660,7 @@ namespace ApexSingularity.Systems
 
             while (!PunchButtonPressed())
             {
+                TickThiefPleas();
                 yield return null;
             }
 
@@ -644,15 +707,20 @@ namespace ApexSingularity.Systems
                 {
                     if (PunchButtonPressed()) { punch = true; break; }
                     if (LetGoPressed()) break;
+                    TickThiefPleas();
                     yield return null;
                 }
                 if (choicePrompt != null) choicePrompt.Hide();
 
-                if (!punch) yield break; // spared
+                if (!punch)
+                {
+                    thiefPleading = false; // he has stopped begging, he is let go
+                    yield break; // spared
+                }
 
                 int landedAfterThisPunch = (punchCounter != null ? punchCounter.Landed : 0) + 1;
                 bool killing = landedAfterThisPunch >= killPunches;
-                yield return PunchFaceFromSeat(killing ? 2.0f : 1.2f); // the killing blow shakes the camera harder
+                yield return PunchFaceFromSeat(killing ? 2.0f : 1.2f, killing); // the killing blow shakes the camera harder
                 yield return new WaitForSeconds(0.5f);
 
                 if (killing)
@@ -757,6 +825,8 @@ namespace ApexSingularity.Systems
         // The spared thief gets to his feet, then turns and runs out of the alley, never looking back.
         private IEnumerator ThiefEscapes()
         {
+            // He stops squirming: the get-up sets the bones frame by frame and must have them back.
+            if (thiefReactions != null) thiefReactions.Release();
             LocomotionAnimator thiefAnimation = thief.GetComponent<LocomotionAnimator>();
             float heldFraction = 0f;
             float clipSeconds = 0f;
@@ -834,8 +904,9 @@ namespace ApexSingularity.Systems
         }
 
         // Punch the thief while sitting on him: the real punch animation, impact, then the rest of the swing.
-        // shakeScale 1 is a normal hit.
-        private IEnumerator PunchFaceFromSeat(float shakeScale)
+        // shakeScale 1 is a normal hit. The whole game runs in slow motion for the swing (seatPunchTimeScale), because the
+        // punch clip is very fast, and it speeds back up afterwards. killingBlow = the fifth punch: he dies and never moves again.
+        private IEnumerator PunchFaceFromSeat(float shakeScale, bool killingBlow = false)
         {
             // The seated punch clip is straight ahead. Tell Raaid where the thief's face is, so he bends over and punches DOWN at it.
             LocomotionAnimator raaidAnimation = raaid.GetComponent<LocomotionAnimator>();
@@ -845,12 +916,70 @@ namespace ApexSingularity.Systems
                 raaidAnimation.SetSeatPunchTarget(thiefAnimation.GetBone(HumanBodyBones.Head), punchImpactFraction);
             }
 
+            // Slow motion from the start of the swing. The waits below count in game time, so they stretch with it and the
+            // animation, the impact and the head snap all stay in step.
+            Time.timeScale = seatPunchTimeScale;
+
             float punchLength = StartPunch(raaid);
             yield return new WaitForSeconds(punchLength * punchImpactFraction);
             yield return HitStop();
             if (punchCounter != null) punchCounter.Register();
             if (cameraRig != null) cameraRig.Shake(shakeStrength * shakeScale, 0.35f);
+            ThiefTakesHit(killingBlow);
             yield return new WaitForSeconds(Mathf.Max(0.15f, punchLength * (1f - punchImpactFraction)));
+
+            // Back to normal speed.
+            yield return EaseTimeScale(1f, slowMotionEaseSeconds);
+        }
+
+        // The thief feels the punch: his head snaps, his body jolts, and he cries out. The killing punch ends it all.
+        private void ThiefTakesHit(bool killingBlow)
+        {
+            Vector3 fist = raaid.position;
+            if (killingBlow)
+            {
+                // One last jolt, then he goes limp and does not move again. No more lines either.
+                thiefPleading = false;
+                if (subtitles != null) subtitles.Clear();
+                thiefReactions.Die(fist);
+                LocomotionAnimator thiefAnimation = thief.GetComponent<LocomotionAnimator>();
+                if (thiefAnimation != null) thiefAnimation.Freeze(); // the fall pose stays held, nothing else can move him
+                return;
+            }
+
+            thiefReactions.Hit(fist, 1f);
+            ThiefSpeaks();
+        }
+
+        // The next line from the thief, on the second subtitle strip. They go round in a circle.
+        private void ThiefSpeaks()
+        {
+            if (!thiefPleading || subtitles == null || thiefPleaLines == null || thiefPleaLines.Length == 0) return;
+            StoryLine line = thiefPleaLines[pleaCursor % thiefPleaLines.Length];
+            pleaCursor++;
+            if (line == null) return;
+            subtitles.ShowSecondary(line.speaker, line.text, line.seconds);
+            nextPleaTime = Time.unscaledTime + line.seconds + pleaPauseSeconds;
+        }
+
+        // While the game waits for the player, the thief keeps begging every now and then.
+        private void TickThiefPleas()
+        {
+            if (thiefPleading && Time.unscaledTime >= nextPleaTime) ThiefSpeaks();
+        }
+
+        // Changes the game speed smoothly. Uses real time, so it does not slow itself down.
+        private static IEnumerator EaseTimeScale(float target, float realSeconds)
+        {
+            float from = Time.timeScale;
+            float elapsed = 0f;
+            while (elapsed < realSeconds)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                Time.timeScale = Mathf.Lerp(from, target, Mathf.SmoothStep(0f, 1f, elapsed / realSeconds));
+                yield return null;
+            }
+            Time.timeScale = target;
         }
 
         // Left mouse button, or the west button on a gamepad (X on an Xbox controller).
@@ -879,9 +1008,11 @@ namespace ApexSingularity.Systems
         // The whole game freezes for a split second at the moment of impact. It makes a punch feel heavy.
         private IEnumerator HitStop()
         {
+            // Give back the speed the game had (slow motion during a seated punch), not always 1.
+            float before = Time.timeScale;
             Time.timeScale = 0f;
             yield return new WaitForSecondsRealtime(hitStopSeconds);
-            Time.timeScale = 1f;
+            Time.timeScale = before;
         }
 
         // The purse leaves the thief's hand, flies in a small arc and lands flat on the ground.

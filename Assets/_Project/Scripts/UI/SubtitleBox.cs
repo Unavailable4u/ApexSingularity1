@@ -13,6 +13,10 @@ namespace ApexSingularity.UI
         private string speaker = "";
         private string text = "";
         private float hideAtTime;
+        // A second line that can show at the same time (the thief pleading while the woman is still calling).
+        private string speaker2 = "";
+        private string text2 = "";
+        private float hideAtTime2;
         private string promptText = "";
 
         private GUIStyle speakerStyle;
@@ -23,12 +27,21 @@ namespace ApexSingularity.UI
         {
             speaker = speakerName ?? "";
             text = line ?? "";
-            hideAtTime = Time.time + seconds;
+            hideAtTime = Time.unscaledTime + seconds; // real time, so slow motion and hit-stops do not stretch a line
+        }
+
+        /// <summary>A second subtitle line shown together with the first one (it sits above it while both are on screen).</summary>
+        public void ShowSecondary(string speakerName, string line, float seconds)
+        {
+            speaker2 = speakerName ?? "";
+            text2 = line ?? "";
+            hideAtTime2 = Time.unscaledTime + seconds;
         }
 
         public void Clear()
         {
             text = "";
+            text2 = "";
         }
 
         /// <summary>A big pulsing message in the middle of the screen that stays until HidePrompt (for "Left click to punch").</summary>
@@ -74,7 +87,9 @@ namespace ApexSingularity.UI
 
         private void DrawSubtitle()
         {
-            if (string.IsNullOrEmpty(text) || Time.time >= hideAtTime) return;
+            bool first = !string.IsNullOrEmpty(text) && Time.unscaledTime < hideAtTime;
+            bool second = !string.IsNullOrEmpty(text2) && Time.unscaledTime < hideAtTime2;
+            if (!first && !second) return;
 
             int fontSize = Mathf.Max(14, Screen.height / 32);
             if (speakerStyle == null)
@@ -88,6 +103,17 @@ namespace ApexSingularity.UI
             float boxHeight = fontSize * 3.6f;
             Rect box = new Rect(Screen.width * 0.2f, Screen.height - boxHeight - Screen.height * 0.06f, Screen.width * 0.6f, boxHeight);
 
+            if (first) DrawLine(box, speaker, text, fontSize);
+            if (second)
+            {
+                // Alone it takes the usual place. Together with the first line it stacks above it.
+                Rect above = new Rect(box.x, box.y - boxHeight - 6f, box.width, box.height);
+                DrawLine(first ? above : box, speaker2, text2, fontSize);
+            }
+        }
+
+        private void DrawLine(Rect box, string who, string words, int fontSize)
+        {
             // Dark strip behind the text so it stays readable over the rain.
             Color oldColor = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
@@ -98,11 +124,11 @@ namespace ApexSingularity.UI
             Rect textRect = new Rect(box.x + fontSize, box.y + fontSize * 1.6f, box.width - fontSize * 2f, box.height - fontSize * 1.6f);
             speakerStyle.normal.textColor = new Color(1f, 0.8f, 0.5f);
             textStyle.normal.textColor = Color.white;
-            if (!string.IsNullOrEmpty(speaker))
+            if (!string.IsNullOrEmpty(who))
             {
-                GUI.Label(speakerRect, speaker, speakerStyle);
+                GUI.Label(speakerRect, who, speakerStyle);
             }
-            GUI.Label(textRect, text, textStyle);
+            GUI.Label(textRect, words, textStyle);
         }
     }
 }
