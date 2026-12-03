@@ -76,4 +76,4 @@ Goal: beats 1 to 5 run from Timeline and Cinemachine. The player's punch, the wa
 - Raaid game model (22): concept art to Blender to Unity (see `GamePlan.md`, section 13, Character pipeline)
 - Raaid cutscene face and the 28-year-old version
 - Messenger voice (text first, voice later)
-- Chapter 2 prototype slice: the Grey Coat scene, one Meher scene with the choice, a cut-down Night the Pins Fell
+- Chapter 1 prototype slice: the Grey Coat scene, one Meher scene with the choice, a cut-down Night the Pins Fell

@@ -2,6 +2,19 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-03: The game is called Sever (patch 24)
+**Done**
+- The owner chose the title **Sever** (D-027). It was *Apex Singularity*. The Unity product name is now `Sever`.
+- Every game is titled `Sever: N.L`: the number is the chapter from 0, the letter is the world (D-028). Edition 1 is `Sever: 0.E` (Earth), Edition 2 is `Sever: 0.X`, Edition 3 is `Sever: 0.Z`, Edition 4 is `Sever: 0.A`. Chapter 1 on Earth, six years later, is `Sever: 1.E`.
+- Chapters were renumbered to start at 0 (D-029): Chapter 0 = The Editions, Chapter 1 = The Questions, Chapter 2 = The Convergence. `GamePlan.md` was changed in one pass (about 100 references), plus one line each in `STATUS.md` and `TASKS.md`. A "Titles and codes" section with the full table is in `GamePlan.md`, section 2.
+- Earlier entries in this log and in `DECISIONS.md` keep the old chapter numbers on purpose. Old 1 = new 0, old 2 = new 1, old 3 = new 2.
+
+**Learned**
+- "Exul", "Solus" and "Syzygy" were already used by other games. "Sever" is also a small Steam studio's name (Sir Brante). Fine for a learning project, but check again before any public release.
+
+**Not changed on purpose**
+- The code namespaces (`ApexSingularity.*`) and the Unity menu names ("Apex Singularity > ..."). The docs refer to them by name and players never see them. `CLAUDE.md` also still says the old title.
+
 ## 2026-12-03: Thief pleads and squirms, slow-motion seated punches, sit-hop fix (patch 23)
 **Done**
 - Owner's brief: a messy animation shows when Raaid jumps onto the thief to sit. The thief should act while he is punched, sat on and lying there (move, beg: "sorry, don't beat me"). The seated punches are too fast: slow motion, and the thief's head should move with each hit. After the fifth punch he must not move at all.

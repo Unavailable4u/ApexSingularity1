@@ -3,10 +3,10 @@
 **Last updated:** 2026-12-03
 
 ## Summary
-Pre-production. The game is called **Apex Singularity**. The story is drafted, the art direction is chosen, the Unity project exists and is on GitHub with LFS. The alley prototype is built and plays (code under `Assets/_Project/Scripts/`).
+Pre-production. The game is called **Sever** (working title until 2026-12-03: Apex Singularity). Each game is titled `Sever: N.L`, for example `Sever: 0.E`. The story is drafted, the art direction is chosen, the Unity project exists and is on GitHub with LFS. The alley prototype is built and plays (code under `Assets/_Project/Scripts/`).
 
 ## Done
-- Story: Edition 1 and Chapter 2 drafted in `GamePlan.md`.
+- Story: Edition 1 and Chapter 1 (The Questions) drafted in `GamePlan.md`.
 - Decisions: stylised art, Unity (URP), Blender, laptop plus a friend's RTX 5060 PC (see `DECISIONS.md`).
 - Concept art for Raaid-1 at 22 and 28 (front and back) in `art/concept/raaid/`.
 - Tools installed: Unity Hub and Unity Editor (6.6), Blender.

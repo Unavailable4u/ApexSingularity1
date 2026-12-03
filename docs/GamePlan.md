@@ -1,6 +1,6 @@
 # Game Plan (Working Document)
 
-> **Status:** Draft 13 (consistency pass). The plan now matches everything we have decided: the game is **stylised**, the engine is **Unity (URP)** with **Blender** for modelling, and your **laptop plus your friend's RTX 5060 PC** are the machines (section 13, rewritten). Raaid-1's **look, face and ages** (22 and clean-shaven in Edition 1, 28 with the beard in Chapter 2) are recorded from your concept art (section 4). **Chapter 2 is fully drafted** in **section 6B** (the Quorum, the Rope, the women, Meher, the trail). A **progress block** was added to the roadmap (section 15). Earlier drafts added the clone-creation canon, Raaid-1's cover life, the secret-hideout rule, the watcher-only original, the twin-paradox age gap, and mission design (section 6A).
+> **Status:** Draft 13 (consistency pass). The plan now matches everything we have decided: the game is **stylised**, the engine is **Unity (URP)** with **Blender** for modelling, and your **laptop plus your friend's RTX 5060 PC** are the machines (section 13, rewritten). Raaid-1's **look, face and ages** (22 and clean-shaven in Edition 1, 28 with the beard in Chapter 1) are recorded from your concept art (section 4). **Chapter 1 is fully drafted** in **section 6B** (the Quorum, the Rope, the women, Meher, the trail). A **progress block** was added to the roadmap (section 15). Earlier drafts added the clone-creation canon, Raaid-1's cover life, the secret-hideout rule, the watcher-only original, the twin-paradox age gap, and mission design (section 6A).
 >
 > **How we work:** every time you suggest something, I add it, enhance it, and update this file. Your words stay as **[CANON]**. My additions stay **[PROPOSED]** until you approve them.
 >
@@ -15,7 +15,7 @@
 
 A **cinematic, story-driven 3D game saga** that plays like a movie, or like a long anime series told through games. In every edition **Raaid's theme is conquering the world**, and in every edition he doesn't want to. A hidden truth runs underneath all of it.
 
-**Title:** *Apex Singularity*. [CANON] Chosen by the owner on 2026-12-01. *Raaid* is the protagonist's name, not the game's title.
+**Title:** *Sever*. [CANON] Chosen by the owner on 2026-12-03 (the working title until then was *Apex Singularity*). Each game is titled `Sever: N.L`, see "Titles and codes" in section 2. *Raaid* is the protagonist's name, not the game's title.
 
 **Genre:** [PROPOSED] Open-world crime, politics and action, with survival-crafting roots and a psychological identity twist.
 
@@ -42,24 +42,42 @@ A **cinematic, story-driven 3D game saga** that plays like a movie, or like a lo
 
 | Part | What it is |
 |---|---|
-| **Chapter 1: The Editions** [CANON] | Separate, **full-sized games**, one per clone, each on its own world: **Raaid-1 on Earth, Raaid-2 on planet X, Raaid-3 on planet Z, Raaid-4 on a fourth planet.** (**4 clones in total.**) Each feels like a completely different game, with its own **journey, costumes, livelihoods, laws, power-ups, society and strategies**. In every edition the clone ends as **the controller of his planet**. |
-| **Chapter 2: The Questions** [CANON, reshaped] | **Raaid-1's game, about six years after Edition 1 (he is 28).** Some of the villains he left alive, and all the pawns he put in place, **turn against him and join together**. A short golden stretch, then **everything collapses** and he is cornered in a **cold-war and hot-war world of total chaos**, and he still **wins through his plans**. Powerful forces **find his secret hideout**. Along the way a lady **asks questions that make him recheck his identity**, and the chapter ends with **the trail of who he is**. Full draft in **section 6B**. The other clones' questions: [OPEN]. |
-| **Chapter 3: The Convergence** [CANON, moved from Chapter 2] | The original Raaid has been travelling in space. Because of the **twin paradox**, the age gap between him and the clones keeps shrinking until **their ages are the same**. Then he **meets all his clones in person**. The clones fight each other, the original reveals something, then **all the clones fight him together**. After the reveal each clone is shown with his number. |
+| **Chapter 0: The Editions** [CANON] | Separate, **full-sized games**, one per clone, each on its own world: **Raaid-1 on Earth, Raaid-2 on planet X, Raaid-3 on planet Z, Raaid-4 on a fourth planet.** (**4 clones in total.**) Each feels like a completely different game, with its own **journey, costumes, livelihoods, laws, power-ups, society and strategies**. In every edition the clone ends as **the controller of his planet**. |
+| **Chapter 1: The Questions** [CANON, reshaped] | **Raaid-1's game, about six years after Edition 1 (he is 28).** Some of the villains he left alive, and all the pawns he put in place, **turn against him and join together**. A short golden stretch, then **everything collapses** and he is cornered in a **cold-war and hot-war world of total chaos**, and he still **wins through his plans**. Powerful forces **find his secret hideout**. Along the way a lady **asks questions that make him recheck his identity**, and the chapter ends with **the trail of who he is**. Full draft in **section 6B**. The other clones' questions: [OPEN]. |
+| **Chapter 2: The Convergence** [CANON, moved from Chapter 1] | The original Raaid has been travelling in space. Because of the **twin paradox**, the age gap between him and the clones keeps shrinking until **their ages are the same**. Then he **meets all his clones in person**. The clones fight each other, the original reveals something, then **all the clones fight him together**. After the reveal each clone is shown with his number. |
 | **Later chapters** [CANON] | More twists. Eventually the player plays the **original Raaid** and learns about his parents, his birth, and how and why the clones were made. |
 
-> **Why this works:** every edition belongs to Chapter 1, so **no edition has to reveal the clone twist**. Chapter 2 is where the questions start, and Chapter 3 is where the truth arrives in person.
+> **Why this works:** every edition belongs to Chapter 0, so **no edition has to reveal the clone twist**. Chapter 1 is where the questions start, and Chapter 2 is where the truth arrives in person.
 
-> **Changed from the last draft [CANON, your latest note]:** the original Raaid's appearance and the big fight moved from **Chapter 2 to Chapter 3**. Chapter 2 is now the chapter of questions, discoveries and the hunt for Raaid-1. **[OPEN]** Please confirm this reading (question 1 in section 14).
+> **Changed from the last draft [CANON, your latest note]:** the original Raaid's appearance and the big fight moved from **Chapter 1 to Chapter 2**. Chapter 1 is now the chapter of questions, discoveries and the hunt for Raaid-1. **[OPEN]** Please confirm this reading (question 1 in section 14).
 
-### The bridge from Edition 1 to Chapter 2 [PROPOSED]
-You said Raaid-1 ends Edition 1 as controller of Earth, and that in Chapter 2 he is hunted by powerful forces who find his hideout. Both can be true if Edition 1 does **not** destroy every power on Earth. My suggestion: at the end of Edition 1 the visible authorities are gone, but **the Concord's inner circle survives, scattered** (Act 5). In Chapter 2 they regroup, and the hunt for him becomes **the world's** hunt, which is how the hideout finally gets found. **Updated with your new description:** the survivors join the villains he left alive and the pawns he turned, and together they become **the Quorum** (section 6B). Raaid-1 ends Edition 1 as controller of Earth, so the Golden Days of Chapter 2 are simply his rule at rest, and the collapse is the world taking it back.
+### The bridge from Edition 1 to Chapter 1 [PROPOSED]
+You said Raaid-1 ends Edition 1 as controller of Earth, and that in Chapter 1 he is hunted by powerful forces who find his hideout. Both can be true if Edition 1 does **not** destroy every power on Earth. My suggestion: at the end of Edition 1 the visible authorities are gone, but **the Concord's inner circle survives, scattered** (Act 5). In Chapter 1 they regroup, and the hunt for him becomes **the world's** hunt, which is how the hideout finally gets found. **Updated with your new description:** the survivors join the villains he left alive and the pawns he turned, and together they become **the Quorum** (section 6B). Raaid-1 ends Edition 1 as controller of Earth, so the Golden Days of Chapter 1 are simply his rule at rest, and the collapse is the world taking it back.
 
 ### Two timelines
 
 | Layer | Content | When the player learns it |
 |---|---|---|
-| **What the player sees** | Edition 1, 2, 3, 4 (each a separate world), then Chapter 2 (the questions and the hunt), then Chapter 3 (the convergence), then the original Raaid's perspective | In release order |
+| **What the player sees** | Edition 1, 2, 3, 4 (each a separate world), then Chapter 1 (the questions and the hunt), then Chapter 2 (the convergence), then the original Raaid's perspective | In release order |
 | **What actually happened** | Rishan and Bisma (Raaid's parents) go to space and find the planet. Raaid is born and grows up. In his lab he makes **4 identical clones**, each grown in the **environment of the planet he will be sent to**, and checks that none has any fault or difference from the natives. He sends them out as newborns to blend in (Raaid-1 goes into an **orphanage** on Earth; the newborn detail is your canon for Raaid-1 and my guess for the others). He sets up their cover lives, then leaves to travel space, **hacking each clone's messenger** to watch. Time dilation closes the age gap. | Pieced together over time. The fullest picture comes when play shifts to the original Raaid. |
+
+### Titles and codes [CANON, owner's choice, 2026-12-03]
+The series is called **Sever**. Every game's full title is `Sever: N.L`. **N is the chapter number, starting at 0. L is the world letter.** Say it "Sever Zero-E". Same chapter on another planet means the same number and a new letter. A new number appears only when the story moves to its next chapter. Chapter numbers start at 0 so that the story and the titles always agree.
+
+| Title | Who and where | Story |
+|---|---|---|
+| **Sever: 0.E** | Raaid-1, Earth | Chapter 0, Edition 1 |
+| **Sever: 0.X** | Raaid-2, planet X | Chapter 0, Edition 2 |
+| **Sever: 0.Z** | Raaid-3, planet Z | Chapter 0, Edition 3 |
+| **Sever: 0.A** | Raaid-4, planet A | Chapter 0, Edition 4 |
+| **Sever: 1.E** | Raaid-1, Earth, about six years later | Chapter 1: The Questions |
+| **Sever: 1.X, 1.Z, 1.A** | The other clones' own questions games [OPEN] | Chapter 1 |
+| **Sever: 2.?** | The original meets all his clones (the world letter is [OPEN]) | Chapter 2: The Convergence |
+| **Sever: 3.?** | The original's own story: his parents, his birth, why the clones exist [OPEN] | Later chapters |
+
+- Do not use **O** or **I** as world letters, because they look like 0 and 1.
+- Write the full `Sever: 0.E` on store pages and logos. People can just say "Sever".
+- The old chapter numbers (Chapter 1 = The Editions, 2 = The Questions, 3 = The Convergence) still appear in older entries of `DEVLOG.md` and `DECISIONS.md`. Old 1 = new 0, old 2 = new 1, old 3 = new 2. See D-027 to D-029.
 
 ---
 
@@ -77,9 +95,9 @@ You said Raaid-1 ends Edition 1 as controller of Earth, and that in Chapter 2 he
 - Because they are **biological clones, they have no memories of their own.** They carry the original's **qualities**, not his past.
 - **Every clone believes he is the real Raaid.**
 - The original **only hacked into each clone's AI messenger and watches him.** He does not interfere. (Section 7.)
-- The original **keeps travelling**, so by the **twin paradox** the age gap between him and the clones **keeps shrinking**. He will **meet all his clones when their ages are the same, in Chapter 3** (section 11).
-- **Chapter 2:** the clones start **questioning themselves**, discover facts, and get confused about their identity. **Raaid-1's own reason [CANON, new]:** a lady he meets **asks fundamental questions and gives clues** (and dies anyway), and that sends him to **recheck his identity**, ending in **the trail of his identity** at the end of Chapter 2 (section 6B).
-- **Chapter 3:** the original meets all the clones in person. The clones **fight each other** first, then the original **reveals something**, then **all the clones fight him together**. After the reveal, each clone is shown with his number (**Raaid-1**, and so on).
+- The original **keeps travelling**, so by the **twin paradox** the age gap between him and the clones **keeps shrinking**. He will **meet all his clones when their ages are the same, in Chapter 2** (section 11).
+- **Chapter 1:** the clones start **questioning themselves**, discover facts, and get confused about their identity. **Raaid-1's own reason [CANON, new]:** a lady he meets **asks fundamental questions and gives clues** (and dies anyway), and that sends him to **recheck his identity**, ending in **the trail of his identity** at the end of Chapter 1 (section 6B).
+- **Chapter 2:** the original meets all the clones in person. The clones **fight each other** first, then the original **reveals something**, then **all the clones fight him together**. After the reveal, each clone is shown with his number (**Raaid-1**, and so on).
 
 ### Raaid-1's cover life on Earth: [CANON]
 - As a **newborn**, Raaid-1 was **raised in an orphanage**.
@@ -165,7 +183,7 @@ Until you choose, I treat the memory-glitch ideas (flashes of "R-01", an "integr
 - **He feels nothing for other people.** If someone were killed in front of him, he would not bother or feel anything.
 - **He kills if he wants.** Generally he does **not** kill anyone **until someone messes with him or pisses him off**.
 - **He speaks little.** Most of the time his messenger comments, and he answers **short**: sometimes cold, sometimes **annoyed at her** (see below).
-- [CANON, Chapter 2] **He meets a woman he has mixed feelings about**, and sees that if it goes on she will be **his biggest weakness**. [PROPOSED] This is not love yet. It is a first flicker of preference, which he treats like an infection. It is the only thing in the saga that can break his rule that nobody can hurt him through people he loves. (Section 6B.)
+- [CANON, Chapter 1] **He meets a woman he has mixed feelings about**, and sees that if it goes on she will be **his biggest weakness**. [PROPOSED] This is not love yet. It is a first flicker of preference, which he treats like an infection. It is the only thing in the saga that can break his rule that nobody can hurt him through people he loves. (Section 6B.)
 
 #### Careless on the surface, planned underneath: [CANON, my wording]
 - Raaid-1 **may seem careless**, but he **always does things in a planned way**, and the player should **feel that**.
@@ -200,24 +218,24 @@ Until you choose, I treat the memory-glitch ideas (flashes of "R-01", an "integr
 - **The sunglasses are not sunglasses.** They are his **VR glasses**, like the display in Iron Man's suit. Through them he **talks to the messenger, sees information, and uses many other options.**
 - He **almost always wears the mask when he goes out.** It helps him **disguise himself among people.** He takes it off **when needed**, so we **do show his face**. The mask-and-glasses getup is his **default outside**.
 
-**[CANON, from your reference image] His face.** A serious, calm, slightly tired-looking young man with **short, dark brown, messy textured hair** (a skin fade on the sides), **thick dark brows**, **dark brown eyes**, medium skin with fine natural texture, and a flat, steady stare. **[CANON]** In **Edition 1 (age 22)** he is **clean-shaven with light stubble**. In **Chapter 2 (age 28)** he has a **short full beard and moustache**. **[OPEN]** Do the other three clones grow a beard too, or does each groom differently on his own planet? (The mask hides the beard outside, which fits the disguise idea.)
+**[CANON, from your reference image] His face.** A serious, calm, slightly tired-looking young man with **short, dark brown, messy textured hair** (a skin fade on the sides), **thick dark brows**, **dark brown eyes**, medium skin with fine natural texture, and a flat, steady stare. **[CANON]** In **Edition 1 (age 22)** he is **clean-shaven with light stubble**. In **Chapter 1 (age 28)** he has a **short full beard and moustache**. **[OPEN]** Do the other three clones grow a beard too, or does each groom differently on his own planet? (The mask hides the beard outside, which fits the disguise idea.)
 
 **[CANON, from your concept art] His ages and looks.**
 
 | Age | Look | Used for |
 |---|---|---|
 | **22** (Edition 1) | The face above, **clean-shaven with light stubble**. **Navy high-collar zip jacket** in the art. Front and back views exist. | The main character in Edition 1 |
-| **28** (Chapter 2) | The same face **with the short full beard and moustache**. **Olive-black jacket with a tactical vest** in the art. Front and back views exist. | The main character in Chapter 2 |
+| **28** (Chapter 1) | The same face **with the short full beard and moustache**. **Olive-black jacket with a tactical vest** in the art. Front and back views exist. | The main character in Chapter 1 |
 | **Younger** (8 to about 16) | [OPEN] Not designed yet. | **Memory flashes** of building the hideout, including the drainage-pipe den at 8 |
 
 **[OPEN]** The concept art shows jackets and a tactical vest, while the canon outside look is **hoodie, mask and glasses**. Are the jackets his home and work clothes, and the hoodie getup what he wears to go out?
 
 **[PROPOSED] Design and story notes**
-- **Six years change him.** Chapter 2 starts about six years after Edition 1 (22 to 28). The world's pictures of him are of the clean-shaven 22-year-old, so the **beard and the mask make him harder to recognise** in Chapter 2.
+- **Six years change him.** Chapter 1 starts about six years after Edition 1 (22 to 28). The world's pictures of him are of the clean-shaven 22-year-old, so the **beard and the mask make him harder to recognise** in Chapter 1.
 - **The glasses are the messenger's body.** They are her window (section 7). This settles the old "how is she carried" question.
 - **Mask as a story device.** Every time he removes it, it should mean something: a kill, a deal, a person he lets see his face. The player learns that **the mask coming off is a beat**.
 - **The mask is why "everyone knows his face" still works.** After Act 3 the world knows the face, but the getup makes him one more hooded stranger in a crowd.
-- **Chapter 2:** he removes the mask for Meher, and in the dream he is not wearing it.
+- **Chapter 1:** he removes the mask for Meher, and in the dream he is not wearing it.
 - **Production note:** the mask and glasses cover most of the face, so the **masked model needs little facial detail**. The **unmasked head**, the face all four clones share, is a **separate, more detailed asset**.
 - **[OPEN]** Do the other clones keep the mask and glasses on their own planets, or does each edition get a new costume (as in section 4's table) and only the face and habits stay?
 
@@ -428,7 +446,7 @@ A **genius hermit** who answers to no one is dragged out of his hideout, one ann
 
 ### The big systems
 
-**1. Home and self-sufficiency (the survival layer).** The hideout is his base, and **his secret**. He **hunts** in the wetlands, **cooks**, repairs, upgrades the house, and runs a **workshop and lab**; below the pool is the **control room** with the conspiracy board. **No one knows where it is.** Anyone who sees or follows him there is **killed**. **Tail checks** are part of every trip home: before he returns he must shake or silence any follower (lens scans, route changes, traps on the trail). In Edition 1 the hideout **is never discovered**; the pressure is **keeping it secret** as the world gets closer. (Its discovery is a Chapter 2 event.)
+**1. Home and self-sufficiency (the survival layer).** The hideout is his base, and **his secret**. He **hunts** in the wetlands, **cooks**, repairs, upgrades the house, and runs a **workshop and lab**; below the pool is the **control room** with the conspiracy board. **No one knows where it is.** Anyone who sees or follows him there is **killed**. **Tail checks** are part of every trip home: before he returns he must shake or silence any follower (lens scans, route changes, traps on the trail). In Edition 1 the hideout **is never discovered**; the pressure is **keeping it secret** as the world gets closer. (Its discovery is a Chapter 1 event.)
 
 **2. Trade and exchange (the income layer).** He earns by selling things **no one has authority over**: electronics, repairs, designs (the logo example), and the occasional freelance job. He sets his own price and refuses anyone who tries to boss him.
 - **Make → post → sell.** A short loop with real consequences: sellers gain a reputation, and reputation attracts attention.
@@ -570,7 +588,7 @@ Teaser flashes. Wake up in bed in the hideout. Jump into the pool. **Rewind**: h
 
 **What the player does.** The game moves from crime to **politics**: scandals, elections, media, bribery, blackmail. Raaid-1 puts **puppets** in power, runs the police through a compromised chief, and breaks **Sohail Rahman** by destroying his reputation and his empire (and the Wetlands project with him). **For him, the law is a leash, so he takes control of the people who write it.**
 
-**The code joke stays a joke.** After a long run of threatening to rewrite her code, the messenger finally says: *"That's forty-one times. You have never once opened me."* He says *"Why would I?"* He trusts what he built. [PROPOSED] This is the setup for the Chapter 2 payoff.
+**The code joke stays a joke.** After a long run of threatening to rewrite her code, the messenger finally says: *"That's forty-one times. You have never once opened me."* He says *"Why would I?"* He trusts what he built. [PROPOSED] This is the setup for the Chapter 1 payoff.
 
 **Villain.** **Minister Zahir Karim** leads the state's campaign. His message: *no one lives outside the law.*
 
@@ -604,7 +622,7 @@ Teaser flashes. Wake up in bed in the hideout. Jump into the pool. **Rewind**: h
 
 **What the player does.** A **strategic world map**: manipulating nations into wars, collapsing alliances, taking control region by region, plus a few handcrafted global set pieces.
 
-**Climax.** A live global summit. He turns the Concord's own members against **the Chairwoman**, exposes her on air, and fights her bodyguard in a brutal, short duel. **The world's powers fall, one by one.** [PROPOSED] **The Concord's inner circle survives, scattered**, and a few of them vanish before the cameras. They are the hook for Chapter 2. **Who else is left alive, and why, is listed in section 6B** (the Left Alive Ledger), because Chapter 2 depends on it.
+**Climax.** A live global summit. He turns the Concord's own members against **the Chairwoman**, exposes her on air, and fights her bodyguard in a brutal, short duel. **The world's powers fall, one by one.** [PROPOSED] **The Concord's inner circle survives, scattered**, and a few of them vanish before the cameras. They are the hook for Chapter 1. **Who else is left alive, and why, is listed in section 6B** (the Left Alive Ledger), because Chapter 1 depends on it.
 
 **The choice.** With every visible authority gone, the player decides how Raaid-1 holds Earth:
 - **Rule openly.**
@@ -614,7 +632,7 @@ Teaser flashes. Wake up in bed in the hideout. Jump into the pool. **Rewind**: h
 Whichever he picks, the irony stands: **the man who hated authority is now the only one.** And that was never the plan of the man who made him. His nature did it.
 
 #### Epilogue: The Quiet
-Raaid-1 holds Earth, and nobody has ever found the one place he cares about. At dawn he walks to the door of his room, opens it and **jumps into the pool**, the same jump that opened the game. The messenger greets him as if nothing has changed. He tells her to **shut up**. Below, in the control room, the board that once held one pin now holds the whole world, and he **switches it off**. *(This quiet carries on, offscreen, for about six years into Chapter 2's Golden Days. See section 6B.)*
+Raaid-1 holds Earth, and nobody has ever found the one place he cares about. At dawn he walks to the door of his room, opens it and **jumps into the pool**, the same jump that opened the game. The messenger greets him as if nothing has changed. He tells her to **shut up**. Below, in the control room, the board that once held one pin now holds the whole world, and he **switches it off**. *(This quiet carries on, offscreen, for about six years into Chapter 1's Golden Days. See section 6B.)*
 
 **Last beat [OPEN, two options]:**
 - **A. Quiet cut.** A one-frame **sync icon** blinks in the messenger's window, there and gone. Black.
@@ -622,12 +640,12 @@ Raaid-1 holds Earth, and nobody has ever found the one place he cares about. At 
 
 *[OPEN: A hides the original completely and B only hints. I prefer A for Edition 1, and saving B for the end of the last edition.]*
 
-The self-doubt beat from the last draft ("Who am I?", the blank memory, the chamber with tanks) is **removed**: you said Raaid-1's suspicion comes from **another reason, in Chapter 2**, and that the room under the pool is his own control room.
+The self-doubt beat from the last draft ("Who am I?", the blank memory, the chamber with tanks) is **removed**: you said Raaid-1's suspicion comes from **another reason, in Chapter 1**, and that the room under the pool is his own control room.
 
 ---
 
 ### Why the messenger fits this theme [PROPOSED]
-Raaid-1 **hates being controlled and hates being watched**, so he built the one voice he chose to keep: a talkative AI, his own opposite. She is **the only thing in his life he picked on purpose**, and the original Raaid hacked her. **He never steered Raaid-1. He only listened.** That is the cruelty: the free man built his own companion and **handed his whole life to a watcher** without knowing. Everything Raaid-1 did, the hideout, the business, the rise, was **his own**. This sets up Chapters 2 and 3: **a man who rebels against every authority learns who was watching, and who made him**, and the messenger may be **the first to choose him over the original**.
+Raaid-1 **hates being controlled and hates being watched**, so he built the one voice he chose to keep: a talkative AI, his own opposite. She is **the only thing in his life he picked on purpose**, and the original Raaid hacked her. **He never steered Raaid-1. He only listened.** That is the cruelty: the free man built his own companion and **handed his whole life to a watcher** without knowing. Everything Raaid-1 did, the hideout, the business, the rise, was **his own**. This sets up Chapters 1 and 2: **a man who rebels against every authority learns who was watching, and who made him**, and the messenger may be **the first to choose him over the original**.
 
 ---
 
@@ -732,7 +750,7 @@ A **spark** is a small act that starts a fight between others. Each has a **fuse
 
 ---
 
-## 6B. Chapter 2: The Questions (Raaid-1): Full Story Draft [CANON + PROPOSED]
+## 6B. Chapter 1: The Questions (Raaid-1): Full Story Draft [CANON + PROPOSED]
 
 *Everything marked [PROPOSED] is my writing around your description. Correct anything that's wrong. Working name for the war half of the chapter: **The Unraveling**.*
 
@@ -751,27 +769,27 @@ A **spark** is a small act that starts a fight between others. Each has a **fuse
 - At one point she is **about to confess**. **Before that**, Raaid-1 **dreams that she confesses very deeply**: *"I will never be your burden. Just keep me beside you. If you ever feel I'm a burden to you, I will gladly die in your hand."*
 - True to his nature, he understands that **if this goes on, she will be his biggest weakness**. The next day, as she is about to confess, he **interrupts**. **Two options appear for the player: choose her, or walk away.**
 - **Walk away:** *"Nah, I got my messenger. No need anybody else."* The messenger, teasing (a blushing sound): *"Aww!! You love me that much??"*
-- **Choose her:** he accepts **for that moment**, but she **dies anyway in the main story**. Before that, she **asks fundamental questions or gives clues** that make him **recheck his own identity**. That is how he **finds the trail of his identity at the end of Chapter 2**.
+- **Choose her:** he accepts **for that moment**, but she **dies anyway in the main story**. Before that, she **asks fundamental questions or gives clues** that make him **recheck his own identity**. That is how he **finds the trail of his identity at the end of Chapter 1**.
 
 ### Where this meets what we already built [PROPOSED]
 
 | Your idea | What it connects to |
 |---|---|
-| Pawns turn against him | The Strings rules: pawns are **temporary and unreliable**, and **if the leverage fades, they turn** (section 6, system 5). Control rule: **if a pawn flips, the area flips** (system 10). Edition 1 set the trap. Chapter 2 springs it. |
+| Pawns turn against him | The Strings rules: pawns are **temporary and unreliable**, and **if the leverage fades, they turn** (section 6, system 5). Control rule: **if a pawn flips, the area flips** (system 10). Edition 1 set the trap. Chapter 1 springs it. |
 | Villains left alive | Kill or spare (system 7) and his own line *"Dead inspectors bring more inspectors."* Every loose end he declined to cut is now a thread. |
 | Everything turns against him | The **escalation ladder** (section 4) reaches its last rung: not one level of enemy, but **all levels at once**. |
 | The hideout is found | Mystery ledger #10. My answer is below: **three independent maps** that cross. |
 | Her questions | Ledger #9 (your "other reason" for his suspicion). It pays off the messenger's one question (*"have you ever wondered about your parents?"*) and his habit of **never being curious about himself**. |
-| "She will be my weakness" | Section 4: *nobody can hurt him by threatening people he loves, because he loves no one.* Chapter 2 is the first time that stops being true. |
+| "She will be my weakness" | Section 4: *nobody can hurt him by threatening people he loves, because he loves no one.* Chapter 1 is the first time that stops being true. |
 | "I got my messenger" | The messenger is **the only thing he ever chose on purpose** (section 6, "Why the messenger fits"). This line is that sentence, said aloud. |
 | The trail | The code gag in Act 3 of Edition 1: *"You have never once opened me."* In the Audit, he finally does. |
 
 ### Pitch, theme and tone [PROPOSED]
-**Pitch.** Edition 1 ended with a man who beat every master and became the last one. Chapter 2 asks what that cost. Everything he held by leverage was only borrowed, and in one season the world takes it all back: his pawns, his money, his name, his home, and the one person he almost let in. He survives by being the coldest strategist alive during the worst crisis the planet has seen, and then finds the question the war was hiding: **who is he?**
+**Pitch.** Edition 1 ended with a man who beat every master and became the last one. Chapter 1 asks what that cost. Everything he held by leverage was only borrowed, and in one season the world takes it all back: his pawns, his money, his name, his home, and the one person he almost let in. He survives by being the coldest strategist alive during the worst crisis the planet has seen, and then finds the question the war was hiding: **who is he?**
 
 **Theme.** *"What you hold by leverage, you only borrow."* The identity half: *"He profiled everyone alive except himself."*
 
-**Tone.** Edition 1 was a rise. Chapter 2 is a **siege, a paranoid spy thriller, a global crisis and a quiet tragedy**, in that order. The banter stays, but it gets rare silences, and each silence hurts.
+**Tone.** Edition 1 was a rise. Chapter 1 is a **siege, a paranoid spy thriller, a global crisis and a quiet tragedy**, in that order. The banter stays, but it gets rare silences, and each silence hurts.
 
 **When.** About **six years after Edition 1** (Raaid-1 is 28, up from 22). That is long enough for leverage to go stale and for the world to forget how afraid it was.
 
@@ -800,10 +818,10 @@ Every enemy Edition 1 left alive, and every pawn it turned, is a **strand**. Alo
 
 ### Seeds Edition 1 must plant [PROPOSED]
 
-| Plant it in Edition 1 | It pays off in Chapter 2 |
+| Plant it in Edition 1 | It pays off in Chapter 1 |
 |---|---|
 | **The Left Alive Ledger.** An automatic list of who he spared, disgraced or never touched. | Each name becomes a strand of the Rope. |
-| **Leverage has a half-life.** Every pawn quietly tracks how fresh their leverage is. Hidden in Edition 1, a visible gauge in Chapter 2. | Pawns turn in the order their leverage went stale. |
+| **Leverage has a half-life.** Every pawn quietly tracks how fresh their leverage is. Hidden in Edition 1, a visible gauge in Chapter 1. | Pawns turn in the order their leverage went stale. |
 | **Leashes versus ledgers.** A pawn is made either by **leverage** (blackmail, threats) or by a **fair deal** (Trade). | **Leashes snap. Ledgers hold.** (See the carry-over table below.) |
 | **The control room records his calls.** His worst lines (*"He still owed me for three shipments."*) sit in the logs. | The Quorum publishes them. |
 | **The vanishings.** Followers disappear toward the wetlands, and the Fringe's ghost stories cluster around one spot. | Map 1 to the hideout. |
@@ -822,7 +840,7 @@ Every enemy Edition 1 left alive, and every pawn it turned, is a **strand**. Alo
 
 **Your Edition 1 style shapes who turns [PROPOSED]:**
 
-| If the player leaned on | In Chapter 2 |
+| If the player leaned on | In Chapter 1 |
 |---|---|
 | **Strings (leverage)** | The most betrayals. The most intel. |
 | **Trade (ledgers)** | Fewer betrayals. The **Free Ports** stay neutral or help. |
@@ -920,7 +938,7 @@ Plus **thirty-five lesser pins**: mayors, editors, judges, port bosses, a few jo
 
 ### New and inverted systems [PROPOSED]
 
-| Edition 1 system | Chapter 2 version |
+| Edition 1 system | Chapter 1 version |
 |---|---|
 | **Control** | **The Unraveling.** Regions flip the way pawns flip. The Board shows the Rope. |
 | **Pawns and the Strings** | A visible **leverage gauge** on every pawn. Acts 1 and 2 turn it into a chore (**maintenance runs**), then the chore becomes impossible. Later: **unpicking missions**. |
@@ -933,13 +951,13 @@ Plus **thirty-five lesser pins**: mayors, editors, judges, port bosses, a few jo
 | **Plan missions** | **The enemy runs Setup-Reveal plans too.** The player lives through their Ghost Steps (the omens) without knowing it. On the Night, the **Auditor's Replay** plays: the villain's version of the Click. |
 | **Quick Study** | Works on **fights**: *"Marek: not yet surpassed."* |
 | **The messenger** | Banter, plus **rare silences**. See below. |
-| **New: the Self-Profile** | The Board has profiled everyone but him. In Chapter 2 it gets **his own pin**, with blank fields: **Origin, Parents, Birth, Watcher**. Her questions fill them. |
+| **New: the Self-Profile** | The Board has profiled everyone but him. In Chapter 1 it gets **his own pin**, with blank fields: **Origin, Parents, Birth, Watcher**. Her questions fill them. |
 | **New: the Weak Point** | The choose-her path. See below. |
 | **New: the thumb-tap command** | Introduced at the clinic: two thumb taps tell the messenger to be quiet for a minute, silently, in front of others. (This answers the old "quiet command" question.) |
 
 ---
 
-### The women of Chapter 2 [CANON + PROPOSED]
+### The women of Chapter 1 [CANON + PROPOSED]
 
 **Design idea [PROPOSED].** The women of this chapter are **different keys tried on one lock**, and the lock is a man who feels nothing:
 
@@ -1003,7 +1021,7 @@ Plus **thirty-five lesser pins**: mayors, editors, judges, port bosses, a few jo
 | | **Choose her** | **Walk away** |
 |---|---|---|
 | **The moment** | He lets her speak. Her real words are **gentler than the dream**: *"I won't ask for anything. I just didn't want to keep it from you."* The dream's version never happens. He answers with one word: *"Fine."* | **[CANON]** *"Nah, I got my messenger. No need anybody else."* **[CANON]** The messenger (blushing sound): *"Aww!! You love me that much??"* **[PROPOSED]** *"Shut up."* Meher laughs, hurt and relieved: *"Then I'll keep arguing with your formulas."* |
-| **The messenger** | *"'Fine.' That's the most romantic thing you've ever said."* Then she goes quiet. | Her warmth deepens. This is **the first bond that matters in Chapter 3**. |
+| **The messenger** | *"'Fine.' That's the most romantic thing you've ever said."* Then she goes quiet. | Her warmth deepens. This is **the first bond that matters in Chapter 2**. |
 | **Gameplay** | **The Weak Point.** Her clinic is a **safehouse and a healer**. She brings **serum synergy**. She also has a **Danger meter** the enemy can raise. | **Clean Hands.** No weak point, no safehouse. Lone-wolf bonuses. |
 | **Does she die?** | **[CANON] Yes, at the Exchange (Act 4).** | **[PROPOSED reading of "anyway"] Yes.** He kept her out, and the Board still had her pin. **[OPEN]** |
 | **What he feels** | *"I let it in, and it was taken."* | *"I kept it out, and it was taken anyway."* |
@@ -1022,7 +1040,7 @@ Plus **thirty-five lesser pins**: mayors, editors, judges, port bosses, a few jo
 
 ---
 
-### The messenger in Chapter 2 [PROPOSED]
+### The messenger in Chapter 1 [PROPOSED]
 - **She teases him about Meher, relentlessly.** Meher speaks, he says one word, and the messenger fills the rest. She cannot be told to shut up aloud, so he **thumb-taps**, and Meher notices (*"Is that Morse?"* *"No."* *"It's 'shut up', he taps it. Adorable."*).
 - **She is the audience for the Rope.** *"Is the plan to... lose?"* *"No."*
 - **The silence reversal (choose-her path).** After Meher dies, she says nothing for a long time. He notices, using the old gag, now turned: *"You're quiet."* *"You told me to talk less."* ... *"I changed my mind."* In the walk-away path she is the one who speaks first: *"Raaid. I'm here."*
@@ -1175,7 +1193,7 @@ He returns alone to the ruins. The pool is empty. He sits on the edge of it. He 
 
 ---
 
-### The Long Plan: the Plan Replay of Chapter 2 [PROPOSED]
+### The Long Plan: the Plan Replay of Chapter 1 [PROPOSED]
 At the end of Act 6, a **two-to-three-minute Plan Replay** plays, the longest in the saga. Raaid taps his thumb the whole way. **Nothing he lost was lost by accident.** His private rule, written after Edition 1's near-miss: **"Everything I own can be taken. Decide in advance what I let them take."**
 
 | Step | What it looked like | What it was | The Click |
@@ -1226,10 +1244,10 @@ The Quorum also stopped sending people who knew they were spies. **They used hon
 | 6 | **The Long Table and the Flood**, and Marek's rematch | Finale |
 
 ### Scope note [PROPOSED]
-Chapter 2 is the **biggest single game** in the saga so far, because it asks for a world-scale war on top of an intimate drama. To keep it buildable: **reuse Edition 1's Earth** (ruined, curfewed, re-skinned), keep **three hand-built hubs** (the ruined megacity, one Free Port, the dam city), and run everything else through the **strategic map and the Fog** from section 6. The **Last Night at the Hideout** and **the Long Table** are the two expensive set pieces. The rest is mostly data (missions, strands, omens).
+Chapter 1 is the **biggest single game** in the saga so far, because it asks for a world-scale war on top of an intimate drama. To keep it buildable: **reuse Edition 1's Earth** (ruined, curfewed, re-skinned), keep **three hand-built hubs** (the ruined megacity, one Free Port, the dam city), and run everything else through the **strategic map and the Fog** from section 6. The **Last Night at the Hideout** and **the Long Table** are the two expensive set pieces. The rest is mostly data (missions, strands, omens).
 
-### The other clones in Chapter 2 [OPEN]
-Your description follows Raaid-1. Section 2 says **all the clones** start questioning themselves in Chapter 2. I suggest **short "Elsewhere" interludes** between acts: one scene per other clone, each with **a fundamental question** put to him in his own world. They stay short, and they stay nameless (no numbers until Chapter 3). Or Chapter 2 stays **Raaid-1 only**. Your call.
+### The other clones in Chapter 1 [OPEN]
+Your description follows Raaid-1. Section 2 says **all the clones** start questioning themselves in Chapter 1. I suggest **short "Elsewhere" interludes** between acts: one scene per other clone, each with **a fundamental question** put to him in his own world. They stay short, and they stay nameless (no numbers until Chapter 2). Or Chapter 1 stays **Raaid-1 only**. Your call.
 
 ---
 
@@ -1249,7 +1267,7 @@ The messenger is **the system window's own voice**: a **female AI** that Raaid-1
 - **She asks about his past exactly once.** *"Raaid, have you ever wondered about your parents?"* *"No."* He doesn't even pause, and she lets it go. The player notices how fast the answer came.
 - **Her name [OPEN]:** what did he call her? Ideas: he never named her (and she wants one), or something functional. Candidate names: **Mira**, **Noor**, **Ila**, **Echo**.
 - **How she is carried [CANON, answered]:** through his **VR glasses**, which look like sunglasses (see the signature look in section 4). [PROPOSED] The audio comes through the arms of the glasses. [PROPOSED clue] Once, the window appears while the glasses are off.
-- **In other editions:** each clone builds his own messenger, same spirit, new skin. The original hacked **all of them**. In Chapter 2 or 3 the clones' AIs may meet.
+- **In other editions:** each clone builds his own messenger, same spirit, new skin. The original hacked **all of them**. In Chapter 1 or 3 the clones' AIs may meet.
 
 ### What she shows the player
 Objectives, intel summaries (feeding the Strings), threat assessments, lethal-force **information** (she never blocks him), Quick Study notices, bump-encounter prompts, mission **plan boards**, and the **Control** readout.
@@ -1295,7 +1313,7 @@ Objectives, intel summaries (feeding the Strings), threat assessments, lethal-fo
 **[PROPOSED] What it means in play:**
 - **She doesn't know.** If she did, she'd tell him.
 - **Tells the player can notice:** a **faint sync icon** that blinks in her window, a rare **half-second lag** in her voice, and once, the window appearing while the lens is off.
-- **Raaid-1 never audits her code.** He threatens to rewrite her all the time (the running gag), but **never actually opens her**. He trusts what he built. In **the Audit at the end of Chapter 2** he finally does, after Meher asks why there is a delay in her voice, and he finds the hack **signed in his own style** (section 6B).
+- **Raaid-1 never audits her code.** He threatens to rewrite her all the time (the running gag), but **never actually opens her**. He trusts what he built. In **the Audit at the end of Chapter 1** he finally does, after Meher asks why there is a delay in her voice, and he finds the hack **signed in his own style** (section 6B).
 - **No steering.** The original watches, so nothing in Edition 1 is a nudge from him. People and the world do all the pushing.
 - **The irony:** he is free in every way he can see, and **watched** in the one way he cannot.
 
@@ -1309,15 +1327,15 @@ Objectives, intel summaries (feeding the Strings), threat assessments, lethal-fo
 
 > **On hold:** the **blue pulse**, "Focus recommended," the baseline measure, nudging him back from retirement, blocking his origin questions, and the conquest tracker were written when the leash was a **controller**. You said he **only watches**, so I removed them. Tell me if you want any back.
 
-### Chapter 2 payoffs for the messenger [PROPOSED]
+### Chapter 1 payoffs for the messenger [PROPOSED]
 - **She teases him about Meher** most of the time, so he does not have to talk to Meher much. He cannot say "shut up" aloud in front of her, so he invents a silent **thumb-tap command**.
-- **The walk-away line [CANON]:** *"Nah, I got my messenger. No need anybody else."* She answers *"Aww!! You love me that much??"* with a blushing sound. In that path her bond with him becomes **the first one that matters in Chapter 3**.
+- **The walk-away line [CANON]:** *"Nah, I got my messenger. No need anybody else."* She answers *"Aww!! You love me that much??"* with a blushing sound. In that path her bond with him becomes **the first one that matters in Chapter 2**.
 - **The silence reversal.** After Meher dies: *"You're quiet."* *"You told me to talk less."* ... *"I changed my mind."*
 - **The delay in her voice is a clue.** Meher times it. It shrinks week by week. In the Audit he opens her and finds why.
 - **Meher may be the first person to ask the messenger's name.** That would settle the open name question in a natural way. [OPEN]
 
 ### The memory-stability idea [ON HOLD]
-This depended on injected memories (section 3, option A, B or C). Under option A there is nothing to crack. It returns only if you choose B or C, or if your Chapter 2 reason for his suspicion needs it.
+This depended on injected memories (section 3, option A, B or C). Under option A there is nothing to crack. It returns only if you choose B or C, or if your Chapter 1 reason for his suspicion needs it.
 
 ---
 
@@ -1339,10 +1357,10 @@ This depended on injected memories (section 3, option A, B or C). Under option A
 - **Thumb-tapping** habit, shared by every clone.
 - **Careless, but planned:** the Ghost Steps. Everyone around him misreads him until the Click.
 - **Anwar** is only a partner. His death is the price of the business.
-- **The hideout is never found** in Edition 1. (Its discovery is a Chapter 2 event.)
+- **The hideout is never found** in Edition 1. (Its discovery is a Chapter 1 event.)
 - **The ending:** the quiet. A one-frame sync icon, or a watcher's shadow.
 
-### Chapter 2 plants and payoffs [PROPOSED]
+### Chapter 1 plants and payoffs [PROPOSED]
 The full table is in section 6B ("Seeds Edition 1 must plant"). The important ones:
 - **The Left Alive Ledger** and the **leverage half-life** on every pawn.
 - **Leashes versus ledgers** (leverage pawns flip, fair-trade partners hold).
@@ -1366,8 +1384,8 @@ The full table is in section 6B ("Seeds Edition 1 must plant"). The important on
 | Acts 4 to 5 | The leak of his technology. The Concord's inner circle survives. |
 | **Edition 1 epilogue** | **The quiet.** A sync icon, or a watcher's shadow. |
 | Editions 2, 3 and 4 | Raaid in other worlds, each grown in that world's environment. Same personality, same messenger, same habits. Each ends as the controller of his planet. |
-| **Chapter 2** | **A short golden stretch, then the collapse.** The villains he left alive and the pawns he turned join together (the Quorum). The hideout falls. A world at war and in fog. A lady's questions make **Raaid-1 recheck his identity**, and he finds **the trail**: a card in his own hand, a watcher inside the messenger signed in his own style, and the fingerprints of **Dr. Bisma Azim** in his work. The other clones begin questioning too [OPEN]. |
-| **Chapter 3** | **The original returns when the ages match.** The clones meet, fight each other, then fight him together. The reveal. Each clone shown with his number. |
+| **Chapter 1** | **A short golden stretch, then the collapse.** The villains he left alive and the pawns he turned join together (the Quorum). The hideout falls. A world at war and in fog. A lady's questions make **Raaid-1 recheck his identity**, and he finds **the trail**: a card in his own hand, a watcher inside the messenger signed in his own style, and the fingerprints of **Dr. Bisma Azim** in his work. The other clones begin questioning too [OPEN]. |
+| **Chapter 2** | **The original returns when the ages match.** The clones meet, fight each other, then fight him together. The reveal. Each clone shown with his number. |
 | Later chapters | The original Raaid's perspective: his parents, his birth, how and why the clones were made, and the "great reason" for the information he needed. |
 
 ---
@@ -1380,7 +1398,7 @@ The full table is in section 6B ("Seeds Edition 1 must plant"). The important on
 - Made **4 identical biological clones** in his lab, each grown in the **environment of the planet he was sent to**, and checked that none had any fault or difference from the natives.
 - Wanted them to be **normal and mix with the people** of those planets, because he **needed some information** (a **great reason**, to come).
 - **Only hacked** into each clone's AI messenger and **watches**. He does **not** interfere.
-- Because of the **twin paradox**, the age gap keeps shrinking. He meets all the clones when their ages match, **in Chapter 3**, where he is the antagonist of the convergence.
+- Because of the **twin paradox**, the age gap keeps shrinking. He meets all the clones when their ages match, **in Chapter 2**, where he is the antagonist of the convergence.
 - Playable in the final part of the saga. [OPEN: his motives and the "great reason"]
 
 ### Raaid-1, Raaid-2, Raaid-3, Raaid-4 [CANON]
@@ -1399,7 +1417,7 @@ A genius hermit with no masters, no law and no empathy. He hunts, cooks, trades 
 - [PROPOSED] Warm, teasing, the one who reacts for him. Was hacked without knowing it. May be the first to choose him over the original.
 - [OPEN] Her name.
 
-### Chapter 2 cast (summary) [PROPOSED]
+### Chapter 1 cast (summary) [PROPOSED]
 Full details are in section 6B.
 
 | Character | Role |
@@ -1447,17 +1465,17 @@ A secret revealed late, through the **original Raaid's perspective**.
 | 6 | **Conquest was not the plan.** The original wanted his clones to blend in and gather information. Their nature made them rulers. | [CANON, new] |
 | 7 | **What information did the original need from inside each planet's society, and why?** | [CANON: a great reason, to be told later] |
 | 8 | **How did the original send newborn clones across space, and how does he watch live?** | [OPEN] |
-| 9 | **What is Raaid-1's own reason for getting suspicious in Chapter 2?** | [CANON, answered] A lady's fundamental questions and clues, which make him recheck his identity (section 6B) |
-| 10 | **Who finds the hideout in Chapter 2, and how?** | [PROPOSED] Three teams, three maps (the vanishings, the marsh alkaloid, the scan radius), all crossing. The Quorum led by the Auditor, with Tania's insight (section 6B) |
+| 9 | **What is Raaid-1's own reason for getting suspicious in Chapter 1?** | [CANON, answered] A lady's fundamental questions and clues, which make him recheck his identity (section 6B) |
+| 10 | **Who finds the hideout in Chapter 1, and how?** | [PROPOSED] Three teams, three maps (the vanishings, the marsh alkaloid, the scan radius), all crossing. The Quorum led by the Auditor, with Tania's insight (section 6B) |
 | 11 | **What is the hidden layer in the messenger, and whose style is it signed in?** | [PROPOSED] **His own.** Conclusion first, working after. The same habit as Dr. Bisma Azim. |
 | 12 | **Who is Dr. Bisma Azim to Raaid-1?** | [OPEN] The player first hears her name from Meher. (Bisma Binte Azim is the mother in section 11.) Too early to reveal? |
 | 13 | **Why does the delay in the messenger's voice shrink?** | [OPEN] It would be the distance of the feed shrinking as the original returns. This needs the watcher to be **delayed or relayed**, not instant. |
 
 ### The original in space: the age gap [CANON + PROPOSED]
 - **[CANON]** The original is **travelling and discovering planet after planet**. Because of the **twin paradox** (the travelling twin ages slower), the **age gap between him and his clones keeps shrinking**.
-- **[CANON]** He will **meet all his clones when their ages are the same**, in **Chapter 3**.
-- **[PROPOSED] Numbers as an example, not canon:** the original was about **30 years older** than his clones when he left. At a time-stretch factor of **10** (about 99.5% of light speed), he ages **one year for every ten** that pass on the planets. The ages match when **T x (1 - 1/10) = 30**, so after about **33 planet-years**, when everyone is about 33. Raaid-1 is about **22** in Edition 1, so Chapter 3 is roughly **a decade later**. [OPEN: how many years older, and how long between Edition 1 and Chapter 3?]
-- **[PROPOSED] The date is chosen.** He knows the day the ages match, which is why he returns then. That gives Chapter 2 a **ticking clock**.
+- **[CANON]** He will **meet all his clones when their ages are the same**, in **Chapter 2**.
+- **[PROPOSED] Numbers as an example, not canon:** the original was about **30 years older** than his clones when he left. At a time-stretch factor of **10** (about 99.5% of light speed), he ages **one year for every ten** that pass on the planets. The ages match when **T x (1 - 1/10) = 30**, so after about **33 planet-years**, when everyone is about 33. Raaid-1 is about **22** in Edition 1, so Chapter 2 is roughly **a decade later**. [OPEN: how many years older, and how long between Edition 1 and Chapter 2?]
+- **[PROPOSED] The date is chosen.** He knows the day the ages match, which is why he returns then. That gives Chapter 1 a **ticking clock**.
 - **[PROPOSED]** All the planets are treated as roughly at rest relative to each other, so the clones age at the same rate.
 
 ### Possible explanations for the planet: [PROPOSED, nothing chosen]
@@ -1513,7 +1531,7 @@ Far Cry and GTA-scale games are normally built by **teams of hundreds over sever
 
 ### Art direction [CANON + PROPOSED]
 - **[CANON]** The game is **stylised**.
-- **[CANON, from your concept art]** The target look is **painterly with inked outlines and a muted dark palette**: short dark messy hair with a fade, thick brows, dark eyes, shown front and back, in a navy high-collar jacket (age 22, Edition 1) and an olive-black jacket with a tactical vest and a beard (age 28, Chapter 2).
+- **[CANON, from your concept art]** The target look is **painterly with inked outlines and a muted dark palette**: short dark messy hair with a fade, thick brows, dark eyes, shown front and back, in a navy high-collar jacket (age 22, Edition 1) and an olive-black jacket with a tactical vest and a beard (age 28, Chapter 1).
 - **[PROPOSED]** Build toward the concept art: **low-to-mid poly models with hand-painted textures**, a **toon-style shader with outlines** (Unity's URP supports this through Shader Graph or an outline renderer feature), and a **muted palette** (black, ash, off-white, navy, olive-brown, warm skin tones).
 - **[PROPOSED]** The realistic Tripo face (H3.5) is **not our style**, so we don't need to pay to export it. The concept art is the reference for the face.
 - **[PROPOSED]** Different editions may use different art directions, inside one shared stylised language.
@@ -1611,15 +1629,15 @@ Since each edition feels like a different game, share **only what is truly commo
 - He went to **school**, dropped out, and teaches himself until **nobody can beat him in intelligence**.
 - **New:** **4 clones in total**, each **identical** to the original and grown in the **environment of his planet** (so other planets can have magic). Meant to **blend in and gather information** for a **great reason** you'll tell later, but **their nature made each a controller.**
 - **New:** Raaid-1 was a newborn **raised in an orphanage**, told his parents left him, with only the name **"Raaid"**. He left at about **8** and built his own **hideout** and **control room** under the pool. The original **did not interfere** there.
-- **New:** the hideout is **secret**. Anyone who sees or follows him dies. The main clashes start because of his **business**. Powerful forces find the hideout in **Chapter 2**.
-- **New:** the original **only hacked the messenger and watches**. By the **twin paradox** he meets all the clones when their ages match, in **Chapter 3**. Raaid-1's suspicion in Chapter 2 comes from **another reason, which you'll tell later**.
+- **New:** the hideout is **secret**. Anyone who sees or follows him dies. The main clashes start because of his **business**. Powerful forces find the hideout in **Chapter 1**.
+- **New:** the original **only hacked the messenger and watches**. By the **twin paradox** he meets all the clones when their ages match, in **Chapter 2**. Raaid-1's suspicion in Chapter 1 comes from **another reason, which you'll tell later**.
 - **New:** Raaid-1 **looks careless but always plans**. Missions **reveal their plan afterwards**, have **multiple ways to finish**, and come with **many side quests and pathways**.
-- **New (Chapter 2):** the left-alive villains and **all his manipulated pawns** turn on him and join together. A short golden start, then **everything collapses**, he is **nearly out of everything**, and he **still wins** through plans, in a world of **politics, cold war, hot war and chaos**. **Key characters** besides the villains make it harder.
+- **New (Chapter 1):** the left-alive villains and **all his manipulated pawns** turn on him and join together. A short golden start, then **everything collapses**, he is **nearly out of everything**, and he **still wins** through plans, in a world of **politics, cold war, hot war and chaos**. **Key characters** besides the villains make it harder.
 - **New (art and tools):** the game is **stylised**. The engine is **Unity**, modelling is in **Blender**, and you work on your **laptop** with your friend's **RTX 5060** PC for renders. (Section 13.)
-- **New (Raaid-1's look):** black, ash or white clothes. **Hoodie, mask and sunglasses** in winter, **cap, mask and sunglasses** in summer. The sunglasses are his **VR glasses**, the messenger's window. He **unmasks when needed**. His face and ages come from your concept art: he is **22 and clean-shaven in Edition 1**, and **28 with a beard in Chapter 2**. (Section 4.)
-- **New (Chapter 2, the women):** the **first woman is shot dead by Raaid-1 on the spot and later revealed as a spy**. A second lady, whom the **messenger teases him about**, **dreams her confession**, he **interrupts**, and the player picks **choose her or walk away** (with your exact walk-away lines). If chosen, she **dies anyway**, and her **questions and clues** make him recheck his identity and **find the trail at the end of Chapter 2**.
+- **New (Raaid-1's look):** black, ash or white clothes. **Hoodie, mask and sunglasses** in winter, **cap, mask and sunglasses** in summer. The sunglasses are his **VR glasses**, the messenger's window. He **unmasks when needed**. His face and ages come from your concept art: he is **22 and clean-shaven in Edition 1**, and **28 with a beard in Chapter 1**. (Section 4.)
+- **New (Chapter 1, the women):** the **first woman is shot dead by Raaid-1 on the spot and later revealed as a spy**. A second lady, whom the **messenger teases him about**, **dreams her confession**, he **interrupts**, and the player picks **choose her or walk away** (with your exact walk-away lines). If chosen, she **dies anyway**, and her **questions and clues** make him recheck his identity and **find the trail at the end of Chapter 1**.
 
-### Chapter 2: please answer these first
+### Chapter 1: please answer these first
 A. **Does Meher die in both paths?** I read "dies anyway" as the main story, so **yes**, in both (walk-away: his unfinished pin on the Board gets her taken). The other reading is that she **survives if he walks away** and only dies if chosen. Which is it?
 B. **Her death (the Exchange).** She is dying from a compound made from his **uncorrected serum** (the step she corrected). She dies **holding his hand** ("in your hand"), then asks him to **leave her** ("I will never be your burden"). Too dark, or right?
 C. **The Quorum.** Seven seats, four to act, built from the villains he left alive, the pawns he turned and a new mastermind, **the Auditor**. Good? And **who do you want dead versus alive** after Edition 1 (my ledger is in section 6B)?
@@ -1629,12 +1647,12 @@ F. **How he wins.** The Blunt Move (opening a spillway at a summit), the quorum 
 G. **The trail.** Three stations: **the card and the thumb-tap** (Matron), **the hack signed in his own style**, and **Dr. Bisma Azim's fingerprints** in his work. Is naming Bisma too early?
 H. **Watcher distance.** The shrinking delay in her voice works only if the feed is **delayed or relayed**. Should I **drop my earlier pick (instant)**?
 I. **The last choice.** At the end of the Audit: **cut the feed** or **keep it and say "Hello"**?
-J. **The other clones.** Short **"Elsewhere" interludes** in Chapter 2, or **Raaid-1 only**?
+J. **The other clones.** Short **"Elsewhere" interludes** in Chapter 1, or **Raaid-1 only**?
 K. **Tania.** Should she carry a love-hate undertone? Do you want **another potential love interest** later?
-L. **Time.** [PROPOSED from your ages] Raaid-1 is 22 in Edition 1 and 28 in Chapter 2, so Chapter 2 starts about **six years** after Edition 1. Right?
+L. **Time.** [PROPOSED from your ages] Raaid-1 is 22 in Edition 1 and 28 in Chapter 1, so Chapter 1 starts about **six years** after Edition 1. Right?
 
 ### Newest: please answer these first
-1. **Chapters 2 and 3 (section 2).** I moved the original's appearance and the big fight to **Chapter 3**, and made Chapter 2 the chapter of questions and the hunt for Raaid-1. Right? Also, if he already rules Earth at the end of Edition 1, who hunts him in Chapter 2? I proposed that **the Concord's inner circle survives, scattered**. OK?
+1. **Chapters 1 and 2 (section 2).** I moved the original's appearance and the big fight to **Chapter 2**, and made Chapter 1 the chapter of questions and the hunt for Raaid-1. Right? Also, if he already rules Earth at the end of Edition 1, who hunts him in Chapter 1? I proposed that **the Concord's inner circle survives, scattered**. OK?
 2. **The orphanage and the "injected memories" (section 3).** Option A (real orphanage years, nothing injected beyond the story), B (plus a small seed) or C (lab-grown to 8)? My pick is A.
 3. **The watcher (section 7).** You said the original **only** watches, so I **removed** the blue pulse, the nudging, and the conquest tracker. Do you want any of that back? And how does he watch across light-years: delayed, instant through tech from the mystery planet (my pick), or relays?
 4. **The cold-open killings.** I made the three dead men the **first step of a plan** (the Ghost Step of *Two Gangs, One Ledger*). Good?
@@ -1646,7 +1664,7 @@ L. **Time.** [PROPOSED from your ages] Raaid-1 is 22 in Edition 1 and 28 in Chap
 10. **The hideout as a diary:** built in layers over fourteen years, starting at 8. Nice, or too much?
 11. **Planets 3 and 4:** my leads are an **ocean world** and a **dying desert world**. Pick, or give your own?
 12. **The orphanage as a place the player can visit** (the matron, the name card). Include it?
-13. **The age gap:** how many years older is the original, and how long between Edition 1 and Chapter 3? (I used 30 years and about a decade as an example.)
+13. **The age gap:** how many years older is the original, and how long between Edition 1 and Chapter 2? (I used 30 years and about a decade as an example.)
 
 ### Carried over from earlier (still open)
 14. **Her name:** did he name her, or never? Ideas: Mira, Noor, Ila, Echo.
@@ -1673,9 +1691,9 @@ L. **Time.** [PROPOSED from your ages] Raaid-1 is 22 in Edition 1 and 28 in Chap
 
 ### Parked for later
 - **Why the original needed information** from inside each planet's society.
-- How the **other clones** start questioning themselves in Chapter 2. (Raaid-1's own reason is now answered: the lady's questions and the Audit. See section 6B.)
+- How the **other clones** start questioning themselves in Chapter 1. (Raaid-1's own reason is now answered: the lady's questions and the Audit. See section 6B.)
 - How the original **sent newborn clones across space**. (How the hideout gets found is proposed in section 6B.)
-- What the original reveals in Chapter 3, and where Rishan and Bisma are now.
+- What the original reveals in Chapter 2, and where Rishan and Bisma are now.
 - Whether "planets" means one universe or many.
 - Editions 2, 3 and 4 in detail.
 
@@ -1684,7 +1702,7 @@ L. **Time.** [PROPOSED from your ages] Raaid-1 is 22 in Edition 1 and 28 in Chap
 ## 15. Production Roadmap (High-Level) [PROPOSED]
 
 ### Progress so far [CANON]
-- **Story:** Edition 1 and Chapter 2 are drafted (sections 5, 6, 6A and 6B).
+- **Story:** Edition 1 and Chapter 1 are drafted (sections 5, 6, 6A and 6B).
 - **Tools:** **Unity** and **Blender** are installed. **Git and GitHub** are still to set up.
 - **Character art:** concept art for **Raaid-1 at 22 and at 28** (front and back). Tripo test meshes exist, but they are not final.
 - **Next:** a test Unity project (URP), then **"The Alley"**: the rainy alley, the thief, the punch count, the kill-or-spare choice and the messenger's lines.
@@ -1695,9 +1713,9 @@ L. **Time.** [PROPOSED from your ages] Raaid-1 is 22 in Edition 1 and 28 in Chap
 4. **Core systems:** the hideout and trade loop, Quick Study, the Strings, Heat and Control, tested in Tier 1.
 5. **Edition 1 production:** Act by act, tier by tier.
 6. **Shared core:** extract the reusable systems for later editions.
-7. **Editions 2, 3 and 4**, then **Chapter 2**, **Chapter 3**, and the original Raaid's edition.
+7. **Editions 2, 3 and 4**, then **Chapter 1**, **Chapter 2**, and the original Raaid's edition.
 
-> [PROPOSED] **Chapter 2 prototype slice:** the Grey Coat scene, one Meher scene with the **choose-or-walk-away** moment, and a cut-down **Night the Pins Fell** (the remote hideout defense and the pipe escape). See section 6B.
+> [PROPOSED] **Chapter 1 prototype slice:** the Grey Coat scene, one Meher scene with the **choose-or-walk-away** moment, and a cut-down **Night the Pins Fell** (the remote hideout defense and the pipe escape). See section 6B.
 
 ---
 
@@ -1708,17 +1726,17 @@ L. **Time.** [PROPOSED from your ages] Raaid-1 is 22 in Edition 1 and 28 in Chap
 | 2026-11-30 | Draft 1: created plan, Rishan and Bisma opening, tech recommendation, mystery ledger. |
 | 2026-11-30 | Draft 2: restructured around Raaid and the clone twist. |
 | 2026-11-30 | Draft 3: parents confirmed. Original Raaid in space. Clone 1 is a biological clone sent to Earth. |
-| 2026-11-30 | Draft 4: many clones on many planets. Injected memories. Chapter 2 convergence. |
-| 2026-11-30 | Draft 5: saga restructured (**Chapter 1 = the editions**). First Edition 1 draft (techno-thriller). |
+| 2026-11-30 | Draft 4: many clones on many planets. Injected memories. Chapter 1 convergence. |
+| 2026-11-30 | Draft 5: saga restructured (**Chapter 0 = the editions**). First Edition 1 draft (techno-thriller). |
 | 2026-11-30 | Draft 6: Edition 1 rewritten as a Far Cry / GTA-scale open world about a nobody who rises to rule Earth while hating authority. Added tiers, the Strings, Heat, Control, five acts, an epilogue, and a cast. |
 | 2026-11-30 | **Draft 7:** Raaid-1 rebuilt around your corrections. **Removed the swimming-pool job**; the opening is now in his **hideout house** with the pool. Defined him as a **genius, heartless, lawless, self-sufficient hermit** (hunts, cooks, trades, invents; cannot hold a job because he takes no orders). Added the **freedom and conflict map** and the **escalation ladder**. Rewrote the **punch scene** (a thief who bumped him after he had cleaned up; kill and spare lines with the messenger). Introduced the **messenger** as the system window's voice. Replaced the *Normal Life meter* with the **Freedom meter**; added **Home and self-sufficiency**, **Trade**, **Quick Study**, **Inventions** and **Kill or spare**. Reworked **Anwar** into a distant business partner and secret watcher. Rewrote Acts 1 to 5 and the epilogue. Removed the system's force limit. |
 | 2026-11-30 | **Draft 8:** Added his **school history** (dropped out, self-taught, aims for unbeatable intelligence) and confirmed **capacity-not-knowledge**. The **messenger** is now a **female AI he built himself**, talkative and his opposite, always with him. Reworked her hidden role: **the leash is a hidden layer beneath her**, not her. Removed the blood status (now scripted scenes only). Added the **bump interaction** (spare or fight) and tied the cold open to it. Expanded section 7, the cast, the foreshadowing list, the Act 1 to 3 and epilogue beats, and the open questions. |
 | 2026-11-30 | **Draft 9:** Added the messenger's **comedy and banter** (his replies: "Shut up," "Shut your mouth," "I don't want you to comment on me," "talk less," and the code threat) with rules and a running gag. Confirmed **punch math**, the **blood detail**, the **cold-open timeline** and the **leash planted by the original Raaid**. Added **the Guided Day**: 11 scripted tutorial scenes from the first bump to sleep, ending at the **pool-jump handoff** to free play (Far Cry 3 style), plus a **feature introduction schedule**. Added the "code joke" locked-partition beat in Act 3. Updated the foreshadowing list, the reveal schedule, the roadmap and the open questions. |
 | 2026-11-30 | **Draft 10:** Answered "can we edit Far Cry's code?" (no: proprietary). Added **legal shortcuts** to section 13: free Unreal sample projects and Fab plugins that give demo mechanics, plus how to use them for the Guided Day prototype. Added one open question. |
-| 2026-12-01 | **Draft 11:** Added your **clone-creation canon** (4 clones, identical, grown in their planet's environment so other planets allow magic; meant to blend in and gather information, but their nature made each a controller). Added **Raaid-1's cover life** (orphanage, only the name "Raaid", leaves at about 8, builds his own hideout and the control room under the pool). Made the hideout **secret** (followers die) and moved the main clashes to his **business**. Changed the original from a controller to a **watcher who only hacks the messenger**, and **removed** the blue pulse, nudging, conquest tracker, Anwar-as-watcher, the gang's pool search, the Act 1 siege, the sealed clone chamber and the "Who am I?" epilogue. Moved the **convergence to Chapter 3** (Chapter 2 is now the questions and the hunt), and added the **twin-paradox** age gap. Reworked the Guided Day (scenes 7 to 10), Acts 1 to 5 and the epilogue. Added **Raaid-4** and a **how each edition differs** table. Added **section 6A: Setup-Reveal missions**, the Plan Replay, the approach system, sparks and side-quest families. Rewrote the foreshadowing list, reveal schedule, characters, mystery ledger and open questions. |
-| 2026-12-01 | **Draft 12:** Designed **Chapter 2** in full (new **section 6B**): the pawns and left-alive villains who **turn together** (the **Quorum**, seven seats, four to act, and **the Rope**), a **short golden start**, **the Night the Pins Fell**, a **global manhunt**, a **cold war and a hot war** in a world of fog and fear, and **the win** (the Blunt Move at the Long Table). Added the **female characters**: the **Grey Coat** (shot on sight, later revealed as a spy and a test) and **Meher** (the messenger's teasing, **the dream**, **the choose-or-walk-away moment** with your exact lines, **the Exchange**, her **questions and clues**, her legacy). Added **how the hideout is found** (three maps), **the Long Plan** (a Chapter 2 Plan Replay), **the Audit** (the trail of his identity) and **seeds Edition 1 must plant**. Updated sections 2, 3, 4, 6, 7, 8, 9, 10, 11, 14 and 15. |
+| 2026-12-01 | **Draft 11:** Added your **clone-creation canon** (4 clones, identical, grown in their planet's environment so other planets allow magic; meant to blend in and gather information, but their nature made each a controller). Added **Raaid-1's cover life** (orphanage, only the name "Raaid", leaves at about 8, builds his own hideout and the control room under the pool). Made the hideout **secret** (followers die) and moved the main clashes to his **business**. Changed the original from a controller to a **watcher who only hacks the messenger**, and **removed** the blue pulse, nudging, conquest tracker, Anwar-as-watcher, the gang's pool search, the Act 1 siege, the sealed clone chamber and the "Who am I?" epilogue. Moved the **convergence to Chapter 2** (Chapter 1 is now the questions and the hunt), and added the **twin-paradox** age gap. Reworked the Guided Day (scenes 7 to 10), Acts 1 to 5 and the epilogue. Added **Raaid-4** and a **how each edition differs** table. Added **section 6A: Setup-Reveal missions**, the Plan Replay, the approach system, sparks and side-quest families. Rewrote the foreshadowing list, reveal schedule, characters, mystery ledger and open questions. |
+| 2026-12-01 | **Draft 12:** Designed **Chapter 1** in full (new **section 6B**): the pawns and left-alive villains who **turn together** (the **Quorum**, seven seats, four to act, and **the Rope**), a **short golden start**, **the Night the Pins Fell**, a **global manhunt**, a **cold war and a hot war** in a world of fog and fear, and **the win** (the Blunt Move at the Long Table). Added the **female characters**: the **Grey Coat** (shot on sight, later revealed as a spy and a test) and **Meher** (the messenger's teasing, **the dream**, **the choose-or-walk-away moment** with your exact lines, **the Exchange**, her **questions and clues**, her legacy). Added **how the hideout is found** (three maps), **the Long Plan** (a Chapter 1 Plan Replay), **the Audit** (the trail of his identity) and **seeds Edition 1 must plant**. Updated sections 2, 3, 4, 6, 7, 8, 9, 10, 11, 14 and 15. |
 | 2026-12-01 | **Draft 12 (hardware note):** Added your **laptop specs** and your friend's **RTX 5060** PC to section 13. Changed the engine recommendation from Unreal to **Unity (URP) with a stylised look**, Godot 4 as a lightweight alternative, and added a work split, syncing advice and a one-hour engine test. Updated open questions 25, 28 and 30. |
 | 2026-12-01 | **Draft 12 (character look):** Added Raaid-1's **signature outside getup** (black, ash or white clothes; hoodie, mask and sunglasses in winter; cap, mask and sunglasses in summer; the sunglasses are his **VR glasses**, the messenger's window; he unmasks when needed). This answers open question 15. Added design and production notes. |
 | 2026-12-01 | **Draft 12 (face):** Recorded **Raaid-1's face** from your reference image (messy dark hair with fade, thick brows, dark brown eyes, short beard). Added a **character pipeline** note (game model vs cutscene face, polygon budget) and an **art-direction question** to section 13. |
-| 2026-12-01 | **Draft 13 (consistency pass):** Rewrote **section 13** around the decisions made: **stylised** art (from your concept art), **Unity (URP)**, Blender, laptop plus RTX 5060 PC, with a Unity tool table and a character pipeline. Unreal is now a short reference note. Recorded **Raaid-1's ages** (22 with beard, 16 clean-shaven, 8 open) and the jackets-versus-hoodie question. Added an **art-style line to the Vision**, a **progress block to the roadmap**, new "settled" entries, and questions 31 and 32. Closed questions 25 and 30. Linked the age-16 face to the Chapter 2 hideout memory flashes. |
-| 2026-12-01 | **Draft 13 (age correction):** Corrected the ages from your note: **22 is the clean-shaven face (Edition 1)** and **28 is the bearded face (Chapter 2)**. There is **no 16-year-old concept art**, so younger versions are now an open question. This implies Chapter 2 starts about **six years after Edition 1**, which I applied to section 6B (Act 1, the pitch) and the Edition 1 epilogue note. Updated the ages table, the art direction, the pipeline, the status line and questions L, 31 and the roadmap. |
+| 2026-12-01 | **Draft 13 (consistency pass):** Rewrote **section 13** around the decisions made: **stylised** art (from your concept art), **Unity (URP)**, Blender, laptop plus RTX 5060 PC, with a Unity tool table and a character pipeline. Unreal is now a short reference note. Recorded **Raaid-1's ages** (22 with beard, 16 clean-shaven, 8 open) and the jackets-versus-hoodie question. Added an **art-style line to the Vision**, a **progress block to the roadmap**, new "settled" entries, and questions 31 and 32. Closed questions 25 and 30. Linked the age-16 face to the Chapter 1 hideout memory flashes. |
+| 2026-12-01 | **Draft 13 (age correction):** Corrected the ages from your note: **22 is the clean-shaven face (Edition 1)** and **28 is the bearded face (Chapter 1)**. There is **no 16-year-old concept art**, so younger versions are now an open question. This implies Chapter 1 starts about **six years after Edition 1**, which I applied to section 6B (Act 1, the pitch) and the Edition 1 epilogue note. Updated the ages table, the art direction, the pipeline, the status line and questions L, 31 and the roadmap. |

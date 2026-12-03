@@ -1,6 +1,10 @@
-# Apex Singularity
+# Sever
 
 A cinematic, story-driven 3D game saga about a man who wants to be left alone, in a world that won't leave him alone. Hobby, non-commercial project.
+
+Every game's title is a code: **Sever: 0.E** is the first chapter on Earth, **Sever: 0.X** the first chapter on planet X, **Sever: 1.E** the second chapter on Earth, and so on. The number is the chapter (from 0), the letter is the world. The full list is in [docs/GamePlan.md](docs/GamePlan.md), section 2.
+
+*Earlier working title: Apex Singularity. The Unity menu names ("Apex Singularity > ...") and the code namespaces (`ApexSingularity.*`) keep the old name on purpose, because the docs refer to them and players never see them.*
 
 **Start here:** [docs/STATUS.md](docs/STATUS.md) (where we are), [docs/TASKS.md](docs/TASKS.md) (what is next), [docs/GamePlan.md](docs/GamePlan.md) (the full story and design).
 
