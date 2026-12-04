@@ -10,7 +10,7 @@ namespace ApexSingularity.EditorTools
     /// <summary>
     /// Visual polish step 3 (wet look): the glossy asphalt had nothing to reflect, so it never read as wet.
     ///   1. A reflection probe is baked once in the middle of the alley. The ground and the puddles then mirror the walls,
-    ///      the lamp glow and the neon. It is baked (not live), because live probes cost too much on the laptop.
+    ///      the lamp glow and the neon. It only sees objects marked Reflection Probe Static, which AlleyDressing does (patch 25). It is baked (not live), because live probes cost too much on the laptop.
     ///   2. Rain splashes: small rings that open and fade on the ground, as drops hit it.
     /// Menu: Apex Singularity > Add Wet Look To Open Scene. It re-bakes the probe every time, so run it again after the
     /// textures or the lights change. The scene builder calls Apply too, as its very last step.
@@ -24,10 +24,11 @@ namespace ApexSingularity.EditorTools
         private const string RingTexturePath = "Assets/_Project/Art/Textures/T_RainRing.png";
         private const string SplashMaterialPath = "Assets/_Project/Art/Materials/M_RainSplash.mat";
 
-        // The alley is 6 m wide and 24 m long (see AlleyPrototypeBuilder), with walls 8 m high.
+        // The alley is 6 m wide and 24 m long (see AlleyPrototypeBuilder), with walls 12 m high (patch 25).
         private const float AlleyWidth = 6f;
         private const float AlleyLength = 24f;
-        private const float WallHeight = 8f;
+        private const float WallHeight = AlleyDressing.WallHeight;
+        private const float RoadWidth = AlleyDressing.RoadHalfWidth * 2f; // between the two raised kerbs
 
         [MenuItem("Apex Singularity/Add Wet Look To Open Scene")]
         public static void AddToOpenScene()
@@ -69,14 +70,14 @@ namespace ApexSingularity.EditorTools
             probe.center = new Vector3(0f, WallHeight * 0.5f - 3f, 0f);
             probe.size = new Vector3(AlleyWidth + 0.4f, WallHeight, AlleyLength + 0.4f);
             probe.boxProjection = true;
-            probe.resolution = 128;
+            probe.resolution = 256; // sharper mirror streaks of the lamps in the puddles
             probe.hdr = true;
             probe.intensity = 1f;
             probe.importance = 1;
-            probe.farClipPlane = 40f;
+            probe.farClipPlane = 90f; // far enough to see the towers behind the dead end
             probe.shadowDistance = 30f;
             probe.clearFlags = ReflectionProbeClearFlags.SolidColor;
-            probe.backgroundColor = new Color(0.02f, 0.025f, 0.04f);
+            probe.backgroundColor = new Color(0.02f, 0.04f, 0.08f);
 
             // The people walk around, so they must not be frozen into the reflection. Hide them (and their contact shadows) for the bake.
             GameObject characters = GameObject.Find("Characters");
@@ -136,7 +137,7 @@ namespace ApexSingularity.EditorTools
             // A thin flat box over the whole floor of the alley.
             ParticleSystem.ShapeModule shape = particles.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(AlleyWidth - 0.4f, 0.01f, AlleyLength - 1f);
+            shape.scale = new Vector3(RoadWidth - 0.1f, 0.01f, AlleyLength - 1f);
 
             // Each ring opens up as it fades: small at first, then wider.
             ParticleSystem.SizeOverLifetimeModule size = particles.sizeOverLifetime;

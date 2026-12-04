@@ -15,6 +15,7 @@ The goal is a moody, stylised night alley that a laptop with integrated graphics
 1. **Post-processing and anti-aliasing.** Written (patch 19), not yet played. See below.
 2. **Shadows:** real soft shadows from the street lamp, contact shadows under the characters (SSAO is already on). Written (patch 20), not yet played.
 3. **Textures and wetness:** free CC0 PBR textures (ambientCG) on asphalt, brick and concrete, a baked reflection probe, rain splashes. Written (patch 20), not yet played.
+3b. **The look pass (patch 25):** the set, lamps, signs, rain, sky and fog built from eight reference photos. Written, not yet played. See below.
 4. Camera and timing: Cinemachine and Timeline (T-118b to T-118e): cuts, a close-up on the punch, a short slow motion at impact, depth of field.
 5. Character art: the real Raaid model and clothes (later).
 
@@ -59,3 +60,29 @@ If the download is blocked: open the three pack pages on ambientCG.com (ids are 
 - Oval too dark or too light: colour alpha of `M_BlobShadow` (the 0.55 in `AlleyShadows.cs`).
 - Lamp shadow too black: Shadow Strength on `Light_Lamp`.
 - Slow on the laptop: first untick Cast Shadows on `Light_Lamp` (Shadow Type: No Shadows). Then in `Assets/SourceFiles/Settings/PC_RPAsset.asset` set Cascade Count to 2 and Max Distance to 30, which makes the moon's shadows cheaper. Then lower the rain splash rate on `RainSplashes`.
+
+## Step 3b: the look pass (patch 25), how to use
+1. Apply the patch, then menu **Apex Singularity > Build Alley Prototype**. The first run paints about 29 small pictures into `Assets/_Project/Art/Textures/Look/` (a moment of waiting is normal).
+2. Press Play. Commit the new pictures, materials and `.meta` files.
+3. To compare with the old look, untick the object `Props > Dressing` in the Hierarchy. To redo the pictures, menu **Apex Singularity > Re-make Alley Look Pictures** and build again.
+
+## What patch 25 does, and why
+- **Set dressing (`AlleyDressing`).** About 980 small meshes with no colliders, so the cutscene camera and the characters are never blocked. Nothing solid stands within 1.5 m of the centre line. Raised kerbs with a pale wet lip, cracked slabs, three rows of windows (some lit), roll-up shutters, doors, ducts, drainpipes, zig-zag fire escapes, scaffolding, dumpsters, bins and bag heaps, orange posts, bollards, pallets and barrels, wires with bare bulbs, a blade sign, and a pink BAR and cyan OPEN neon on the dead end. Towers with lit windows and cyan edge lights stand behind it.
+- **Lamps.** Every light is a visible lamp (fixture, bulb, halo). Amber lamps are the main light, one red lamp is over the thief's doorway, cold white bulbs hang on wires, cyan is in the far towers. Only `Light_Lamp` casts shadows (D-023). The red lamp and one bulb flicker (`LampFlicker`).
+- **Rain (`AlleyRain`).** Layers: a faint curtain over the alley and the city, a thick layer that follows the camera (`RainFollow`), bright streaks inside the light of each lamp, rings on the big puddles, drips from awnings and air conditioners. The old rain object and its code are gone. The splash rings on the ground still come from `AlleyWetness`.
+- **Air (`AlleyAtmosphere`).** Teal-navy fog (the far end turns hazy), three-colour ambient light, a painted cloudy sky (`M_AlleySky`, Panoramic shader) and a rare weak lightning flash (`StormFlash`).
+- **Wet look.** Puddles are real wobbly meshes (no square tiles, as in patch 22), the ground reflects the lamps and neon, short soft reflection streaks sit under the main lamps. The reflection probe only sees objects marked Reflection Probe Static, so the dressing is marked static.
+- **Walls.** 12 m tall side walls, 4.6 m end walls (D-031).
+
+## Tuning cheatsheet for step 3b
+- Everything slow on the laptop: first lower `Density` in `AlleyRain.cs` (1 = as designed, try 0.5). Then untick `Props > Dressing > Backdrop`. Then turn off `StormFlash`.
+- All lamps too bright or too dark: `LightScale` at the top of `AlleyDressing.cs`. One lamp: its intensity in `BuildLamps` (hero 8.5, entrance 5.5), `BuildDoorsAndShutters`, `BuildWires`, `BuildDeadEnd`. Or edit the Light in the scene to test (a rebuild resets it).
+- Lamp bulbs or neon too hot (a big white glare): the emission colour of `M_BulbWarm`, `M_BulbCool`, `M_BulbRed`, `M_BulbWhite` in `MakeMaterials`, and the glow number (2.6, 2.4, 2.4) passed to `NeonSignMaterial`. Halo strength is the alpha of each `Halo` colour.
+- Rain thicker or thinner: `Density`. Slant: `Wind`. Rain brightness: the alpha in the colours in `AlleyRain.Build` and `AddLampRain`.
+- Fog thicker or thinner: `fogDensity` in `AlleyAtmosphere.cs` (0.028). Fog colour: `FogColor`. A brighter far end: the alpha of the `StreetGlow_*` and `EndMist` sprites in `BuildBackdrop`.
+- Sky brighter: `_Exposure` in `M_AlleySky` (1.15). No lightning: untick the component on `Lights > StormFlash`, or lower its Strength.
+- Moon: colour, intensity and shadow strength in `AlleyAtmosphere.Apply`.
+- Floor not wet enough: smoothness of `M_PuddleWater` (0.98) and of the asphalt in `AlleyTextures.cs`. More or fewer puddles: the `puddles` table in `BuildGround`.
+- Bricks too dark or too bright: `Tint` in the `Sets` table of `AlleyTextures.cs` (patch 20), then **Apply Alley Textures To Open Scene**.
+- A flickering lamp too nervous: Depth and Dropouts Per Second on its `LampFlicker` component.
+

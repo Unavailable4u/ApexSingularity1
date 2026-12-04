@@ -68,6 +68,7 @@ Goal: beats 1 to 5 run from Timeline and Cinemachine. The player's punch, the wa
 - [ ] **T-119 Film look (patch 19):** post-processing and SMAA. Owner to play and tune the Volume Profile
 - [ ] **T-120 Shadows (patch 20):** lamp shadows and contact ovals. Run **Add Shadows To Open Scene** or rebuild. Check the characters look planted and the laptop still runs smoothly
 - [ ] **T-121 Textures and wet look (patch 20):** run **Download Alley Textures (CC0)**, then rebuild. Check the bricks, asphalt and concrete scale and brightness, the reflections in the ground, the rain splashes. Commit the new textures (LFS) and `.meta` files
+- [ ] **T-125 Alley look pass (patch 25):** the set, lamps, signs, rain, sky and fog built from the reference photos (D-030 to D-032). Run **Build Alley Prototype**, play, report frame rate and anything wrong. See `VISUAL_POLISH.md`, step 3b
 - [ ] **T-122 Camera and timing:** this is T-118b to T-118e above (cuts, close-up, slow motion at impact)
 
 ## Backlog

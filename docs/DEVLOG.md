@@ -2,6 +2,30 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-04: The alley look pass: wet night, heavy rain, tall walls (patch 25)
+**Done**
+- Owner's brief: make the alley look like the reference photos (eight night alleys: wet cobbles and amber lamps, teal fog, red and pink accent lamps, fire escapes, bare bulbs on wires, heavy rain, a cloudy sky between tall buildings) and polish it as far as possible.
+- The grey blockout (27 boxes) is replaced by a code-built set. New editor scripts: `AlleyDressing` (the layout: raised wet kerbs, cracked slabs, three rows of windows with some lit, roll-up shutters, doors, ducts, drainpipes, zig-zag fire escapes, scaffolding, bins and bag heaps, orange posts, bollards, cones, pallets, barrels, wall lamps, a blade sign, wires with bare bulbs, a pink BAR and cyan OPEN neon at the dead end, towers with lit windows behind it), `AlleyKit` (shared shapes: lathe-turned lamp shades and posts, organic puddles, halos, decals, picture plumbing), `AlleyTextureFactory` (paints every picture by code, no downloads), `AlleyRain` and `AlleyAtmosphere`.
+- Rain is now in layers: a faint curtain over the alley and over the city behind it, a thicker layer that follows the camera so streaks cross the lens, bright streaks inside the light of every lamp, rings on the big puddles and drips from awnings and air conditioners. New runtime script `RainFollow` moves the near layer with the camera.
+- Colour: teal-navy fog and trilight ambient, amber lamps as the main light, one red lamp over the thief's doorway, a pink neon at the dead end, cold white bare bulbs, cyan lights in the far towers. A painted cloudy night sky shows in the gap between the walls. `StormFlash` gives a rare weak flash of far lightning. `LampFlicker` makes the red doorway lamp and one bare bulb flicker.
+- Shape of the alley: the side walls are 12 m tall (they were 8), both end walls are 4.6 m low, so the lit city shows over the dead end and a glowing street shows over the entrance (D-031).
+- `AlleyPrototypeBuilder` loses the placeholder doors, windows, pipes, fire escape, lamp pole, crates, dumpsters, the three point lights and the old rain, and calls the new passes. `AlleyWetness` now matches the 12 m walls, bakes a 256 px probe that sees farther, and puts the splash rings on the road only.
+- Bug fixed on the way: Unity had switched the glow OFF on `M_NeonSign`, `M_LampGlow` and `M_PursePlaceholder` (the "meta updates" commit shows `_EMISSION` removed). Materials made by script were saved with the flag "emission is black", and Unity drops the glow on re-import. `AlleyKit` and the builder's `MakeMaterial` now set the emission flag to realtime.
+
+**Learned**
+- A baked reflection probe only sees objects marked Reflection Probe Static. Before this patch the probe baked an empty room, so the wet ground had almost nothing to reflect. `AlleyKit.MarkStatic` now marks all the dressing (and batching static, to save draw calls).
+- The brick, asphalt and concrete pictures are Git LFS pointers in a plain clone, so they cannot be seen outside the owner's machine.
+- I cannot run Unity. To check the work I wrote a small stand-in for the Unity API that really builds the objects, ran the real scripts against it (no exceptions: about 980 meshes, 13 lights, 38 particle systems) and drew the result with a small software renderer from the shoulder, portrait, first-person and entrance cameras. The renderer has no shadows from lamps, uses stand-in brick, and approximates bloom and the probe, so the real look in Unity will differ in detail. The compile check also found one real bug (a Vector3 passed where a Vector2 was needed).
+
+**Numbers**
+- About 980 decoration meshes (no colliders), 13 lights (only `Light_Lamp` casts shadows, D-023), 38 small particle systems, about 29 generated pictures (about 2 MB). Nothing solid stands within 1.5 m of the centre line.
+
+**Not changed on purpose**
+- The post-processing Volume (`VP_Alley`) is not overwritten. The cutscene, the characters, the director and the camera are untouched.
+
+**Next**
+- Owner: apply the patch, run **Apex Singularity > Build Alley Prototype** (the first run paints the pictures, give it a moment), press Play, report the frame rate and what looks wrong. Tuning numbers are listed in `VISUAL_POLISH.md`.
+
 ## 2026-12-03: The game is called Sever (patch 24)
 **Done**
 - The owner chose the title **Sever** (D-027). It was *Apex Singularity*. The Unity product name is now `Sever`.

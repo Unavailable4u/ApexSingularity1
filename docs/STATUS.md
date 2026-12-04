@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
 ## Summary
 Pre-production. The game is called **Sever** (working title until 2026-12-03: Apex Singularity). Each game is titled `Sever: N.L`, for example `Sever: 0.E`. The story is drafted, the art direction is chosen, the Unity project exists and is on GitHub with LFS. The alley prototype is built and plays (code under `Assets/_Project/Scripts/`).
@@ -30,6 +30,7 @@ Pre-production. The game is called **Sever** (working title until 2026-12-03: Ap
 - Patch 13 (written, not yet played, D-022): `Death01` held part of the way for both falls, Raaid sits upright on the thief's chest and punches with his arms, `Sitting_Exit` to stand up, and the spared thief gets up by playing his fall backwards (T-115).
 - Decided (D-020): beats 1 to 5 of the alley move to Timeline and Cinemachine. The player's punch, warning, kill or spare and endings stay in C#. Plan in Phase 1c of `TASKS.md`.
 - Known (T-115): the woman and the thief fall like dolls, Raaid sits on the thief as a stiff, leaning body. The new library has no get-up or stumble clip.
+- Patch 25 (written, compile-checked and run against a Unity stand-in, not run in Unity, D-030 to D-032): the alley look pass. The set is built by code (`AlleyDressing`, `AlleyKit`, `AlleyTextureFactory`), the rain is in layers (`AlleyRain`, `RainFollow`), the air is teal with a cloudy sky and rare lightning (`AlleyAtmosphere`, `StormFlash`), and some lamps flicker (`LampFlicker`). Walls are now 12 m tall with low end walls. Also fixes the lost glow on script-made materials.
 - Patch 23 (written, compile-checked with a stand-in, not run in Unity): the sit hop no longer mixes in walk legs, the thief squirms, shakes his head and pleads while he is beaten (`ThiefReactions`, `thiefPleaLines`), each seated punch runs in slow motion (`seatPunchTimeScale`) and snaps his head, and after the fifth punch he does not move again. Run **Apex Singularity > Build Alley Prototype** to make the plea data files.
 - Patch 22 (written, not run in Unity): puddle boxes removed, punch count hidden, left arm held during punches, spared thief gets up by `Death01` stepped backwards, and Raaid turns to watch him run so he stays in the shot.
 - Patch 21 (written, compile-checked with a stand-in, not run in Unity, D-025): the alley is a directed cutscene. Raaid walks down the alley by himself, the camera starts over his right shoulder, cuts to first person at the bump and stays there for the whole beating, and returns over his shoulder when he stands up. No WASD and no mouse look; the only inputs are click (punch) and E (let go). New script `CutsceneCamera`. Run **Apex Singularity > Build Alley Prototype** to rebuild.
@@ -40,6 +41,7 @@ Pre-production. The game is called **Sever** (working title until 2026-12-03: Ap
 - Alley beat 8, kill or spare with both endings (T-107, and the ending lines of T-109): the kill ending reached the end in Unity (Console: Ending reached: KILL). The spare ending is still to be played. Beat sheet: `docs/ALLEY_SCENE.md`.
 
 ## Next
+000. Apply patch 25, run **Apex Singularity > Build Alley Prototype** (the first run paints about 29 small pictures), press Play. Report the frame rate on the laptop, whether the lamps, neon, rain and wet floor look right, and anything that blocks the cutscene camera or a character. Commit the new pictures (`Assets/_Project/Art/Textures/Look/`), the new materials and all `.meta` files. Tuning list: `VISUAL_POLISH.md`.
 00. Apply patch 23, run **Apex Singularity > Build Alley Prototype**, press Play. Report the sit hop, the thief's movement and lines, the slow motion and whether he is still after punch 5.
 0. Apply patch 22, run **Apex Singularity > Build Alley Prototype**, press Play and choose to spare him. Report the get-up, the escape shot and the left arm. Commit the rebuilt scene.
 1. Apply patch 21, run **Apex Singularity > Build Alley Prototype**, press Play. Report how the shoulder shot and the first-person shots feel (see the 2026-12-03 DEVLOG entry for what to look at). Patches 13 to 20 are still to be played as well.
