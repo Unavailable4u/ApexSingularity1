@@ -86,3 +86,10 @@ If the download is blocked: open the three pack pages on ambientCG.com (ids are 
 - Bricks too dark or too bright: `Tint` in the `Sets` table of `AlleyTextures.cs` (patch 20), then **Apply Alley Textures To Open Scene**.
 - A flickering lamp too nervous: Depth and Dropouts Per Second on its `LampFlicker` component.
 
+
+## Patch 26 tuning (rain, bags, cones, purse)
+- Rain too thin or too thick: `width` (the 0.016 values) in `AlleyRain.Build`. Streaks too long: `length` (0.022 alley, 0.03 near). All drops the same speed: raise `SpeedSpread`. Lean: `WindForce`.
+- Too many or too few splashes: `SplashChance` (droplets) and `RingChance` (rings) at the top of `AlleyRain.cs`. Slow on the laptop: lower both first, then `Density`.
+- Trash bags too bright or too dark: smoothness and colour of `M_TrashBag`, `M_TrashBagGrey`, `M_TrashBagBlue` in `AlleyDressing.MakeMaterials`. Still glinting: set smoothness lower. Heap shapes: `BagHeap` in `AlleyDressingProps.cs` (sizes, how many lie down). Heap places: `BuildTrashHeaps`.
+- Cone or post position: `ConeSpots` and `PostSpots` in `AlleyDressingProps.cs` (the keep-out boxes follow them by themselves). A new solid prop: add a `KeepOut` line in `PlanObstacles`.
+- Purse size: `Width`, `Height`, `Depth` in `AlleyPurse.cs`. Purse glow: `Glow`. Purse too high or low in her hand: the `0.36` in `AlleyDirector.HoldPurse`.

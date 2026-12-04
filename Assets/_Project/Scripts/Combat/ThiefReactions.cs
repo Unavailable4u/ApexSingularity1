@@ -12,6 +12,12 @@ namespace ApexSingularity.Combat
     /// The fall clip (Death01) is held still, so this works by twisting a few bones on top of that frozen pose
     /// (LateUpdate, after the Animator, like HeadTurn does). Every turn is around a WORLD axis, so it does not
     /// matter which way he fell.
+    ///
+    /// Patch 26, surrender: once Raaid sits on him (Struggling), the thief raises both hands in front of his face, forearms up and
+    /// palms toward Raaid, and shakes them as if saying "stop, stop". He looks straight at Raaid (the director gives him lookTarget),
+    /// and he does not shake his head any more, because that was looking away. When the killing punch lands the hands drop.
+    /// Both gestures are done by aiming bones at world directions (like HeadTurn), so they work whichever way he fell.
+    ///
     /// The director calls: Begin (he is down), Hit (a punch landed), Die (the killing punch), Release (he is spared).
     /// If this component is not on the thief, AlleyDirector adds it by itself when the scene starts.
     /// </summary>
@@ -37,6 +43,27 @@ namespace ApexSingularity.Combat
         [Tooltip("The chest heaving as he gasps, in degrees at full energy.")]
         public float breathDegrees = 3f;
         public float breathSpeed = 1.1f;
+
+        [Header("Surrender (hands up, looking at Raaid)")]
+        [Tooltip("Untick to go back to the old squirming only.")]
+        public bool surrender = true;
+        [Tooltip("What he looks at: Raaid's head. The director sets it. Empty = the object tagged Player.")]
+        public Transform lookTarget;
+        [Tooltip("Seconds he takes to bring his hands up when Raaid sits on him.")]
+        public float surrenderSeconds = 0.4f;
+        [Tooltip("How far his face may turn to face Raaid, in degrees. Past this he looks as far as he can.")]
+        public float maxLookDegrees = 80f;
+        [Tooltip("Upper arm: how much it points out to the side, toward the top of his head, and up. These three are mixed, so only the ratio matters.")]
+        public float upperArmOut = 0.6f;
+        public float upperArmTowardHead = 0.5f;
+        public float upperArmUp = 0.15f;
+        [Tooltip("Forearm: how much it points up (toward Raaid), in toward his face, and toward the top of his head. Mostly up = hands raised in front of the face.")]
+        public float forearmUp = 0.85f;
+        public float forearmInward = 0.3f;
+        public float forearmTowardHead = 0.1f;
+        [Tooltip("The \"stop, stop\" shake of the hands, in degrees each way, and how many shakes a second.")]
+        public float handShakeDegrees = 12f;
+        public float handShakeSpeed = 2.2f;
 
         [Header("A punch lands")]
         [Tooltip("How far the head snaps around (the neck twist), in degrees. It alternates left and right.")]
@@ -69,7 +96,7 @@ namespace ApexSingularity.Combat
 
         private readonly List<BoneTrack> tracks = new List<BoneTrack>();
         private Transform head, neck, spine, chest, upperChest;
-        private Transform leftUpperArm, rightUpperArm, leftLowerArm, rightLowerArm;
+        private Transform leftUpperArm, rightUpperArm, leftLowerArm, rightLowerArm, leftHand, rightHand;
         private Transform leftUpperLeg, rightUpperLeg, leftLowerLeg, rightLowerLeg;
         private bool bonesFound;
 
@@ -84,6 +111,10 @@ namespace ApexSingularity.Combat
         private float dyingTime;
         private Vector3 pushDirection = Vector3.down; // the way the last punch pushed (down and away from the fist)
         private float noiseSeed;
+        private float surrenderWeight;     // 0..1, how far his hands are up
+        private float lookWeight;          // 0..1, how much he looks at Raaid
+        private Vector3 headForwardLocal = Vector3.forward; // the way his face points, in the head bone's own space (measured while he stands)
+        private bool faceMeasured;
 
         public Mode Current { get { return mode; } }
         public bool IsDead { get { return mode == Mode.Dead; } }
@@ -130,9 +161,23 @@ namespace ApexSingularity.Combat
             slump = 0f;
             punches = 0;
             dyingTime = 0f;
+            surrenderWeight = 0f;
+            lookWeight = 0f;
         }
 
         // ---------------------------------------------------------------- unity
+
+        private void Start()
+        {
+            // He is standing and facing forward now, so this is the moment to measure which way his face points in the head bone's own
+            // space (a humanoid's head bone can have any axis as "forward"). Looking at Raaid later turns that direction toward him.
+            FindBones();
+            if (head != null && !faceMeasured)
+            {
+                headForwardLocal = Quaternion.Inverse(head.rotation) * transform.forward;
+                faceMeasured = true;
+            }
+        }
 
         private void OnDisable()
         {
@@ -151,6 +196,7 @@ namespace ApexSingularity.Combat
             StepSpring(dt);
             StepEnergy(dt);
             StepDying(dt);
+            StepSurrender(dt);
 
             // 1. Give every bone back to the animation (or take its new pose as the base).
             for (int i = 0; i < tracks.Count; i++) Capture(tracks[i]);
@@ -199,6 +245,14 @@ namespace ApexSingularity.Combat
             energy = Mathf.MoveTowards(energy, target, speed * dt);
         }
 
+        // Hands come up while Raaid sits on him and drop when he dies. He looks at Raaid for as long as he is struggling.
+        private void StepSurrender(float dt)
+        {
+            bool pleading = surrender && mode == Mode.Struggling;
+            surrenderWeight = Mathf.MoveTowards(surrenderWeight, pleading ? 1f : 0f, dt / Mathf.Max(0.05f, pleading ? surrenderSeconds : 0.25f));
+            lookWeight = Mathf.MoveTowards(lookWeight, pleading ? 1f : 0f, dt / 0.3f);
+        }
+
         private void StepDying(float dt)
         {
             if (mode != Mode.Dying) return;
@@ -226,7 +280,8 @@ namespace ApexSingularity.Combat
             if (canTilt) tiltAxis.Normalize();
 
             // The head: shake, snap, slump.
-            float shake = Mathf.Sin(t * headShakeSpeed * 2f * Mathf.PI + noiseSeed) * headShakeDegrees * energy;
+            // While he pleads he looks at Raaid, so the "no, no" head shake fades out (a shaking head looks away from him).
+            float shake = Mathf.Sin(t * headShakeSpeed * 2f * Mathf.PI + noiseSeed) * headShakeDegrees * energy * (1f - 0.85f * lookWeight);
             float snap = spring * hitSide * hitHeadTwistDegrees;
             float slumpTwist = slump * deadHeadSlumpDegrees * hitSide;
             float headTwist = shake + snap + slumpTwist;
@@ -247,18 +302,25 @@ namespace ApexSingularity.Combat
                 if (canTilt) Rotate(upperChest, tiltAxis, jolt * 0.4f);
             }
 
+            // Face Raaid first, then the shake and the snap are added on top of that.
+            LookAtTarget();
+
             // Neck takes a share of the head's turn, so the snap does not look like a hinge.
             Rotate(neck, headAxis, headTwist * 0.35f);
             if (canTilt) Rotate(neck, tiltAxis, headTilt * 0.35f);
             Rotate(head, headAxis, headTwist * 0.65f);
             if (canTilt) Rotate(head, tiltAxis, headTilt * 0.65f);
 
-            // Arms and legs: little twitches, and a flail when he is hit.
+            // The hands go up, in front of his face.
+            PutHandsUp(headAxis);
+
+            // Arms and legs: little twitches, and a flail when he is hit. The arms twitch much less while the hands are up.
             for (int i = 0; i < tracks.Count; i++)
             {
                 BoneTrack track = tracks[i];
                 if (!IsLimb(track.bone)) continue;
                 float amount = twitchDegrees * energy + Mathf.Abs(spring) * hitBodyDegrees * 1.2f;
+                if (IsArm(track.bone)) amount *= 1f - 0.8f * surrenderWeight;
                 if (amount < 0.01f) continue;
                 float n = t * twitchSpeed + track.seed;
                 Vector3 axis = new Vector3(Noise(n, 0f) - 0.5f, Noise(n, 11f) - 0.5f, Noise(n, 23f) - 0.5f);
@@ -266,6 +328,77 @@ namespace ApexSingularity.Combat
                 float angle = (Noise(n, 37f) - 0.5f) * 2f * amount;
                 Rotate(track.bone, axis.normalized, angle);
             }
+        }
+
+        // Turns the neck and head so his face points at the target, as far as maxLookDegrees allows.
+        private void LookAtTarget()
+        {
+            if (lookWeight <= 0.001f || head == null) return;
+            if (lookTarget == null)
+            {
+                GameObject player = GameObject.FindWithTag("Player");
+                if (player == null) return;
+                lookTarget = player.transform;
+            }
+
+            Vector3 wanted = lookTarget.position - head.position;
+            if (wanted.sqrMagnitude < 0.0001f) return;
+            wanted.Normalize();
+
+            Vector3 face = head.rotation * headForwardLocal;
+            float angle = Vector3.Angle(face, wanted);
+            float limit = Mathf.Max(1f, maxLookDegrees);
+            float share = angle > limit ? limit / angle : 1f;   // past the limit he turns as far as he can
+
+            // The neck turns part of the way, then the head turns the rest.
+            Quaternion turn = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(face, wanted), share * lookWeight);
+            if (neck != null) neck.rotation = Quaternion.Slerp(Quaternion.identity, turn, 0.4f) * neck.rotation;
+            Vector3 faceAfterNeck = head.rotation * headForwardLocal;
+            Vector3 aimPoint = Vector3.Slerp(face, wanted, share * lookWeight);
+            head.rotation = Quaternion.FromToRotation(faceAfterNeck, aimPoint) * head.rotation;
+        }
+
+        // Raises both hands: the upper arms go out beside the head, the forearms point up in front of the face, and the hands shake.
+        private void PutHandsUp(Vector3 towardHead)
+        {
+            if (surrenderWeight <= 0.001f) return;
+            if (leftUpperArm == null || rightUpperArm == null) return;
+            Vector3 middle = (leftUpperArm.position + rightUpperArm.position) * 0.5f;
+            AimArm(leftUpperArm, leftLowerArm, leftHand, middle, towardHead, 0f);
+            AimArm(rightUpperArm, rightLowerArm, rightHand, middle, towardHead, Mathf.PI);
+        }
+
+        private void AimArm(Transform upper, Transform lower, Transform hand, Vector3 shoulderMiddle, Vector3 towardHead, float shakePhase)
+        {
+            if (upper == null || lower == null || hand == null) return;
+
+            // Sideways, away from the middle of the shoulders, whichever way he lies.
+            Vector3 outward = upper.position - shoulderMiddle;
+            outward -= Vector3.Project(outward, towardHead);
+            if (outward.sqrMagnitude < 0.00001f) return;
+            outward.Normalize();
+
+            Vector3 upperWanted = (outward * upperArmOut + towardHead * upperArmTowardHead + Vector3.up * upperArmUp).normalized;
+            AimBone(upper, lower.position - upper.position, upperWanted, surrenderWeight);
+
+            // The forearm moved with the upper arm. Now point it up, a little in toward his face, and shake it side to side.
+            Vector3 forearmWanted = (Vector3.up * forearmUp - outward * forearmInward + towardHead * forearmTowardHead).normalized;
+            float shake = Mathf.Sin(time * handShakeSpeed * 2f * Mathf.PI + shakePhase) * handShakeDegrees;
+            forearmWanted = Quaternion.AngleAxis(shake, towardHead) * forearmWanted;
+            AimBone(lower, hand.position - lower.position, forearmWanted, surrenderWeight);
+        }
+
+        // Turns a bone, around a world axis, so the direction "now" (the bone's own length) points along "wanted".
+        private static void AimBone(Transform bone, Vector3 now, Vector3 wanted, float weight)
+        {
+            if (now.sqrMagnitude < 0.00001f || wanted.sqrMagnitude < 0.00001f) return;
+            Quaternion turn = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(now, wanted), weight);
+            bone.rotation = turn * bone.rotation;
+        }
+
+        private bool IsArm(Transform bone)
+        {
+            return bone == leftUpperArm || bone == rightUpperArm || bone == leftLowerArm || bone == rightLowerArm;
         }
 
         // The direction from the neck to the head (the way the top of his head points). Falls back to the bone's own up.
@@ -310,6 +443,8 @@ namespace ApexSingularity.Combat
             rightUpperArm = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
             leftLowerArm = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
             rightLowerArm = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            leftHand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
             leftUpperLeg = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
             rightUpperLeg = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
             leftLowerLeg = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);

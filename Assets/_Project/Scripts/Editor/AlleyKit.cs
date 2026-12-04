@@ -133,6 +133,22 @@ namespace ApexSingularity.EditorTools
             return material;
         }
 
+        /// <summary>
+        /// Takes the glints off a Lit material (patch 26). "highlights" = the sharp spots a lamp makes on a surface, "reflections" = the
+        /// mirror-like picture of the lamps and neon from the reflection probe. Switching them off makes a dull plastic or cloth that
+        /// cannot sparkle. Returns the same material, so it can wrap a Lit call. Call it right after Lit (Lit does not touch these switches).
+        /// </summary>
+        public static Material Matte(Material material, bool highlights, bool reflections)
+        {
+            if (material == null) return null;
+            SetFloat(material, "_SpecularHighlights", highlights ? 1f : 0f);
+            SetFloat(material, "_EnvironmentReflections", reflections ? 1f : 0f);
+            if (highlights) material.DisableKeyword("_SPECULARHIGHLIGHTS_OFF"); else material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            if (reflections) material.DisableKeyword("_ENVIRONMENTREFLECTIONS_OFF"); else material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         /// <summary>An unlit see-through material (the same Sprites/Default shader the rain uses, known to work in this project).</summary>
         public static Material Sprite(string name, Texture2D texture, Color color, Vector2? tiling = null)
         {

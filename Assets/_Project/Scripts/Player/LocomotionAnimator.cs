@@ -35,6 +35,8 @@ namespace ApexSingularity.Player
         public string fallState = "Fall";
         public string sitState = "Sit";
         public string standUpState = "StandUp";
+        [Tooltip("The crouch the thief waits in before the snatch (the Crouch_Idle_Loop clip). Patch 26.")]
+        public string crouchState = "Crouch";
         [Tooltip("The trigger for the punch on the upper-body layer, used while sitting.")]
         public string seatPunchTrigger = "SeatPunch";
         [Tooltip("Clip names, used to read how long they last.")]
@@ -409,8 +411,29 @@ namespace ApexSingularity.Player
             return ClipSeconds(standUpClipName, 1f);
         }
 
+        /// <summary>Crouch low and stay there (Crouch_Idle_Loop). Returns false if there is no crouch state (the caller then lets him stand).</summary>
+        public bool PlayCrouch()
+        {
+            return StartPose(crouchState, 0.25f);
+        }
+
+        /// <summary>
+        /// Poses the bones right now, from the state the Animator is in. Call it when something must be measured in the same frame the
+        /// state was changed (the director measures a hand to put the purse in it).
+        /// </summary>
+        public void PoseNow()
+        {
+            if (animator != null) animator.Update(0f);
+        }
+
         /// <summary>Back to walking and standing, blended smoothly.</summary>
         public void EndPose()
+        {
+            EndPose(poseBlendSeconds);
+        }
+
+        /// <summary>Back to walking and standing, blended over the given seconds (a slower blend makes a crouch rise like a stand-up).</summary>
+        public void EndPose(float blendSeconds)
         {
             if (animator == null) return;
             posed = false;
@@ -421,7 +444,7 @@ namespace ApexSingularity.Player
             smoothedSpeed = 0f;
             animator.speed = 1f;
             animator.SetFloat(speedHash, 0f);
-            animator.CrossFadeInFixedTime(Animator.StringToHash(locomotionState), poseBlendSeconds, 0);
+            animator.CrossFadeInFixedTime(Animator.StringToHash(locomotionState), Mathf.Max(0.01f, blendSeconds), 0);
         }
 
         /// <summary>Back to standing at once (used when the scene is replayed).</summary>

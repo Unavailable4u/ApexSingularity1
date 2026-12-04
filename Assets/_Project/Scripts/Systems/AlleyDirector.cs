@@ -80,8 +80,14 @@ namespace ApexSingularity.Systems
         [Tooltip("Where the woman stops walking if nobody grabs her (metres, ground level).")]
         public Vector3 womanWalkTarget = new Vector3(0.6f, 0f, 4f);
         public float womanWalkSpeed = 1.4f;
-        [Tooltip("How long the thief waits in the doorway after she passes him.")]
+        [Tooltip("The least time (seconds, counted from when she starts walking) the thief stays hidden. He also waits until she has walked past him, so he never jumps out in front of her.")]
         public float lurkSeconds = 2.4f;
+        [Tooltip("Patch 26: the thief waits crouched in the doorway, watching her come, instead of standing there. Untick to make him stand.")]
+        public bool thiefHidesCrouched = true;
+        [Tooltip("How far past him (metres along her path) she must be before he comes out.")]
+        public float passDistance = 0.45f;
+        [Tooltip("Seconds he takes to come up out of the crouch before he starts to run.")]
+        public float riseSeconds = 0.4f;
         [Tooltip("Keep this at or above the Run speed in AC_Mannequin (5), or the legs mix the Walk and Run clips and look wrong.")]
         public float thiefChaseSpeed = 5.2f;
         public float thiefRunSpeed = 5.2f;
@@ -338,11 +344,19 @@ namespace ApexSingularity.Systems
                 cameraRig.CutTo(CutsceneCamera.Shot.ThirdPerson, 0f);
             }
             raaidWalk = StartCoroutine(WalkRaaid());
-            yield return new WaitForSeconds(startDelay);
 
-            // The woman walks toward the open end of the alley and the thief lurks in the doorway.
+            // The purse is in her right hand from the first frame (patch 26). The thief is already hiding: crouched in the doorway.
+            HoldPurse(woman);
+            HideThief();
+            yield return null;
+            if (purse.IsChildOf(woman)) HoldPurse(woman); // once more, now that the Animator has run a frame
+            yield return new WaitForSeconds(Mathf.Max(0f, startDelay - Time.deltaTime));
+
+            // The woman walks toward the open end of the alley. The thief watches her from the doorway, crouched, and only
+            // comes out once she has walked past him.
             womanWalk = StartCoroutine(WalkWoman());
-            yield return new WaitForSeconds(lurkSeconds);
+            yield return LurkUntilSheHasPassed();
+            yield return ThiefRises();
 
             // She has passed him. He steps out and catches up from behind.
             while (FlatDistance(thief.position, woman.position) > grabDistance)
@@ -374,6 +388,48 @@ namespace ApexSingularity.Systems
                 }
                 yield return null;
             }
+        }
+
+        // ---------------------------------------------------------------- the thief hides, then comes out
+
+        // He crouches in the doorway and looks toward her. If there is no crouch clip he just stands, as before.
+        private void HideThief()
+        {
+            if (!thiefHidesCrouched) return;
+            LocomotionAnimator animation = thief.GetComponent<LocomotionAnimator>();
+            if (animation != null) animation.PlayCrouch();
+        }
+
+        // Crouched, he follows her with his eyes: his head turns toward her as she comes and goes past. He stays at least
+        // lurkSeconds, and until she is passDistance metres past him along her path. (The 8 second cap is only a safety.)
+        private IEnumerator LurkUntilSheHasPassed()
+        {
+            Vector3 walkDirection = FlatDirection(womanStartPose.position, womanWalkTarget);
+            HeadTurn head = thief.GetComponent<HeadTurn>();
+            float waited = 0f;
+            while (waited < 8f)
+            {
+                float passed = Vector3.Dot(woman.position - thief.position, walkDirection);
+                if (waited >= lurkSeconds && passed > passDistance) break;
+
+                if (head != null)
+                {
+                    Vector3 toWoman = woman.position - thief.position;
+                    toWoman.y = 0f;
+                    if (toWoman.sqrMagnitude > 0.01f) head.LookOverShoulder(Vector3.SignedAngle(thief.forward, toWoman, Vector3.up));
+                }
+                waited += Time.deltaTime;
+                yield return null;
+            }
+        }
+
+        // He comes up out of the crouch, one short beat, and then the chase starts.
+        private IEnumerator ThiefRises()
+        {
+            LocomotionAnimator animation = thief.GetComponent<LocomotionAnimator>();
+            if (animation != null && thiefHidesCrouched) animation.EndPose(riseSeconds);
+            if (thiefHidesCrouched) yield return new WaitForSeconds(riseSeconds * 0.7f);
+            ReleaseHeadTurn(thief);
         }
 
         // ---------------------------------------------------------------- beat: the bump
@@ -636,7 +692,9 @@ namespace ApexSingularity.Systems
                 yield return null;
             }
 
-            // He feels the weight land on him and fights it. (His line is on its own subtitle strip, so hers stays up.)
+            // He feels the weight land on him. He looks straight at Raaid, raises his hands and begs him to stop (ThiefReactions).
+            // (His line is on its own subtitle strip, so hers stays up.)
+            thiefReactions.lookTarget = raaidAnimation != null && raaidAnimation.GetBone(HumanBodyBones.Head) != null ? raaidAnimation.GetBone(HumanBodyBones.Head) : raaid;
             thiefReactions.Begin(ThiefReactions.Mode.Struggling);
 
             // She is still on the ground, still calling. Raaid never looks at her.
@@ -1020,9 +1078,9 @@ namespace ApexSingularity.Systems
         {
             purse.SetParent(null, true);
             Vector3 from = purse.position;
-            Vector3 to = new Vector3(groundPoint.x, 0.05f, groundPoint.z);
+            Vector3 to = new Vector3(groundPoint.x, 0.035f, groundPoint.z);
             Quaternion fromRotation = purse.rotation;
-            Quaternion toRotation = Quaternion.Euler(90f, 35f, 0f); // lying flat
+            Quaternion toRotation = Quaternion.Euler(-90f, 35f, 0f); // lying flat, the flap with the crown facing up
 
             float progress = 0f;
             while (progress < 1f)
@@ -1062,7 +1120,11 @@ namespace ApexSingularity.Systems
             }
         }
 
-        // The purse goes into the character's right hand and stays there (it follows the arm while he runs).
+        // The purse goes into the character's right hand and stays there (it follows the arm while she walks and he runs).
+        // Patch 26: it used to float beside her (it was fixed to her body, not her hand). Now it is held like a clutch:
+        // the long side along the way she faces, the flap turned outward, the lower edge in the fist.
+        // The hand is measured (the middle of the palm, between the wrist and the first knuckle of the middle finger), so no number
+        // depends on the model's size or on which way its bones point.
         private void HoldPurse(Transform holder)
         {
             Animator animator = holder.GetComponentInChildren<Animator>();
@@ -1076,11 +1138,30 @@ namespace ApexSingularity.Systems
                 return;
             }
 
+            // Pose the bones now, so the hand is where the animation puts it this very frame.
+            LocomotionAnimator animation = holder.GetComponent<LocomotionAnimator>();
+            if (animation != null) animation.PoseNow();
+
+            Transform knuckle = animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
+            Vector3 palm = knuckle != null ? Vector3.Lerp(hand.position, knuckle.position, 0.55f) : hand.position;
+
+            // The flap faces away from the body (to the right of the holder); up stays up; the long side runs front to back.
+            Vector3 outward = holder.right;
+            outward.y = 0f;
+            if (outward.sqrMagnitude < 0.0001f) outward = Vector3.right;
+            // Let go of whatever it was on, so its size is the real size again (a bone can carry a scale), then place it.
+            purse.SetParent(null, false);
+            purse.localScale = Vector3.one;
+            purse.rotation = Quaternion.LookRotation(outward.normalized, Vector3.up);
+            // The fist closes on the lower part of the purse, so its middle sits a little above the palm.
+            purse.position = palm + Vector3.up * (AlleyPurseHeight * 0.36f);
+
             // "true" keeps its size and place in the scene while it becomes a child of the hand bone.
             purse.SetParent(hand, true);
-            purse.position = hand.position - holder.up * 0.12f + holder.forward * 0.05f;
-            purse.rotation = holder.rotation;
         }
+
+        // The purse is 0.125 m tall (AlleyPurse.Height in the Editor folder, which the game code cannot see).
+        private const float AlleyPurseHeight = 0.125f;
 
         // The thief turns his head over the shoulder the woman is on. The side is chosen once, so it never flips.
         private void LookBackAtWoman()

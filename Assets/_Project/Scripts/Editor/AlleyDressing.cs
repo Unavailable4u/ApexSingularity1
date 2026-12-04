@@ -17,7 +17,7 @@ namespace ApexSingularity.EditorTools
     /// Nothing here has a collider, and nothing solid stands in the middle lane (|x| below 1.5) where the characters act.
     /// Called by AlleyPrototypeBuilder. Every number can be changed; the cheat sheet is in docs/VISUAL_POLISH.md.
     /// </summary>
-    internal static class AlleyDressing
+    internal static partial class AlleyDressing
     {
         // ---------- size of the alley (must match AlleyPrototypeBuilder) ----------
         public const float HalfWidth = 3f;
@@ -44,7 +44,7 @@ namespace ApexSingularity.EditorTools
         {
             public static Material Concrete, Brick, Crate, Curb, CurbEdge, Gutter;
             public static Material DarkMetal, RustMetal, Duct, Pipe, YellowPipe, LampMetal, DoorSteel, Shutter, Cable;
-            public static Material BinBlack, BinGrey, BinGreen, Bag, Rubber, Plank, Tarp, PalletWood;
+            public static Material BinBlack, BinGrey, BinGreen, Bag, BagGrey, BagBlue, Cardboard, Rubber, Plank, Tarp, PalletWood;
             public static Material Orange, White, Yellow, Cone, ScaffRed, ScaffPole;
             public static Material Frame, Boarded, GlassDark0, GlassDark1, GlassDark2, GlassLit0, GlassLit1, GlassCool;
             public static Material BulbWarm, BulbCool, BulbRed, BulbWhite, NeonPink, NeonCyan, Beacon;
@@ -86,17 +86,24 @@ namespace ApexSingularity.EditorTools
             Mat.BinBlack = AlleyKit.Lit("M_BinBlack", new Color(0.03f, 0.032f, 0.036f), 0.6f);
             Mat.BinGrey = AlleyKit.Lit("M_BinGrey", new Color(0.17f, 0.18f, 0.19f), 0.55f);
             Mat.BinGreen = AlleyKit.Lit("M_BinGreen", new Color(0.04f, 0.16f, 0.11f), 0.5f);
-            Mat.Bag = AlleyKit.Lit("M_TrashBag", new Color(0.012f, 0.012f, 0.016f), 0.85f);
+            // Trash bags (patch 26): they used to be glossy near-black and the lamps and neon made bright coloured dots on them, so they
+            // looked like they glowed. Now they are a duller plastic: low smoothness (a broad, faint sheen instead of tiny hot spots) and no
+            // reflections from the probe. Three colours, so a heap is not one shade. To dim them more, lower the smoothness.
+            Mat.Bag = AlleyKit.Matte(AlleyKit.Lit("M_TrashBag", new Color(0.022f, 0.023f, 0.028f), 0.3f), true, false);
+            Mat.BagGrey = AlleyKit.Matte(AlleyKit.Lit("M_TrashBagGrey", new Color(0.075f, 0.08f, 0.088f), 0.28f), true, false);
+            Mat.BagBlue = AlleyKit.Matte(AlleyKit.Lit("M_TrashBagBlue", new Color(0.02f, 0.03f, 0.07f), 0.3f), true, false);
+            Mat.Cardboard = AlleyKit.Matte(AlleyKit.Lit("M_Cardboard", new Color(0.2f, 0.145f, 0.09f), 0.08f), false, false);
             Mat.Rubber = AlleyKit.Lit("M_Rubber", new Color(0.018f, 0.018f, 0.02f), 0.2f);
             Mat.Plank = AlleyKit.Lit("M_Plank", new Color(0.3f, 0.23f, 0.15f), 0.3f);
             Mat.Tarp = AlleyKit.Lit("M_Tarp", new Color(0.42f, 0.45f, 0.45f), 0.6f);
             Mat.PalletWood = AlleyKit.Lit("M_PalletWood", new Color(0.22f, 0.16f, 0.1f), 0.25f);
 
-            // The orange of the traffic posts glows a little, as if a lamp were catching their reflective paint.
-            Mat.Orange = AlleyKit.Lit("M_SafetyOrange", new Color(0.9f, 0.25f, 0.03f), 0.5f, 0f, new Color(0.32f, 0.07f, 0.005f));
-            Mat.White = AlleyKit.Lit("M_ReflectiveWhite", new Color(0.8f, 0.82f, 0.85f), 0.65f, 0f, new Color(0.25f, 0.26f, 0.28f));
+            // The orange of the traffic posts and cones. Patch 26 turned the glow down a lot (it was 0.32): plastic cones do not shine by
+            // themselves, they only catch a lamp. A trace is left so they do not go black in the shadow.
+            Mat.Orange = AlleyKit.Lit("M_SafetyOrange", new Color(0.9f, 0.25f, 0.03f), 0.5f, 0f, new Color(0.05f, 0.012f, 0f));
+            Mat.White = AlleyKit.Lit("M_ReflectiveWhite", new Color(0.8f, 0.82f, 0.85f), 0.7f, 0f, new Color(0.05f, 0.052f, 0.056f));
             Mat.Yellow = AlleyKit.Lit("M_BollardYellow", new Color(0.85f, 0.62f, 0.03f), 0.5f, 0f, new Color(0.2f, 0.13f, 0f));
-            Mat.Cone = AlleyKit.Lit("M_TrafficCone", new Color(0.9f, 0.3f, 0.04f), 0.45f, 0f, new Color(0.25f, 0.06f, 0f));
+            Mat.Cone = AlleyKit.Lit("M_TrafficCone", new Color(0.92f, 0.3f, 0.04f), 0.4f, 0f, new Color(0.04f, 0.01f, 0f));
             Mat.ScaffRed = AlleyKit.Lit("M_ScaffoldRed", new Color(0.62f, 0.07f, 0.05f), 0.5f, 0.4f, new Color(0.12f, 0.01f, 0.005f));
             Mat.ScaffPole = AlleyKit.Lit("M_ScaffoldPole", new Color(0.4f, 0.4f, 0.42f), 0.5f, 0.85f);
 
@@ -691,12 +698,10 @@ namespace ApexSingularity.EditorTools
             // A green skip on the left, next to where the thief lurks.
             Dumpster(-1, 5.9f, 1.9f, 1.05f, 1.1f, Mat.BinGreen, false, "Dumpster_L");
 
-            // Trash bags in heaps.
-            BagHeap(1, -1.9f, 6, 0.6f, "Bags_R_A");
-            BagHeap(-1, -5.1f, 7, 0.65f, "Bags_L_A");
-            BagHeap(-1, 3.0f, 5, 0.55f, "Bags_L_B");
-            BagHeap(1, 11.0f, 5, 0.55f, "Bags_R_B");
-            BagHeap(-1, 8.8f, 4, 0.5f, "Bags_L_C");
+            // Trash bags in heaps (patch 26: BuildTrashHeaps in AlleyDressingProps.cs). Every solid thing is listed first, so no bag
+            // lands on a cone, a bin, the scaffold or the thief's hiding place.
+            PlanObstacles();
+            BuildTrashHeaps();
         }
 
         private static void Dumpster(int side, float z, float length, float depth, float height, Material body, bool lidOpen, string name)
@@ -772,70 +777,8 @@ namespace ApexSingularity.EditorTools
             AlleyKit.Cylinder(name + "_Wheel", V(In(side, 0.1f), CurbHeight + 0.06f, z), 0.07f, width * 0.95f, Mat.Rubber, furniture, V(90f, 0f, 0f));
         }
 
-        // A heap of glossy black bags: squashed spheres with a twisted top.
-        private static void BagHeap(int side, float z, int count, float spread, string name)
-        {
-            float baseX = In(side, 0.45f);
-            for (int i = 0; i < count; i++)
-            {
-                float dx = Rand(-0.15f, 0.6f) * -side;
-                float dz = Rand(-spread, spread);
-                float size = Rand(0.4f, 0.62f);
-                bool onTop = i > 2;
-                float y = CurbHeight + size * 0.38f + (onTop ? Rand(0.22f, 0.38f) : 0f);
-                Vector3 position = V(baseX + dx * (onTop ? 0.4f : 1f), y, z + dz * (onTop ? 0.5f : 1f));
-                AlleyKit.Sphere(name + "_Bag" + i, position, V(size, size * 0.78f, size * 0.9f), Mat.Bag, furniture, V(Rand(-12f, 12f), Rand(0f, 180f), Rand(-12f, 12f)), true);
-                AlleyKit.Sphere(name + "_Knot" + i, position + V(0f, size * 0.38f, 0f), V(0.09f, 0.12f, 0.09f), Mat.Bag, furniture);
-            }
-        }
-
         // ------------------------------------------------------------------ orange posts, bollards, cones
-
-        private static void BuildStreetFurniture()
-        {
-            // Two orange delineator posts in the foreground on the right, like the first photo. They lean a little.
-            DelineatorPost(V(1.78f, 0f, -9.5f), 3f, "Post_A");
-            DelineatorPost(V(1.92f, 0f, -8.35f), -4f, "Post_B");
-
-            // Yellow bollards on the left kerb edge, and cones by the scaffolding.
-            for (int i = 0; i < 3; i++)
-            {
-                float z = -5.4f + i * 0.5f;
-                float x = -(RoadHalfWidth + 0.08f);
-                AlleyKit.Taper("Bollard_" + i, 0.085f, 0.085f, 1.05f, 12, Mat.Yellow, furniture, V(x, CurbHeight, z), null, true);
-                AlleyKit.Sphere("Bollard_Cap_" + i, V(x, CurbHeight + 1.05f, z), V(0.17f, 0.1f, 0.17f), Mat.Yellow, furniture);
-                AlleyKit.Taper("Bollard_Band_" + i, 0.088f, 0.088f, 0.06f, 12, Mat.White, furniture, V(x, CurbHeight + 0.82f, z));
-            }
-            TrafficCone(V(-1.75f, 0f, -9.9f), 0f, "Cone_A");
-            TrafficCone(V(-1.55f, 0f, -6.6f), 0f, "Cone_B");
-            TrafficCone(V(-1.9f, 0f, -4.9f), 80f, "Cone_C"); // knocked over
-        }
-
-        private static void DelineatorPost(Vector3 position, float leanDegrees, string name)
-        {
-            AlleyKit.Taper(name + "_Base", 0.2f, 0.17f, 0.04f, 14, Mat.Rubber, furniture, position);
-            GameObject pivot = new GameObject(name);
-            pivot.transform.SetParent(furniture, false);
-            pivot.transform.localPosition = position + V(0f, 0.04f, 0f);
-            pivot.transform.localEulerAngles = V(0f, 0f, leanDegrees);
-            AlleyKit.Taper(name + "_Post", 0.05f, 0.04f, 1.0f, 12, Mat.Orange, pivot.transform, Vector3.zero, null, true);
-            for (int i = 0; i < 2; i++)
-            {
-                AlleyKit.Taper(name + "_Band" + i, 0.052f, 0.052f, 0.07f, 12, Mat.White, pivot.transform, V(0f, 0.6f + i * 0.13f, 0f));
-            }
-            AlleyKit.Taper(name + "_Top", 0.045f, 0.03f, 0.05f, 12, Mat.Orange, pivot.transform, V(0f, 1.0f, 0f));
-        }
-
-        private static void TrafficCone(Vector3 position, float tiltDegrees, string name)
-        {
-            GameObject pivot = new GameObject(name);
-            pivot.transform.SetParent(furniture, false);
-            pivot.transform.localPosition = position + V(0f, tiltDegrees > 1f ? 0.14f : 0f, 0f);
-            pivot.transform.localEulerAngles = V(0f, 0f, tiltDegrees);
-            AlleyKit.Box(name + "_Plate", V(0f, 0.015f, 0f), V(0.34f, 0.03f, 0.34f), Mat.Cone, pivot.transform);
-            AlleyKit.Taper(name + "_Body", 0.13f, 0.03f, 0.62f, 14, Mat.Cone, pivot.transform, V(0f, 0.03f, 0f), null, true);
-            AlleyKit.Taper(name + "_Stripe", 0.088f, 0.075f, 0.1f, 14, Mat.White, pivot.transform, V(0f, 0.33f, 0f));
-        }
+        // Moved to AlleyDressingProps.cs in patch 26 (BuildStreetFurniture, TrafficCone, DelineatorPost).
 
         // ------------------------------------------------------------------ crates, pallets, barrels (near the dead end)
 

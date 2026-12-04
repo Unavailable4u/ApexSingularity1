@@ -68,7 +68,6 @@ namespace ApexSingularity.EditorTools
             Material thiefMat = MakeMaterial("M_ThiefPlaceholder", new Color(0.55f, 0.15f, 0.12f), 0.3f);
             Material markerMat = MakeMaterial("M_FacingMarker", new Color(0.95f, 0.95f, 0.95f), 0.3f);
             Material womanMat = MakeMaterial("M_WomanPlaceholder", new Color(0.55f, 0.4f, 0.75f), 0.3f);
-            Material purseMat = MakeMaterial("M_PursePlaceholder", new Color(0.9f, 0.7f, 0.1f), 0.4f, 0f, new Color(0.4f, 0.28f, 0.02f));
 
             // The fog, the ambient light, the sky and the moon are set by AlleyAtmosphere once the camera exists (patch 25).
 
@@ -155,8 +154,11 @@ namespace ApexSingularity.EditorTools
             // Lets him squirm, snap his head at each punch and go still after the last one. Idle until the director wakes it.
             thief.gameObject.AddComponent<ThiefReactions>();
 
-            // Her purse hangs at her side until the thief grabs it.
-            GameObject purse = Prim(PrimitiveType.Cube, "Purse_Placeholder", new Vector3(0.4f, 0.85f, 0.1f), new Vector3(0.3f, 0.22f, 0.1f), purseMat, woman, Vector3.zero, false);
+            // Her purse: the pink quilted clutch from the owner's design (patch 26, AlleyPurse). The director puts it into her right hand
+            // when the scene starts (so it follows her arm while she walks), and into the thief's hand when he snatches it.
+            // Until then it hangs at her side.
+            GameObject purse = AlleyPurse.Build(woman);
+            purse.transform.localPosition = new Vector3(0.3f, 0.85f, 0.05f);
 
             // ---------- T-103: camera and control ----------
             GameObject cameraObject = new GameObject("Main Camera");
@@ -439,6 +441,11 @@ namespace ApexSingularity.EditorTools
             if (sit != null) machine.AddState("Sit").motion = sit;
             else Debug.LogWarning("[Builder] Sitting_Idle_Loop not found in " + AnimationLibraryPath + ". Raaid will not sit.");
             if (standUp != null) machine.AddState("StandUp").motion = standUp;
+
+            // Patch 26: the thief waits crouched in the doorway before he snatches the purse (the director plays "Crouch").
+            AnimationClip crouch = LoadAnimationClip("Crouch_Idle_Loop");
+            if (crouch != null) machine.AddState("Crouch").motion = crouch;
+            else Debug.LogWarning("[Builder] Crouch_Idle_Loop not found in " + AnimationLibraryPath + ". The thief will wait standing up.");
 
             // A second layer that only moves the arms and head, so Raaid can punch while the legs stay seated.
             while (controller.layers.Length > 1) controller.RemoveLayer(controller.layers.Length - 1);

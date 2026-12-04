@@ -132,7 +132,8 @@ namespace ApexSingularity.EditorTools
             main.simulationSpace = ParticleSystemSimulationSpace.World;
 
             ParticleSystem.EmissionModule emission = particles.emission;
-            emission.rateOverTime = 160f;
+            // Patch 26: half as many. The drops themselves now splash where they land (AlleyRain), so these rings only add to that.
+            emission.rateOverTime = 80f;
 
             // A thin flat box over the whole floor of the alley.
             ParticleSystem.ShapeModule shape = particles.shape;
