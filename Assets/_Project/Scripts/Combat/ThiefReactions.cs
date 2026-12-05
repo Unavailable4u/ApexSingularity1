@@ -18,6 +18,15 @@ namespace ApexSingularity.Combat
     /// and he does not shake his head any more, because that was looking away. When the killing punch lands the hands drop.
     /// Both gestures are done by aiming bones at world directions (like HeadTurn), so they work whichever way he fell.
     ///
+    /// Patch 27, looking at Raaid: the head is now solved directly. The script works out the orientation the head must have so his face points
+    /// at the target (the camera, when it is the first-person shot) with the top of his head toward the crown side of the torso, and sets it,
+    /// so it does not depend on how the held fall left the head. Before it nudged the head by the shortest turn, which could leave it facing
+    /// away from Raaid. If his face is still a bit off, turn \"faceCorrection\" while playing. The Console prints the error once per run.
+    ///
+    /// Patch 27, dying: when the killing punch lands the arms and legs stop following the held fall pose and become limp. Each limb is a
+    /// two-bone chain pinned to the shoulder or hip that falls under gravity, rests on the road and is kept out of the torso, so the hands
+    /// drop onto the ground (or onto his chest) like a dead man's. His head also comes to rest facing the sky.
+    ///
     /// The director calls: Begin (he is down), Hit (a punch landed), Die (the killing punch), Release (he is spared).
     /// If this component is not on the thief, AlleyDirector adds it by itself when the scene starts.
     /// </summary>
@@ -51,8 +60,12 @@ namespace ApexSingularity.Combat
         public Transform lookTarget;
         [Tooltip("Seconds he takes to bring his hands up when Raaid sits on him.")]
         public float surrenderSeconds = 0.4f;
-        [Tooltip("How far his face may turn to face Raaid, in degrees. Past this he looks as far as he can.")]
-        public float maxLookDegrees = 80f;
+        [Tooltip("The most his head may turn to face Raaid, in degrees. Very high on purpose: he must look at Raaid whichever way the fall left his head.")]
+        public float maxLookTurnDegrees = 175f;
+        [Tooltip("Look into the camera lens instead of at Raaid's head when the camera is this close to Raaid (the first-person shot). 0 = never.")]
+        public float lookIntoCameraWithin = 2.5f;
+        [Tooltip("Fine tuning while playing. If his face points a little off, turn this: X tips the face down (+) or up (-), Y turns it to his right (+) or left (-). 0, 0, 0 = as measured.")]
+        public Vector3 faceCorrection = Vector3.zero;
         [Tooltip("Upper arm: how much it points out to the side, toward the top of his head, and up. These three are mixed, so only the ratio matters.")]
         public float upperArmOut = 0.6f;
         public float upperArmTowardHead = 0.5f;
@@ -85,6 +98,20 @@ namespace ApexSingularity.Combat
         [Tooltip("Damping used for the last snap. Higher than the normal damping, so he settles fast and stays still.")]
         public float dyingDamping = 30f;
 
+        [Header("Dead man (limp limbs and head)")]
+        [Tooltip("When the killing punch lands the arms and legs go limp: they fall under gravity and lie on the ground. Untick to keep them in the held fall pose.")]
+        public bool limpLimbs = true;
+        [Tooltip("The legs go limp too (a half-fallen body often has a knee in the air).")]
+        public bool limpLegs = true;
+        [Tooltip("How hard gravity pulls the limp limbs, in metres per second squared.")]
+        public float limbGravity = 9.81f;
+        [Tooltip("How much of the limb's speed is kept each step. Lower = it settles faster.")]
+        public float limbSpeedKept = 0.992f;
+        [Tooltip("Height of the road, in metres. The director sets it from its own groundLevel.")]
+        public float groundLevel = 0f;
+        [Tooltip("The dead head rests facing the sky (as a dead man's does) instead of however the held fall left it.")]
+        public bool deadHeadFacesSky = true;
+
         private class BoneTrack
         {
             public Transform bone;
@@ -95,9 +122,9 @@ namespace ApexSingularity.Combat
         }
 
         private readonly List<BoneTrack> tracks = new List<BoneTrack>();
-        private Transform head, neck, spine, chest, upperChest;
+        private Transform hips, head, neck, spine, chest, upperChest;
         private Transform leftUpperArm, rightUpperArm, leftLowerArm, rightLowerArm, leftHand, rightHand;
-        private Transform leftUpperLeg, rightUpperLeg, leftLowerLeg, rightLowerLeg;
+        private Transform leftUpperLeg, rightUpperLeg, leftLowerLeg, rightLowerLeg, leftFoot, rightFoot;
         private bool bonesFound;
 
         private Mode mode = Mode.Off;
@@ -114,7 +141,26 @@ namespace ApexSingularity.Combat
         private float surrenderWeight;     // 0..1, how far his hands are up
         private float lookWeight;          // 0..1, how much he looks at Raaid
         private Vector3 headForwardLocal = Vector3.forward; // the way his face points, in the head bone's own space (measured while he stands)
+        private Vector3 headUpLocal = Vector3.up;           // the way the top of his head points, in the head bone's own space
         private bool faceMeasured;
+        private bool lookReported;         // the Console line about the look error is printed once per run
+        private float deadLookWeight;      // 0..1, how far the dead head has settled to face the sky
+        private bool limpActive;           // true from the killing punch on
+
+        private class Limb
+        {
+            public Transform upper, lower, end;   // shoulder, elbow, wrist (or hip, knee, ankle)
+            public bool isArm;
+            public float l1, l2;                  // bone lengths in metres
+            public float r1, r2;                  // how far the joint centres stay above the road (the thickness of the limb)
+            public Vector3 p1, p2, q1, q2;        // elbow and wrist now, and one step ago (that difference is the speed)
+            public Vector3 hinge;                 // the way the joint may fold (zero = unknown)
+            public bool started;
+            public bool hasRecorded;
+            public Vector3 rec1, rec2;            // where the joints were drawn last frame, so the fall starts from what the player saw
+        }
+        private readonly List<Limb> limbs = new List<Limb>();
+        private float stillSeconds;
 
         public Mode Current { get { return mode; } }
         public bool IsDead { get { return mode == Mode.Dead; } }
@@ -148,6 +194,7 @@ namespace ApexSingularity.Combat
             Kick(fistPosition, 1.3f);
             mode = Mode.Dying;
             dyingTime = 0f;
+            limpActive = limpLimbs;   // from now on the arms and legs fall instead of following the held pose
         }
 
         /// <summary>Stop all of it and give the animation its bones back (he is spared and gets up, or the scene is replayed).</summary>
@@ -163,6 +210,15 @@ namespace ApexSingularity.Combat
             dyingTime = 0f;
             surrenderWeight = 0f;
             lookWeight = 0f;
+            deadLookWeight = 0f;
+            limpActive = false;
+            lookReported = false;
+            stillSeconds = 0f;
+            for (int i = 0; i < limbs.Count; i++)
+            {
+                limbs[i].started = false;
+                limbs[i].hasRecorded = false;
+            }
         }
 
         // ---------------------------------------------------------------- unity
@@ -175,6 +231,7 @@ namespace ApexSingularity.Combat
             if (head != null && !faceMeasured)
             {
                 headForwardLocal = Quaternion.Inverse(head.rotation) * transform.forward;
+                headUpLocal = Quaternion.Inverse(head.rotation) * transform.up;
                 faceMeasured = true;
             }
         }
@@ -251,6 +308,8 @@ namespace ApexSingularity.Combat
             bool pleading = surrender && mode == Mode.Struggling;
             surrenderWeight = Mathf.MoveTowards(surrenderWeight, pleading ? 1f : 0f, dt / Mathf.Max(0.05f, pleading ? surrenderSeconds : 0.25f));
             lookWeight = Mathf.MoveTowards(lookWeight, pleading ? 1f : 0f, dt / 0.3f);
+            bool dead = deadHeadFacesSky && (mode == Mode.Dying || mode == Mode.Dead);
+            deadLookWeight = Mathf.MoveTowards(deadLookWeight, dead ? 1f : 0f, dt / 0.4f);
         }
 
         private void StepDying(float dt)
@@ -274,18 +333,11 @@ namespace ApexSingularity.Combat
         private void ApplyMotion()
         {
             float t = time;
-            Vector3 headAxis = SpineDirection();                 // neck toward head: the head turns around this
+            Vector3 headAxis = SpineDirection();                 // neck toward head, before he turns to look: the arms are aimed from this
+            Vector3 torsoAxis = TorsoDirection();                // hips toward neck: the top of his head points this way
             Vector3 tiltAxis = Vector3.Cross(headAxis, pushDirection);
             bool canTilt = tiltAxis.sqrMagnitude > 0.0001f;
             if (canTilt) tiltAxis.Normalize();
-
-            // The head: shake, snap, slump.
-            // While he pleads he looks at Raaid, so the "no, no" head shake fades out (a shaking head looks away from him).
-            float shake = Mathf.Sin(t * headShakeSpeed * 2f * Mathf.PI + noiseSeed) * headShakeDegrees * energy * (1f - 0.85f * lookWeight);
-            float snap = spring * hitSide * hitHeadTwistDegrees;
-            float slumpTwist = slump * deadHeadSlumpDegrees * hitSide;
-            float headTwist = shake + snap + slumpTwist;
-            float headTilt = spring * hitHeadTiltDegrees + slump * deadHeadSlumpDegrees * 0.5f;
 
             // The chest heaves and jolts.
             float breath = Mathf.Sin(t * breathSpeed * 2f * Mathf.PI + noiseSeed * 0.5f) * breathDegrees * energy;
@@ -302,23 +354,38 @@ namespace ApexSingularity.Combat
                 if (canTilt) Rotate(upperChest, tiltAxis, jolt * 0.4f);
             }
 
-            // Face Raaid first, then the shake and the snap are added on top of that.
-            LookAtTarget();
+            // Face Raaid first (or, once he is dead, the sky), then the shake and the snap are added on top of that.
+            LookAtTarget(torsoAxis);
+            LookAtSky(torsoAxis);
+
+            // The head: shake, snap, slump. They turn around the neck as it is NOW (after he turned to look), not before.
+            Vector3 turnAxis = SpineDirection();
+            Vector3 headTiltAxis = Vector3.Cross(turnAxis, pushDirection);
+            bool canTiltHead = headTiltAxis.sqrMagnitude > 0.0001f;
+            if (canTiltHead) headTiltAxis.Normalize();
+
+            // While he pleads he looks at Raaid, so the "no, no" head shake fades out (a shaking head looks away from him).
+            float shake = Mathf.Sin(t * headShakeSpeed * 2f * Mathf.PI + noiseSeed) * headShakeDegrees * energy * (1f - 0.85f * lookWeight);
+            float snap = spring * hitSide * hitHeadTwistDegrees;
+            float slumpTwist = slump * deadHeadSlumpDegrees * hitSide;
+            float headTwist = shake + snap + slumpTwist;
+            float headTilt = spring * hitHeadTiltDegrees + slump * deadHeadSlumpDegrees * 0.5f;
 
             // Neck takes a share of the head's turn, so the snap does not look like a hinge.
-            Rotate(neck, headAxis, headTwist * 0.35f);
-            if (canTilt) Rotate(neck, tiltAxis, headTilt * 0.35f);
-            Rotate(head, headAxis, headTwist * 0.65f);
-            if (canTilt) Rotate(head, tiltAxis, headTilt * 0.65f);
+            Rotate(neck, turnAxis, headTwist * 0.35f);
+            if (canTiltHead) Rotate(neck, headTiltAxis, headTilt * 0.35f);
+            Rotate(head, turnAxis, headTwist * 0.65f);
+            if (canTiltHead) Rotate(head, headTiltAxis, headTilt * 0.65f);
 
-            // The hands go up, in front of his face.
-            PutHandsUp(headAxis);
+            // The hands go up, in front of his face. Not once the limbs are limp.
+            if (!limpActive) PutHandsUp(headAxis);
 
             // Arms and legs: little twitches, and a flail when he is hit. The arms twitch much less while the hands are up.
             for (int i = 0; i < tracks.Count; i++)
             {
                 BoneTrack track = tracks[i];
                 if (!IsLimb(track.bone)) continue;
+                if (limpActive) continue;                         // limp limbs are moved by the simulation below
                 float amount = twitchDegrees * energy + Mathf.Abs(spring) * hitBodyDegrees * 1.2f;
                 if (IsArm(track.bone)) amount *= 1f - 0.8f * surrenderWeight;
                 if (amount < 0.01f) continue;
@@ -328,10 +395,13 @@ namespace ApexSingularity.Combat
                 float angle = (Noise(n, 37f) - 0.5f) * 2f * amount;
                 Rotate(track.bone, axis.normalized, angle);
             }
+
+            if (limpActive) StepLimbs(Time.deltaTime);
+            else RecordLimbs();
         }
 
-        // Turns the neck and head so his face points at the target, as far as maxLookDegrees allows.
-        private void LookAtTarget()
+        // Turns the neck and head so his face points at the target (Raaid, or the camera lens when it is right by Raaid).
+        private void LookAtTarget(Vector3 torsoUp)
         {
             if (lookWeight <= 0.001f || head == null) return;
             if (lookTarget == null)
@@ -341,21 +411,74 @@ namespace ApexSingularity.Combat
                 lookTarget = player.transform;
             }
 
-            Vector3 wanted = lookTarget.position - head.position;
+            Vector3 point = lookTarget.position;
+            if (lookIntoCameraWithin > 0f)
+            {
+                Camera main = Camera.main;
+                if (main != null && Vector3.Distance(main.transform.position, point) < lookIntoCameraWithin) point = main.transform.position;
+            }
+
+            Vector3 wanted = point - head.position;
             if (wanted.sqrMagnitude < 0.0001f) return;
             wanted.Normalize();
 
-            Vector3 face = head.rotation * headForwardLocal;
-            float angle = Vector3.Angle(face, wanted);
-            float limit = Mathf.Max(1f, maxLookDegrees);
-            float share = angle > limit ? limit / angle : 1f;   // past the limit he turns as far as he can
+            AimFace(wanted, torsoUp, lookWeight);
 
-            // The neck turns part of the way, then the head turns the rest.
-            Quaternion turn = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(face, wanted), share * lookWeight);
-            if (neck != null) neck.rotation = Quaternion.Slerp(Quaternion.identity, turn, 0.4f) * neck.rotation;
-            Vector3 faceAfterNeck = head.rotation * headForwardLocal;
-            Vector3 aimPoint = Vector3.Slerp(face, wanted, share * lookWeight);
-            head.rotation = Quaternion.FromToRotation(faceAfterNeck, aimPoint) * head.rotation;
+            // Say once how well it worked, so a wrong face can be seen in the Console and not only guessed at.
+            if (!lookReported && lookWeight > 0.98f)
+            {
+                lookReported = true;
+                Vector3 face = FaceDirection();
+                Debug.Log("[ThiefReactions] Looking at Raaid: his face is " + Vector3.Angle(face, wanted).ToString("F1") + " degrees off him (should be about 0). If it is not, the face axis is measured wrong: use faceCorrection.");
+            }
+        }
+
+        // Once he is dead his head rests facing the sky.
+        private void LookAtSky(Vector3 torsoUp)
+        {
+            if (deadLookWeight <= 0.001f || head == null) return;
+            AimFace(Vector3.up, torsoUp, deadLookWeight);
+        }
+
+        // The way his face points right now, in the world, including the tuning in faceCorrection.
+        private Vector3 FaceDirection()
+        {
+            return head.rotation * FaceBasis() * Vector3.forward;
+        }
+
+        // The head bone's own space turned so that its Z points out of the face and its Y points to the top of the head.
+        private Quaternion FaceBasis()
+        {
+            Quaternion basis = Quaternion.LookRotation(headForwardLocal, headUpLocal);
+            if (faceCorrection != Vector3.zero) basis = basis * Quaternion.Euler(faceCorrection.x, faceCorrection.y, faceCorrection.z);
+            return basis;
+        }
+
+        // Sets the head so the face points along "wanted" and the top of the head points toward the crown side of the torso
+        // (so the head is not rolled). The result does not depend on how the head was posed before. weight 1 = fully.
+        private void AimFace(Vector3 wanted, Vector3 torsoUp, float weight)
+        {
+            Quaternion faceBasis = FaceBasis();
+            Vector3 face = head.rotation * faceBasis * Vector3.forward;
+            float angle = Vector3.Angle(face, wanted);
+            float limit = Mathf.Max(1f, maxLookTurnDegrees);
+            float share = angle > limit ? limit / angle : 1f;   // never flip the head right round
+
+            Vector3 crown = Vector3.ProjectOnPlane(torsoUp, wanted);
+            if (crown.sqrMagnitude < 0.0001f) crown = Vector3.ProjectOnPlane(head.rotation * faceBasis * Vector3.up, wanted);
+            if (crown.sqrMagnitude < 0.0001f) return;
+            crown.Normalize();
+
+            Quaternion target = Quaternion.LookRotation(wanted, crown) * Quaternion.Inverse(faceBasis);
+            float w = Mathf.Clamp01(share * weight);
+
+            // The neck turns a part of the way, then the head goes the rest, so it looks like a neck and not a hinge.
+            if (neck != null)
+            {
+                Quaternion total = target * Quaternion.Inverse(head.rotation);
+                neck.rotation = Quaternion.Slerp(Quaternion.identity, total, 0.4f * w) * neck.rotation;
+            }
+            head.rotation = Quaternion.Slerp(head.rotation, target, w);
         }
 
         // Raises both hands: the upper arms go out beside the head, the forearms point up in front of the face, and the hands shake.
@@ -409,6 +532,187 @@ namespace ApexSingularity.Combat
             return direction.normalized;
         }
 
+        // ---------------------------------------------------------------- limp limbs
+
+        // While he is alive, remember where each elbow and wrist (or knee and ankle) was drawn. The fall starts from there.
+        private void RecordLimbs()
+        {
+            for (int i = 0; i < limbs.Count; i++)
+            {
+                Limb limb = limbs[i];
+                limb.rec1 = limb.lower.position;
+                limb.rec2 = limb.end.position;
+                limb.hasRecorded = true;
+            }
+        }
+
+        // Each limb is a chain: shoulder (pinned to the moving body) - elbow - wrist. The elbow and wrist are points that fall under
+        // gravity, keep the bone lengths, rest on the road and stay out of the torso. The bones are then turned to follow the points.
+        private void StepLimbs(float dt)
+        {
+            if (limbs.Count == 0 || hips == null || neck == null) return;
+            dt = Mathf.Min(dt, 0.05f);
+            if (dt < 0.0001f) { AimLimbs(); return; }   // hit-stop: nothing moves, but the pose is still written back
+
+            // The torso is a capsule from the hips to the neck. Its thickness follows the body size.
+            Vector3 a = hips.position;
+            Vector3 b = neck.position;
+            float torsoRadius = 0.27f * (b - a).magnitude;
+
+            float moved = 0f;
+            const float step = 1f / 120f;
+            float remaining = dt;
+            while (remaining > 0.00001f)
+            {
+                float h = Mathf.Min(remaining, step);
+                remaining -= h;
+                for (int i = 0; i < limbs.Count; i++)
+                {
+                    Limb limb = limbs[i];
+                    if (!limb.started) StartLimb(limb);
+                    moved += StepOneLimb(limb, h, a, b, torsoRadius);
+                }
+            }
+
+            // Once the body has stopped moving and the limbs have lain still for a while, count him as at rest.
+            bool still = moved / Mathf.Max(0.0001f, dt) < 0.02f * limbs.Count;
+            stillSeconds = still ? stillSeconds + dt : 0f;
+            AimLimbs();
+        }
+
+        private void StartLimb(Limb limb)
+        {
+            Vector3 root = limb.upper.position;
+            limb.l1 = (limb.lower.position - root).magnitude;
+            limb.l2 = (limb.end.position - limb.lower.position).magnitude;
+            limb.r1 = (limb.isArm ? 0.22f : 0.18f) * limb.l1;
+            limb.r2 = (limb.isArm ? 0.15f : 0.17f) * limb.l2;
+
+            Vector3 elbow = limb.hasRecorded ? limb.rec1 : limb.lower.position;
+            Vector3 wrist = limb.hasRecorded ? limb.rec2 : limb.end.position;
+            limb.p1 = root + SafeDirection(elbow - root, limb.lower.position - root) * limb.l1;
+            limb.p2 = limb.p1 + SafeDirection(wrist - limb.p1, limb.end.position - limb.lower.position) * limb.l2;
+            limb.q1 = limb.p1;
+            limb.q2 = limb.p2;
+
+            // Which way the joint folds, taken from how it is bent now. An arm or leg cannot fold the other way.
+            Vector3 d1 = (limb.p1 - root).normalized;
+            Vector3 d2 = (limb.p2 - limb.p1).normalized;
+            Vector3 fold = Vector3.Cross(d1, d2);
+            limb.hinge = fold.magnitude > 0.2f ? fold.normalized : Vector3.zero;
+            limb.started = true;
+        }
+
+        private static Vector3 SafeDirection(Vector3 wanted, Vector3 fallback)
+        {
+            if (wanted.sqrMagnitude > 0.00001f) return wanted.normalized;
+            return fallback.sqrMagnitude > 0.00001f ? fallback.normalized : Vector3.down;
+        }
+
+        // One small time step for one limb (Verlet: the speed is the difference between this position and the last one).
+        // Returns how far the joints moved, to tell when everything has come to rest.
+        private float StepOneLimb(Limb limb, float h, Vector3 torsoA, Vector3 torsoB, float torsoRadius)
+        {
+            Vector3 root = limb.upper.position;   // follows the body, so it is the pinned end
+            Vector3 fall = Vector3.down * (limbGravity * h * h);
+            Vector3 before1 = limb.p1, before2 = limb.p2;
+
+            Vector3 n1 = limb.p1 + (limb.p1 - limb.q1) * limbSpeedKept + fall;
+            Vector3 n2 = limb.p2 + (limb.p2 - limb.q2) * limbSpeedKept + fall;
+            limb.q1 = limb.p1;
+            limb.q2 = limb.p2;
+            limb.p1 = n1;
+            limb.p2 = n2;
+
+            for (int iteration = 0; iteration < 6; iteration++)
+            {
+                // Bone lengths. The shoulder cannot move, the elbow and wrist share the correction.
+                Vector3 d = limb.p1 - root;
+                float length = d.magnitude;
+                if (length > 0.00001f) limb.p1 = root + d * (limb.l1 / length);
+
+                Vector3 e = limb.p2 - limb.p1;
+                length = e.magnitude;
+                if (length > 0.00001f)
+                {
+                    Vector3 correction = e * ((length - limb.l2) / length) * 0.5f;
+                    limb.p1 += correction;
+                    limb.p2 -= correction;
+                }
+
+                // Not folded the wrong way: if it is, straighten it.
+                if (limb.hinge.sqrMagnitude > 0.5f)
+                {
+                    Vector3 d1 = limb.p1 - root;
+                    Vector3 d2 = limb.p2 - limb.p1;
+                    if (Vector3.Dot(Vector3.Cross(d1, d2), limb.hinge) < 0f && d1.sqrMagnitude > 0.00001f)
+                    {
+                        limb.p2 = limb.p1 + d1.normalized * limb.l2;
+                    }
+                }
+
+                // Arms cannot sink into the body: push the elbow and wrist out of the torso capsule.
+                if (limb.isArm)
+                {
+                    limb.p1 = PushOutOfTorso(limb.p1, limb.r1, torsoA, torsoB, torsoRadius);
+                    limb.p2 = PushOutOfTorso(limb.p2, limb.r2, torsoA, torsoB, torsoRadius);
+                }
+
+                // The road.
+                limb.p1 = LandOnRoad(limb.p1, ref limb.q1, limb.r1);
+                limb.p2 = LandOnRoad(limb.p2, ref limb.q2, limb.r2);
+            }
+            return (limb.p1 - before1).magnitude + (limb.p2 - before2).magnitude;
+        }
+
+        private Vector3 LandOnRoad(Vector3 point, ref Vector3 previous, float radius)
+        {
+            float floor = groundLevel + radius;
+            if (point.y >= floor) return point;
+            point.y = floor;
+            previous.y = floor;                                   // it does not bounce
+            previous.x = Mathf.Lerp(previous.x, point.x, 0.7f);   // and the road rubs the sliding off
+            previous.z = Mathf.Lerp(previous.z, point.z, 0.7f);
+            return point;
+        }
+
+        private static Vector3 PushOutOfTorso(Vector3 point, float radius, Vector3 a, Vector3 b, float torsoRadius)
+        {
+            Vector3 axis = b - a;
+            float axisLength = axis.sqrMagnitude;
+            if (axisLength < 0.00001f) return point;
+            float along = Mathf.Clamp01(Vector3.Dot(point - a, axis) / axisLength);
+            Vector3 nearest = a + axis * along;
+            Vector3 away = point - nearest;
+            float distance = away.magnitude;
+            float needed = torsoRadius + radius;
+            if (distance >= needed) return point;
+            away = distance > 0.0001f ? away / distance : Vector3.up;
+            return nearest + away * needed;
+        }
+
+        // Turns each limb's bones so the elbow and wrist sit where the simulation put them.
+        private void AimLimbs()
+        {
+            for (int i = 0; i < limbs.Count; i++)
+            {
+                Limb limb = limbs[i];
+                if (!limb.started) continue;
+                AimBone(limb.upper, limb.lower.position - limb.upper.position, limb.p1 - limb.upper.position, 1f);
+                AimBone(limb.lower, limb.end.position - limb.lower.position, limb.p2 - limb.lower.position, 1f);
+            }
+        }
+
+        // The direction from the hips to the neck: the way the top of his head points when it rests in line with the body.
+        private Vector3 TorsoDirection()
+        {
+            Transform from = hips != null ? hips : (spine != null ? spine : transform);
+            Transform to = neck != null ? neck : head;
+            Vector3 direction = to.position - from.position;
+            if (direction.sqrMagnitude < 0.0001f) return transform.up;
+            return direction.normalized;
+        }
+
         private void Kick(Vector3 fistPosition, float strength)
         {
             FindBones();
@@ -434,6 +738,7 @@ namespace ApexSingularity.Combat
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (animator == null) return;
 
+            hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             head = animator.GetBoneTransform(HumanBodyBones.Head);
             neck = animator.GetBoneTransform(HumanBodyBones.Neck);
             spine = animator.GetBoneTransform(HumanBodyBones.Spine);
@@ -445,6 +750,8 @@ namespace ApexSingularity.Combat
             rightLowerArm = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
             leftHand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
             rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
+            leftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+            rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
             leftUpperLeg = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
             rightUpperLeg = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
             leftLowerLeg = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
@@ -459,7 +766,21 @@ namespace ApexSingularity.Combat
                 if (wanted[i] == null) continue;
                 tracks.Add(new BoneTrack { bone = wanted[i], seed = i * 7.31f });
             }
+            limbs.Clear();
+            AddLimb(leftUpperArm, leftLowerArm, leftHand, true);
+            AddLimb(rightUpperArm, rightLowerArm, rightHand, true);
+            if (limpLegs)
+            {
+                AddLimb(leftUpperLeg, leftLowerLeg, leftFoot, false);
+                AddLimb(rightUpperLeg, rightLowerLeg, rightFoot, false);
+            }
             bonesFound = true;
+        }
+
+        private void AddLimb(Transform upper, Transform lower, Transform end, bool isArm)
+        {
+            if (upper == null || lower == null || end == null) return;
+            limbs.Add(new Limb { upper = upper, lower = lower, end = end, isArm = isArm });
         }
 
         private bool IsLimb(Transform bone)

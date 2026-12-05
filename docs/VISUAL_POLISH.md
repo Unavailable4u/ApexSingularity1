@@ -93,3 +93,10 @@ If the download is blocked: open the three pack pages on ambientCG.com (ids are 
 - Trash bags too bright or too dark: smoothness and colour of `M_TrashBag`, `M_TrashBagGrey`, `M_TrashBagBlue` in `AlleyDressing.MakeMaterials`. Still glinting: set smoothness lower. Heap shapes: `BagHeap` in `AlleyDressingProps.cs` (sizes, how many lie down). Heap places: `BuildTrashHeaps`.
 - Cone or post position: `ConeSpots` and `PostSpots` in `AlleyDressingProps.cs` (the keep-out boxes follow them by themselves). A new solid prop: add a `KeepOut` line in `PlanObstacles`.
 - Purse size: `Width`, `Height`, `Depth` in `AlleyPurse.cs`. Purse glow: `Glow`. Purse too high or low in her hand: the `0.36` in `AlleyDirector.HoldPurse`.
+
+## Patch 27 tuning (rain landings, thief look, dead limbs)
+- Rain too faint or too heavy: the `alpha` colours and `width` values in `AlleyRain.Build` (near layer 0.6 and 0.016). Slow on the laptop: lower `Density`, then the five chances at the top of `AlleyRain.cs` (`DropletChance`, `RingChance`, `CrownChance`, `JetChance`, `MistChance`).
+- Splashes too big or too small: the `startSize` values in `MakeSplashCrown`, `MakeSplashJet`, `MakeSplashRing`. Spray too wild: speed and `shape.angle` in `MakeSplashDroplets`.
+- To repaint the pictures after changing a painter in `AlleyTextureFactory`: menu **Re-make Alley Look Pictures**, then build.
+- The thief's face is a bit off: while playing, select the thief and change `Face Correction` on `ThiefReactions` (X tips the face down with +, Y turns it to his right with +). Tell Claude the final numbers. The Console line `[ThiefReactions] Looking at Raaid` says the error.
+- Dead arms and legs: `Limp Limbs`, `Limp Legs`, `Limb Gravity` (lower = slower fall), `Limb Speed Kept` on `ThiefReactions`. `Dead Head Faces Sky` untick to keep the held head.

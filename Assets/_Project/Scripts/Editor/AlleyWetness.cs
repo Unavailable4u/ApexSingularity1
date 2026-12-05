@@ -11,7 +11,7 @@ namespace ApexSingularity.EditorTools
     /// Visual polish step 3 (wet look): the glossy asphalt had nothing to reflect, so it never read as wet.
     ///   1. A reflection probe is baked once in the middle of the alley. The ground and the puddles then mirror the walls,
     ///      the lamp glow and the neon. It only sees objects marked Reflection Probe Static, which AlleyDressing does (patch 25). It is baked (not live), because live probes cost too much on the laptop.
-    ///   2. Rain splashes: small rings that open and fade on the ground, as drops hit it.
+    ///   2. (Patch 27) The rain splashes are made by AlleyRain, where the drops land. The old random rings were removed.
     /// Menu: Apex Singularity > Add Wet Look To Open Scene. It re-bakes the probe every time, so run it again after the
     /// textures or the lights change. The scene builder calls Apply too, as its very last step.
     /// </summary>
@@ -21,8 +21,6 @@ namespace ApexSingularity.EditorTools
         private const string ProbePath = ProbeFolder + "/RP_Alley.exr";
         private const string ProbeName = "ReflectionProbe_Alley";
         private const string SplashName = "RainSplashes";
-        private const string RingTexturePath = "Assets/_Project/Art/Textures/T_RainRing.png";
-        private const string SplashMaterialPath = "Assets/_Project/Art/Materials/M_RainSplash.mat";
 
         // The alley is 6 m wide and 24 m long (see AlleyPrototypeBuilder), with walls 12 m high (patch 25).
         private const float AlleyWidth = 6f;
@@ -109,95 +107,13 @@ namespace ApexSingularity.EditorTools
             else Debug.LogWarning("[Wet look] The probe baked, but " + ProbePath + " could not be loaded.");
         }
 
+        // Patch 27: the random big double rings are gone. They were drawn on the road at random places, not where drops land, and the
+        // picture was two even white rings, which looked like targets. The drops now splash where they land (AlleyRain). If an older scene
+        // still has the old emitter, take it away.
         private static void AddRainSplashes()
         {
-            // Already there: leave it alone so tuning done in the Inspector survives.
-            if (GameObject.Find(SplashName) != null) return;
-
-            GameObject splashObject = new GameObject(SplashName);
-            GameObject environment = GameObject.Find("Environment");
-            if (environment != null) splashObject.transform.SetParent(environment.transform, false);
-            splashObject.transform.position = new Vector3(0f, 0.03f, 0f); // above the ground and the puddles
-
-            ParticleSystem particles = splashObject.AddComponent<ParticleSystem>();
-
-            ParticleSystem.MainModule main = particles.main;
-            main.loop = true;
-            main.playOnAwake = true;
-            main.maxParticles = 400;
-            main.startLifetime = 0.4f;
-            main.startSpeed = 0f;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.5f);
-            main.startColor = new Color(0.8f, 0.88f, 1f, 0.55f);
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-
-            ParticleSystem.EmissionModule emission = particles.emission;
-            // Patch 26: half as many. The drops themselves now splash where they land (AlleyRain), so these rings only add to that.
-            emission.rateOverTime = 80f;
-
-            // A thin flat box over the whole floor of the alley.
-            ParticleSystem.ShapeModule shape = particles.shape;
-            shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(RoadWidth - 0.1f, 0.01f, AlleyLength - 1f);
-
-            // Each ring opens up as it fades: small at first, then wider.
-            ParticleSystem.SizeOverLifetimeModule size = particles.sizeOverLifetime;
-            size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.3f), new Keyframe(1f, 1f)));
-
-            ParticleSystem.ColorOverLifetimeModule colour = particles.colorOverLifetime;
-            colour.enabled = true;
-            Gradient fade = new Gradient();
-            fade.SetKeys(
-                new GradientColorKey[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                new GradientAlphaKey[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.1f), new GradientAlphaKey(0f, 1f) });
-            colour.color = new ParticleSystem.MinMaxGradient(fade);
-
-            ParticleSystemRenderer particleRenderer = splashObject.GetComponent<ParticleSystemRenderer>();
-            particleRenderer.renderMode = ParticleSystemRenderMode.HorizontalBillboard; // lies flat on the ground
-            particleRenderer.sharedMaterial = LoadOrCreateSplashMaterial();
-            particleRenderer.shadowCastingMode = ShadowCastingMode.Off;
-            particleRenderer.receiveShadows = false;
-        }
-
-        private static Material LoadOrCreateSplashMaterial()
-        {
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(SplashMaterialPath);
-            if (material == null)
-            {
-                Shader shader = Shader.Find("Sprites/Default"); // the same see-through shader as the rain
-                material = new Material(shader);
-                AssetDatabase.CreateAsset(material, SplashMaterialPath);
-            }
-            material.mainTexture = LoadOrCreateRingTexture();
-            material.color = Color.white; // the colour and see-through amount come from the particle's start colour
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
-        private static Texture2D LoadOrCreateRingTexture()
-        {
-            Texture2D existing = AssetDatabase.LoadAssetAtPath<Texture2D>(RingTexturePath);
-            if (existing != null) return existing;
-
-            const int size = 64;
-            Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            Color32[] pixels = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float dx = (x + 0.5f) / size * 2f - 1f;
-                    float dy = (y + 0.5f) / size * 2f - 1f;
-                    float distance = Mathf.Sqrt(dx * dx + dy * dy);
-                    // A thin soft ring at 70 percent of the radius.
-                    float alpha = 1f - AlleyTextures.Ramp(0f, 0.2f, Mathf.Abs(distance - 0.7f));
-                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
-                }
-            }
-            texture.SetPixels32(pixels);
-            texture.Apply();
-            return AlleyTextures.SaveSpriteTexture(RingTexturePath, texture);
+            GameObject old = GameObject.Find(SplashName);
+            if (old != null) UnityEngine.Object.DestroyImmediate(old);
         }
     }
 }

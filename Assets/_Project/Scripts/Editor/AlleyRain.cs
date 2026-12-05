@@ -19,6 +19,15 @@ namespace ApexSingularity.EditorTools
     ///     there, and a share of the hits throw up a few tiny droplets and a small ring, like the splashes in the stills.
     ///   - The wind is a gentle sideways push, so the streaks lean the same way everywhere.
     /// The random splash rings on the road still come from AlleyWetness (fewer of them now).
+    ///
+    /// Patch 27 (the owner's second brief: the rain still did not look like the reference stills):
+    ///   - Streaks are crisp, bright lines (a new picture, T_Look_RainStreakCrisp). The soft glow of patch 26 was thinner than a pixel at the
+    ///     size the Game view is usually shown at, so the rain was nearly invisible. They are a little thicker and brighter too.
+    ///   - A landing is now a small event made of parts, like the stills: a thin ring on the water, a crown with a jagged rim, a thin
+    ///     rebound jet with a round head (the pin shapes in the third still), a spray of droplets thrown up and out, and a faint mist
+    ///     (second still). Each part is a sub-emitter that starts exactly where the drop hit, with its own chance.
+    ///   - The ground plane is added with AddPlane (patch 26 used SetPlane on an empty list, which may not register a plane).
+    ///   - The big double white rings of AlleyWetness are gone: the thin ring above replaces them.
     /// </summary>
     internal static class AlleyRain
     {
@@ -33,22 +42,32 @@ namespace ApexSingularity.EditorTools
         // Height of the collision plane (metres). Just above the road decals, so a splash is not hidden inside the road.
         private const float GroundY = 0.03f;
 
-        // Share of the drops that land with a splash. Lower these first if the laptop struggles.
-        private const float SplashChance = 0.14f;
-        private const float RingChance = 0.05f;
+        // Share of the drops that land with each part of a splash. Lower these first if the laptop struggles.
+        private const float DropletChance = 0.20f;
+        private const float RingChance = 0.12f;
+        private const float CrownChance = 0.10f;
+        private const float JetChance = 0.04f;
+        private const float MistChance = 0.05f;
 
         // One number to make all rain thicker or thinner (1 = as designed). Lower it first if the laptop struggles.
         private const float Density = 1f;
 
-        private static Material streakMaterial, rippleMaterial;
+        private static Material streakMaterial, rippleMaterial, crownMaterial, jetMaterial, mistMaterial;
         private static Transform groundPlane; // the plane the falling drops hit (made by Build)
 
         private static void MakeMaterials()
         {
-            Texture2D streak = AlleyKit.Picture("T_Look_RainStreak.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.RainStreak(16, 128); });
-            Texture2D ripple = AlleyKit.Picture("T_Look_Ripple.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.Ripple(128); });
-            streakMaterial = AlleyKit.Sprite("M_RainStreak", streak, Color.white);
-            rippleMaterial = AlleyKit.Sprite("M_RainRipple", ripple, Color.white);
+            // New file names on purpose: AlleyKit.Picture keeps an existing file, so the old soft streak and the old double ring would be reused.
+            Texture2D streak = AlleyKit.Picture("T_Look_RainStreakCrisp.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.RainStreakCrisp(16, 128); });
+            Texture2D ring = AlleyKit.Picture("T_Look_RingThin.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.RingThin(128); });
+            Texture2D crown = AlleyKit.Picture("T_Look_SplashCrown.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.SplashCrown(128); });
+            Texture2D jet = AlleyKit.Picture("T_Look_SplashJet.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.SplashJet(32, 128); });
+            Texture2D mist = AlleyKit.Picture("T_Look_GlowSoft.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.GlowSoft(128); });
+            streakMaterial = AlleyKit.Sprite("M_RainStreakCrisp", streak, Color.white);
+            rippleMaterial = AlleyKit.Sprite("M_RainRingThin", ring, Color.white);
+            crownMaterial = AlleyKit.Sprite("M_RainCrown", crown, Color.white);
+            jetMaterial = AlleyKit.Sprite("M_RainJet", jet, Color.white);
+            mistMaterial = AlleyKit.Sprite("M_RainMist", mist, Color.white);
         }
 
         private static Gradient FadeInOut(float inAt, float outAt)
@@ -142,8 +161,9 @@ namespace ApexSingularity.EditorTools
         // ------------------------------------------------------------------ the landing
 
         /// <summary>
-        /// Makes the drops of this system stop at the ground plane, and makes some of them splash there: a few tiny droplets that jump
-        /// up and fall back, and a small ring. The splash is a sub-emitter of the "Collision" kind, so it starts exactly where a drop landed.
+        /// Makes the drops of this system stop at the ground plane and splash there. A splash is made of separate sub-emitters of the
+        /// "Collision" kind, which start exactly where a drop landed, each with its own chance: a ring, a crown, a rebound jet, a spray of
+        /// droplets and a faint mist.
         /// </summary>
         private static void AddLanding(ParticleSystem rain)
         {
@@ -151,26 +171,32 @@ namespace ApexSingularity.EditorTools
             collision.enabled = true;
             collision.type = ParticleSystemCollisionType.Planes;
             collision.mode = ParticleSystemCollisionMode.Collision3D;
-            collision.SetPlane(0, groundPlane);
+            while (collision.planeCount > 0) collision.RemovePlane(0);
+            collision.AddPlane(groundPlane);
             collision.dampen = 1f;
             collision.bounce = 0f;
             collision.lifetimeLoss = 1f;     // 1 = the drop is gone the moment it hits
             collision.minKillSpeed = 0f;
             collision.sendCollisionMessages = false;
 
-            ParticleSystem drops = MakeSplashDroplets(rain.transform);
-            ParticleSystem ring = MakeSplashRing(rain.transform);
-
             ParticleSystem.SubEmittersModule subs = rain.subEmitters;
             subs.enabled = true;
-            if (drops != null) subs.AddSubEmitter(drops, ParticleSystemSubEmitterType.Collision, ParticleSystemSubEmitterProperties.InheritNothing, SplashChance);
-            if (ring != null) subs.AddSubEmitter(ring, ParticleSystemSubEmitterType.Collision, ParticleSystemSubEmitterProperties.InheritNothing, RingChance);
+            AddPart(subs, MakeSplashDroplets(rain.transform), DropletChance);
+            AddPart(subs, MakeSplashRing(rain.transform), RingChance);
+            AddPart(subs, MakeSplashCrown(rain.transform), CrownChance);
+            AddPart(subs, MakeSplashJet(rain.transform), JetChance);
+            AddPart(subs, MakeSplashMist(rain.transform), MistChance);
         }
 
-        // Two to four tiny droplets that spring up from the point of impact and fall back at once (the spray in the third still).
-        private static ParticleSystem MakeSplashDroplets(Transform parent)
+        private static void AddPart(ParticleSystem.SubEmittersModule subs, ParticleSystem part, float chance)
         {
-            GameObject go = new GameObject("Splash_Droplets");
+            if (part != null) subs.AddSubEmitter(part, ParticleSystemSubEmitterType.Collision, ParticleSystemSubEmitterProperties.InheritNothing, chance);
+        }
+
+        // A sub-emitter system that emits nothing by itself: it sends the particles of its first burst each time it is triggered.
+        private static ParticleSystem NewSplashPart(string name, Transform parent, float lifetimeMin, float lifetimeMax, int maxParticles, short countMin, short countMax)
+        {
+            GameObject go = new GameObject(name);
             go.transform.SetParent(parent, false);
             ParticleSystem particles = go.AddComponent<ParticleSystem>();
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -179,79 +205,165 @@ namespace ApexSingularity.EditorTools
             main.loop = false;
             main.playOnAwake = false;
             main.duration = 0.5f;
-            main.maxParticles = 600;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.16f, 0.32f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.6f, 1.7f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.008f, 0.018f);
-            main.startColor = new Color(0.86f, 0.93f, 1f, 0.7f);
-            main.gravityModifier = 1.8f;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-
-            // A sub-emitter sends the particles of its first burst every time it is triggered.
-            ParticleSystem.EmissionModule emission = particles.emission;
-            emission.enabled = true;
-            emission.rateOverTime = 0f;
-            emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, (short)2, (short)4) });
-
-            // A narrow cone that opens upward.
-            ParticleSystem.ShapeModule shape = particles.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 28f;
-            shape.radius = 0.02f;
-            shape.rotation = new Vector3(-90f, 0f, 0f);
-
-            ParticleSystemRenderer renderer = go.GetComponent<ParticleSystemRenderer>();
-            renderer.renderMode = ParticleSystemRenderMode.Stretch;
-            renderer.lengthScale = 1.5f;
-            renderer.velocityScale = 0.05f;
-            renderer.cameraVelocityScale = 0f;
-            renderer.sharedMaterial = streakMaterial;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            return particles;
-        }
-
-        // A small ring that opens and fades where a drop hit the water.
-        private static ParticleSystem MakeSplashRing(Transform parent)
-        {
-            GameObject go = new GameObject("Splash_Ring");
-            go.transform.SetParent(parent, false);
-            ParticleSystem particles = go.AddComponent<ParticleSystem>();
-            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-
-            ParticleSystem.MainModule main = particles.main;
-            main.loop = false;
-            main.playOnAwake = false;
-            main.duration = 0.5f;
-            main.maxParticles = 200;
-            main.startLifetime = 0.35f;
+            main.maxParticles = maxParticles;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(lifetimeMin, lifetimeMax);
             main.startSpeed = 0f;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.38f);
-            main.startColor = new Color(0.8f, 0.9f, 1f, 0.45f);
             main.simulationSpace = ParticleSystemSimulationSpace.World;
 
             ParticleSystem.EmissionModule emission = particles.emission;
             emission.enabled = true;
             emission.rateOverTime = 0f;
-            emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, (short)1, (short)1) });
+            emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, countMin, countMax) });
 
             ParticleSystem.ShapeModule shape = particles.shape;
             shape.enabled = false;
+            return particles;
+        }
+
+        private static void StyleSplashRenderer(ParticleSystem particles, ParticleSystemRenderMode mode, Material material)
+        {
+            ParticleSystemRenderer renderer = particles.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = mode;
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
+        private static AnimationCurve Curve(params float[] timeValuePairs)
+        {
+            Keyframe[] keys = new Keyframe[timeValuePairs.Length / 2];
+            for (int i = 0; i < keys.Length; i++) keys[i] = new Keyframe(timeValuePairs[i * 2], timeValuePairs[i * 2 + 1]);
+            AnimationCurve curve = new AnimationCurve(keys);
+            for (int i = 0; i < keys.Length; i++) curve.SmoothTangents(i, 0f);
+            return curve;
+        }
+
+        // Five to nine bright droplets thrown up and out, and back down at once (the spray in the second still).
+        private static ParticleSystem MakeSplashDroplets(Transform parent)
+        {
+            ParticleSystem particles = NewSplashPart("Splash_Droplets", parent, 0.18f, 0.34f, 1200, 5, 9);
+
+            ParticleSystem.MainModule main = particles.main;
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.9f, 2.4f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.016f, 0.036f);
+            main.startColor = new Color(0.9f, 0.95f, 1f, 0.9f);
+            main.gravityModifier = 2.2f;
+
+            // A cone that opens upward.
+            ParticleSystem.ShapeModule shape = particles.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 36f;
+            shape.radius = 0.03f;
+            shape.rotation = new Vector3(-90f, 0f, 0f);
+
+            StyleSplashRenderer(particles, ParticleSystemRenderMode.Stretch, streakMaterial);
+            ParticleSystemRenderer renderer = particles.GetComponent<ParticleSystemRenderer>();
+            renderer.lengthScale = 1.5f;
+            renderer.velocityScale = 0.05f;
+            renderer.cameraVelocityScale = 0f;
+            return particles;
+        }
+
+        // A thin ring that opens and fades where the drop hit the water.
+        private static ParticleSystem MakeSplashRing(Transform parent)
+        {
+            ParticleSystem particles = NewSplashPart("Splash_Ring", parent, 0.45f, 0.6f, 400, 1, 1);
+
+            ParticleSystem.MainModule main = particles.main;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.22f);
+            main.startColor = new Color(0.82f, 0.92f, 1f, 0.55f);
 
             ParticleSystem.SizeOverLifetimeModule grow = particles.sizeOverLifetime;
             grow.enabled = true;
-            grow.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.15f, 1f, 1f));
+            grow.size = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.3f, 0.5f, 1f, 1f, 1.5f));
 
             ParticleSystem.ColorOverLifetimeModule fade = particles.colorOverLifetime;
             fade.enabled = true;
-            fade.color = new ParticleSystem.MinMaxGradient(FadeInOut(0.1f, 0.3f));
+            fade.color = new ParticleSystem.MinMaxGradient(FadeInOut(0.08f, 0.35f));
 
-            ParticleSystemRenderer renderer = go.GetComponent<ParticleSystemRenderer>();
-            renderer.renderMode = ParticleSystemRenderMode.HorizontalBillboard;
-            renderer.sharedMaterial = rippleMaterial;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
+            StyleSplashRenderer(particles, ParticleSystemRenderMode.HorizontalBillboard, rippleMaterial);
+            return particles;
+        }
+
+        // The crown: a thin bowl of water with a jagged rim that shoots up and opens, standing on the ground. It always faces the camera
+        // but stays upright (vertical billboard). The picture uses only its top half, so the base sits on the point of impact.
+        private static ParticleSystem MakeSplashCrown(Transform parent)
+        {
+            ParticleSystem particles = NewSplashPart("Splash_Crown", parent, 0.26f, 0.34f, 300, 1, 1);
+
+            ParticleSystem.MainModule main = particles.main;
+            main.startSize3D = true;
+            main.startSizeX = new ParticleSystem.MinMaxCurve(0.16f, 0.28f);
+            main.startSizeY = new ParticleSystem.MinMaxCurve(0.16f, 0.28f);
+            main.startSizeZ = 1f;
+            main.startColor = new Color(0.84f, 0.93f, 1f, 0.85f);
+
+            ParticleSystem.SizeOverLifetimeModule grow = particles.sizeOverLifetime;
+            grow.enabled = true;
+            grow.separateAxes = true;
+            grow.x = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.55f, 1f, 1f));
+            grow.y = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.3f, 0.35f, 0.9f, 1f, 1f));   // it shoots up, then eases
+
+            ParticleSystem.ColorOverLifetimeModule fade = particles.colorOverLifetime;
+            fade.enabled = true;
+            fade.color = new ParticleSystem.MinMaxGradient(FadeInOut(0.05f, 0.4f));
+
+            StyleSplashRenderer(particles, ParticleSystemRenderMode.VerticalBillboard, crownMaterial);
+            particles.GetComponent<ParticleSystemRenderer>().flip = new Vector3(0.5f, 0f, 0f);   // half of them mirrored
+            return particles;
+        }
+
+        // The rebound jet: a thin column of water with a round head that rises from the surface (the pin shapes in the third still).
+        private static ParticleSystem MakeSplashJet(Transform parent)
+        {
+            ParticleSystem particles = NewSplashPart("Splash_Jet", parent, 0.34f, 0.46f, 200, 1, 1);
+
+            ParticleSystem.MainModule main = particles.main;
+            main.startSize3D = true;
+            main.startSizeX = new ParticleSystem.MinMaxCurve(0.05f, 0.08f);
+            main.startSizeY = new ParticleSystem.MinMaxCurve(0.2f, 0.32f);   // the picture is tall: this is twice the height of the jet
+            main.startSizeZ = 1f;
+            main.startColor = new Color(0.84f, 0.93f, 1f, 0.8f);
+
+            ParticleSystem.SizeOverLifetimeModule grow = particles.sizeOverLifetime;
+            grow.enabled = true;
+            grow.separateAxes = true;
+            grow.x = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.8f, 1f, 1f));
+            grow.y = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.15f, 0.4f, 1f, 1f, 1f));      // it rises, hangs, then fades
+
+            ParticleSystem.ColorOverLifetimeModule fade = particles.colorOverLifetime;
+            fade.enabled = true;
+            fade.color = new ParticleSystem.MinMaxGradient(FadeInOut(0.05f, 0.55f));
+
+            StyleSplashRenderer(particles, ParticleSystemRenderMode.VerticalBillboard, jetMaterial);
+            return particles;
+        }
+
+        // A faint puff of spray above the point of impact (the haze in the second still).
+        private static ParticleSystem MakeSplashMist(Transform parent)
+        {
+            ParticleSystem particles = NewSplashPart("Splash_Mist", parent, 0.4f, 0.55f, 200, 1, 1);
+
+            ParticleSystem.MainModule main = particles.main;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.18f, 0.3f);
+            main.startColor = new Color(0.8f, 0.88f, 1f, 0.16f);
+
+            ParticleSystem.ShapeModule shape = particles.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = 0.01f;
+            shape.position = new Vector3(0f, 0.05f, 0f);
+
+            ParticleSystem.SizeOverLifetimeModule grow = particles.sizeOverLifetime;
+            grow.enabled = true;
+            grow.size = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.6f, 1f, 1.6f));
+
+            ParticleSystem.ColorOverLifetimeModule fade = particles.colorOverLifetime;
+            fade.enabled = true;
+            fade.color = new ParticleSystem.MinMaxGradient(FadeInOut(0.15f, 0.4f));
+
+            StyleSplashRenderer(particles, ParticleSystemRenderMode.Billboard, mistMaterial);
             return particles;
         }
 
@@ -274,17 +386,17 @@ namespace ApexSingularity.EditorTools
             float fall = top / (FallSpeed * (1f - SpeedSpread)) + 0.1f;
 
             // The curtain over the alley itself: faint, thin and short, so it reads as rain and not as wires.
-            Streaks("RainAlley", root, new Vector3(-0.8f, top, 0f), new Vector3(7.5f, 0.1f, 27f), 3000f, 3200, fall, 0.016f, 0.022f, new Color(0.68f, 0.8f, 1f, 0.2f), true);
+            Streaks("RainAlley", root, new Vector3(-0.8f, top, 0f), new Vector3(7.5f, 0.1f, 27f), 3200f, 3700, fall, 0.022f, 0.026f, new Color(0.72f, 0.84f, 1f, 0.34f), true);
 
             // The curtain over the city behind the dead end, thinner and fainter, so the towers do not stand in dry air. It has no
             // ground to land on, so it just fades out.
-            Streaks("RainBeyond", root, new Vector3(0f, 20f, 36f), new Vector3(46f, 0.1f, 42f), 1500f, 1900, 20f / (FallSpeed * (1f - SpeedSpread)) + 0.05f, 0.05f, 0.04f, new Color(0.68f, 0.8f, 1f, 0.12f), false);
+            Streaks("RainBeyond", root, new Vector3(0f, 20f, 36f), new Vector3(46f, 0.1f, 42f), 1500f, 1900, 20f / (FallSpeed * (1f - SpeedSpread)) + 0.05f, 0.06f, 0.045f, new Color(0.72f, 0.84f, 1f, 0.16f), false);
 
             // The thick rain close to the camera. The rig moves with the camera; the drops stay where they were spawned.
             // Thin and short: close to the lens a long, wide streak looked like a glowing pole.
             GameObject rig = new GameObject("RainNear");
             rig.transform.SetParent(root, false);
-            Streaks("Streaks", rig.transform, new Vector3(0f, 5f, 4.5f), new Vector3(6f, 0.1f, 6f), 560f, 420, 5f / (FallSpeed * (1f - SpeedSpread)) + 0.1f, 0.016f, 0.03f, new Color(0.78f, 0.88f, 1f, 0.28f), true);
+            Streaks("Streaks", rig.transform, new Vector3(0f, 5f, 4.5f), new Vector3(6f, 0.1f, 6f), 800f, 600, 5f / (FallSpeed * (1f - SpeedSpread)) + 0.1f, 0.016f, 0.034f, new Color(0.82f, 0.9f, 1f, 0.6f), true);
             ApexSingularity.Core.RainFollow follow = rig.AddComponent<ApexSingularity.Core.RainFollow>();
             follow.target = cameraTransform;
             if (cameraTransform != null)
@@ -304,8 +416,8 @@ namespace ApexSingularity.EditorTools
         {
             if (streakMaterial == null) MakeMaterials();
             Color tint = Color.Lerp(lightColor, Color.white, 0.5f);
-            tint.a = 0.6f;
-            Streaks(name, parent, top, new Vector3(2.4f, 0.1f, 2.4f), 110f, 130, 0.2f, 0.03f, 0.03f, tint, false);
+            tint.a = 0.75f;
+            Streaks(name, parent, top, new Vector3(2.4f, 0.1f, 2.4f), 130f, 150, 0.2f, 0.03f, 0.03f, tint, false);
         }
 
         // ------------------------------------------------------------------ rings on puddles
@@ -328,12 +440,12 @@ namespace ApexSingularity.EditorTools
             main.maxParticles = 24;
             main.startLifetime = 0.9f;
             main.startSpeed = 0f;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.28f, 0.6f);
-            main.startColor = new Color(0.8f, 0.9f, 1f, 0.5f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.42f);
+            main.startColor = new Color(0.82f, 0.92f, 1f, 0.42f);
             main.simulationSpace = ParticleSystemSimulationSpace.World;
 
             ParticleSystem.EmissionModule emission = particles.emission;
-            emission.rateOverTime = Mathf.Clamp(radiusX * radiusZ * 9f, 5f, 16f) * Density;
+            emission.rateOverTime = Mathf.Clamp(radiusX * radiusZ * 7f, 4f, 12f) * Density;
 
             ParticleSystem.ShapeModule shape = particles.shape;
             shape.enabled = true;

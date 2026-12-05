@@ -999,6 +999,7 @@ namespace ApexSingularity.Systems
                 // One last jolt, then he goes limp and does not move again. No more lines either.
                 thiefPleading = false;
                 if (subtitles != null) subtitles.Clear();
+                thiefReactions.groundLevel = groundLevel; // the limp arms and legs come to rest on the road
                 thiefReactions.Die(fist);
                 LocomotionAnimator thiefAnimation = thief.GetComponent<LocomotionAnimator>();
                 if (thiefAnimation != null) thiefAnimation.Freeze(); // the fall pose stays held, nothing else can move him

@@ -206,6 +206,169 @@ namespace ApexSingularity.EditorTools
             return image;
         }
 
+        /// <summary>
+        /// A rain streak with a hard bright core (patch 27). The old streak was a soft glow that all but vanished at normal screen sizes.
+        /// This one has a crisp thin line that fades along its length and ends in a rounded, brighter head at the bottom, like the
+        /// streaks in the reference stills. White, alpha only.
+        /// </summary>
+        public static Image RainStreakCrisp(int w, int h)
+        {
+            Image image = NewImage(w, h);
+            for (int y = 0; y < h; y++)
+            {
+                float v = (y + 0.5f) / h;                       // 0 = head (the falling end), 1 = tail
+                float tail = Ramp(1f, 0.3f, v);                 // fades in over most of the length
+                float cap = Ramp(0f, 0.05f, v);                 // rounded head
+                float brightness = 0.7f + 0.3f * (1f - v);
+                for (int x = 0; x < w; x++)
+                {
+                    float u = Mathf.Abs((x + 0.5f) / w - 0.5f) / 0.2f;
+                    float across = Mathf.Exp(-u * u * u);       // flat top, quick edge: a line, not a glow
+                    image.pixels[y * w + x] = C(1f, 1f, 1f, across * tail * cap * brightness);
+                }
+            }
+            return image;
+        }
+
+        /// <summary>
+        /// One thin ripple ring where a drop hit the water (patch 27). A single ring, broken up so some stretches are bright and some
+        /// nearly gone, with a faint second ring inside. The old picture was two even rings and looked like a target. White, alpha only.
+        /// </summary>
+        public static Image RingThin(int size)
+        {
+            Image image = NewImage(size, size);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x + 0.5f) / size * 2f - 1f;
+                    float dy = (y + 0.5f) / size * 2f - 1f;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float angle = Mathf.Atan2(dy, dx);
+                    float broken = 0.55f + 0.25f * Mathf.Sin(3f * angle + 1f) + 0.2f * Mathf.Sin(5f * angle + 2.3f);
+                    float outer = (1f - Ramp(0f, 0.05f, Mathf.Abs(d - 0.84f))) * broken;
+                    float broken2 = 0.5f + 0.3f * Mathf.Sin(2f * angle + 4f) + 0.2f * Mathf.Sin(6f * angle);
+                    float inner = 0.4f * (1f - Ramp(0f, 0.04f, Mathf.Abs(d - 0.56f))) * broken2;
+                    float edge = 1f - Ramp(0.92f, 1f, d);
+                    image.pixels[y * size + x] = C(1f, 1f, 1f, Mathf.Max(outer, inner) * edge);
+                }
+            }
+            return image;
+        }
+
+        /// <summary>
+        /// A drop landing on wet ground, seen from the side (patch 27): a thin bowl of water thrown up with a jagged rim, a bright base and
+        /// a few droplets above the points, like the crowns in the third reference still. The splash stands on the middle line of the
+        /// picture and uses only the TOP half, so a billboard centred on the point of impact has its base on the ground. White, alpha only.
+        /// </summary>
+        public static Image SplashCrown(int size)
+        {
+            Image image = NewImage(size, size);
+            const int spikes = 7;
+            float[] sx = new float[spikes];
+            float[] sh = new float[spikes];
+            for (int k = 0; k < spikes; k++)
+            {
+                sx[k] = ((k + 0.5f) / spikes * 2f - 1f) * 0.8f + (Hash01(k, 3, 11) - 0.5f) * 0.08f;
+                sh[k] = 0.16f + 0.24f * Hash01(k, 9, 11);
+            }
+
+            for (int y = 0; y < size; y++)
+            {
+                float ny = ((y + 0.5f) - size * 0.5f) / (size * 0.5f);   // 0 at the ground, 1 at the top of the picture
+                if (ny < 0f) continue;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x + 0.5f) / size * 2f - 1f;
+                    float ax = Mathf.Abs(nx);
+
+                    // The rim: level, with a point at every spike.
+                    float rim = 0.4f;
+                    for (int k = 0; k < spikes; k++)
+                    {
+                        float tri = Mathf.Max(0f, 1f - Mathf.Abs(nx - sx[k]) / 0.12f);
+                        tri = Mathf.Sqrt(tri);   // chunky teeth with a rounded point, not hair-thin needles
+                        rim = Mathf.Max(rim, 0.4f + sh[k] * tri);
+                    }
+
+                    // The bowl is narrow at the ground and opens out toward the top.
+                    float halfWidth = Mathf.Min(0.9f, 0.3f + 0.62f * Mathf.Pow(Mathf.Min(1f, ny / 0.9f), 0.7f));
+                    float alpha = 0f;
+                    if (ny <= rim && ax <= halfWidth) alpha = 0.3f;                                    // the thin sheet
+                    if (ny <= rim) alpha = Mathf.Max(alpha, 0.85f * Mathf.Exp(-Mathf.Pow((ax - halfWidth) / 0.05f, 2f)));   // the walls, seen edge on
+                    if (ax <= halfWidth + 0.04f) alpha = Mathf.Max(alpha, 0.8f * Mathf.Exp(-Mathf.Pow((ny - rim) / 0.03f, 2f)));  // the jagged rim
+                    if (ny < 0.06f) alpha = Mathf.Max(alpha, 0.5f * (1f - ny / 0.06f) * (1f - Ramp(0.4f, 0.62f, ax)));  // where it meets the water (soft)
+
+                    // Droplets thrown off the points.
+                    for (int k = 0; k < spikes; k++)
+                    {
+                        if ((k & 1) == 1) continue;
+                        float top = 0.4f + sh[k] + 0.08f + 0.1f * Hash01(k, 5, 11);
+                        float ddx = nx - sx[k] * 1.05f;
+                        float ddy = (ny - top) * 1f;
+                        float dd = Mathf.Sqrt(ddx * ddx + ddy * ddy);
+                        alpha = Mathf.Max(alpha, 1f - Ramp(0.02f, 0.045f, dd));
+                    }
+                    alpha *= 1f - Ramp(0.93f, 1f, ax);
+                    alpha *= 1f - Ramp(0.96f, 1f, ny);
+                    image.pixels[y * size + x] = C(1f, 1f, 1f, alpha);
+                }
+            }
+            return image;
+        }
+
+        /// <summary>
+        /// The thin jet of water that jumps up after a drop hits a puddle, with a round head on top and a small drop above it (the pin
+        /// shapes in the third reference still). Only the TOP half is painted (the base is on the middle line), like SplashCrown.
+        /// The picture is tall and narrow so that it is not stretched when it is used. White, alpha only.
+        /// </summary>
+        public static Image SplashJet(int w, int h)
+        {
+            Image image = NewImage(w, h);
+            float baseline = h * 0.5f;
+            float cx = w * 0.5f;
+            float headY = baseline + (h * 0.5f) * 0.72f;      // centre of the round head, in pixels
+            float headR = w * 0.26f;
+            float topDropY = baseline + (h * 0.5f) * 0.93f;
+            float topDropR = w * 0.07f;
+            for (int y = 0; y < h; y++)
+            {
+                if (y < baseline) continue;
+                float up = (y + 0.5f - baseline) / (h * 0.5f);     // 0 at the ground, 1 at the top
+                for (int x = 0; x < w; x++)
+                {
+                    float px = x + 0.5f - cx;
+                    float alpha = 0f;
+
+                    // The stem: thin, a little wider at the foot.
+                    if (y + 0.5f < headY)
+                    {
+                        float stem = w * (0.07f + 0.1f * Mathf.Pow(1f - up, 4f));
+                        alpha = 0.75f * (1f - Ramp(stem * 0.7f, stem, Mathf.Abs(px)));
+                    }
+
+                    // The round head, brighter on one side like a wet highlight.
+                    float hx = px, hy = y + 0.5f - headY;
+                    float hd = Mathf.Sqrt(hx * hx + hy * hy);
+                    float ball = 1f - Ramp(headR - 1.2f, headR, hd);
+                    float light = 0.8f + 0.2f * Mathf.Clamp01(1f - Mathf.Sqrt((hx + headR * 0.35f) * (hx + headR * 0.35f) + (hy - headR * 0.35f) * (hy - headR * 0.35f)) / headR);
+                    alpha = Mathf.Max(alpha, 0.95f * ball * light);
+
+                    // A small drop above it.
+                    float tx = px - w * 0.04f, ty = y + 0.5f - topDropY;
+                    alpha = Mathf.Max(alpha, 1f - Ramp(topDropR - 1f, topDropR, Mathf.Sqrt(tx * tx + ty * ty)));
+
+                    // The water gathering at the foot: a thin flat disc.
+                    float fx = px / (w * 0.42f), fy = (y + 0.5f - baseline) / (h * 0.5f * 0.07f);
+                    float fd = Mathf.Sqrt(fx * fx + fy * fy);
+                    alpha = Mathf.Max(alpha, 0.7f * (1f - Ramp(0.7f, 1f, fd)));
+
+                    image.pixels[y * w + x] = C(1f, 1f, 1f, alpha);
+                }
+            }
+            return image;
+        }
+
         /// <summary>A double ripple ring for puddles: two thin soft rings. White, alpha only.</summary>
         public static Image Ripple(int size)
         {
