@@ -231,6 +231,35 @@ namespace ApexSingularity.EditorTools
         }
 
         /// <summary>
+        /// A droplet thrown up by a splash (patch 28): a bright round head at the bottom of the picture with a short fading tail above it.
+        /// In a stretched particle the bottom is the end that leads, so a flying droplet is a round dot with a little streak behind it, like
+        /// the white specks in the second reference still. White, alpha only.
+        /// </summary>
+        public static Image Speck(int w, int h)
+        {
+            Image image = NewImage(w, h);
+            float cx = w * 0.5f;
+            float headY = w * 0.5f;
+            float radius = w * 0.42f;
+            for (int y = 0; y < h; y++)
+            {
+                float py = y + 0.5f;
+                for (int x = 0; x < w; x++)
+                {
+                    float dx = x + 0.5f - cx;
+                    float dy = py - headY;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float dot = 1f - Ramp(radius * 0.55f, radius, d);
+                    float tailAlong = py > headY ? 1f - Ramp(headY, h, py) : 0f;
+                    float tailAcross = 1f - Ramp(0f, radius * 0.6f, Mathf.Abs(dx));
+                    float tail = 0.5f * tailAlong * tailAcross;
+                    image.pixels[y * w + x] = C(1f, 1f, 1f, Mathf.Max(dot, tail));
+                }
+            }
+            return image;
+        }
+
+        /// <summary>
         /// One thin ripple ring where a drop hit the water (patch 27). A single ring, broken up so some stretches are bright and some
         /// nearly gone, with a faint second ring inside. The old picture was two even rings and looked like a target. White, alpha only.
         /// </summary>
@@ -248,7 +277,7 @@ namespace ApexSingularity.EditorTools
                     float broken = 0.55f + 0.25f * Mathf.Sin(3f * angle + 1f) + 0.2f * Mathf.Sin(5f * angle + 2.3f);
                     float outer = (1f - Ramp(0f, 0.05f, Mathf.Abs(d - 0.84f))) * broken;
                     float broken2 = 0.5f + 0.3f * Mathf.Sin(2f * angle + 4f) + 0.2f * Mathf.Sin(6f * angle);
-                    float inner = 0.4f * (1f - Ramp(0f, 0.04f, Mathf.Abs(d - 0.56f))) * broken2;
+                    float inner = 0.16f * (1f - Ramp(0f, 0.04f, Mathf.Abs(d - 0.56f))) * broken2 * broken;   // patch 28: fainter and broken up, so it no longer reads as a target
                     float edge = 1f - Ramp(0.92f, 1f, d);
                     image.pixels[y * size + x] = C(1f, 1f, 1f, Mathf.Max(outer, inner) * edge);
                 }
@@ -294,7 +323,7 @@ namespace ApexSingularity.EditorTools
                     // The bowl is narrow at the ground and opens out toward the top.
                     float halfWidth = Mathf.Min(0.9f, 0.3f + 0.62f * Mathf.Pow(Mathf.Min(1f, ny / 0.9f), 0.7f));
                     float alpha = 0f;
-                    if (ny <= rim && ax <= halfWidth) alpha = 0.3f;                                    // the thin sheet
+                    if (ny <= rim && ax <= halfWidth) alpha = 0.12f;                                   // the thin sheet (patch 28: much fainter, it was a grey slab)
                     if (ny <= rim) alpha = Mathf.Max(alpha, 0.85f * Mathf.Exp(-Mathf.Pow((ax - halfWidth) / 0.05f, 2f)));   // the walls, seen edge on
                     if (ax <= halfWidth + 0.04f) alpha = Mathf.Max(alpha, 0.8f * Mathf.Exp(-Mathf.Pow((ny - rim) / 0.03f, 2f)));  // the jagged rim
                     if (ny < 0.06f) alpha = Mathf.Max(alpha, 0.5f * (1f - ny / 0.06f) * (1f - Ramp(0.4f, 0.62f, ax)));  // where it meets the water (soft)
@@ -311,7 +340,9 @@ namespace ApexSingularity.EditorTools
                     }
                     alpha *= 1f - Ramp(0.93f, 1f, ax);
                     alpha *= 1f - Ramp(0.96f, 1f, ny);
-                    image.pixels[y * size + x] = C(1f, 1f, 1f, alpha);
+                    // Patch 28: the thin sheet is teal like the water in the third still, the rim and the walls are white.
+                    float white = Sat((alpha - 0.18f) / 0.6f);
+                    image.pixels[y * size + x] = C(Mix(0.42f, 1f, white), Mix(0.74f, 1f, white), Mix(0.78f, 1f, white), alpha);
                 }
             }
             return image;
@@ -363,7 +394,9 @@ namespace ApexSingularity.EditorTools
                     float fd = Mathf.Sqrt(fx * fx + fy * fy);
                     alpha = Mathf.Max(alpha, 0.7f * (1f - Ramp(0.7f, 1f, fd)));
 
-                    image.pixels[y * w + x] = C(1f, 1f, 1f, alpha);
+                    // Patch 28: teal stem, white highlight on the head and the small drop.
+                    float tone = 0.3f + 0.7f * Mathf.Max(ball * light > 0.05f ? light * light : 0f, 1f - Ramp(topDropR - 1f, topDropR, Mathf.Sqrt(tx * tx + ty * ty)));
+                    image.pixels[y * w + x] = C(Mix(0.42f, 1f, tone), Mix(0.74f, 1f, tone), Mix(0.78f, 1f, tone), alpha);
                 }
             }
             return image;

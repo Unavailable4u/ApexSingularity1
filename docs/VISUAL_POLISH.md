@@ -100,3 +100,11 @@ If the download is blocked: open the three pack pages on ambientCG.com (ids are 
 - To repaint the pictures after changing a painter in `AlleyTextureFactory`: menu **Re-make Alley Look Pictures**, then build.
 - The thief's face is a bit off: while playing, select the thief and change `Face Correction` on `ThiefReactions` (X tips the face down with +, Y turns it to his right with +). Tell Claude the final numbers. The Console line `[ThiefReactions] Looking at Raaid` says the error.
 - Dead arms and legs: `Limp Limbs`, `Limp Legs`, `Limb Gravity` (lower = slower fall), `Limb Speed Kept` on `ThiefReactions`. `Dead Head Faces Sky` untick to keep the held head.
+
+## Patch 28 tuning (look into the lens, rain on road and people)
+- Too many or too few splashes on the road: select `RainSplasher` (under Environment > Rain) and change `Road Splashes Per Second` (600). Lower it first if the laptop struggles. `Nearest Road Splash` and `Farthest Road Splash` set the band in front of the camera.
+- Too many or too few on the people: `Body Splashes Per Square Metre` (75, about 50 a second on a person). `Skin Smoothness` (0.65) is how wet the skin shines; 0 leaves the materials alone.
+- Splashes too bright in the dark: `Dark Brightness` (0.45). They get brighter near lamps by themselves.
+- Splash sizes and chances: the `Splash` method in `RainSplasher.cs` (crown, ring, jet and mist chances and sizes, droplets per splash). The look of each part is in the `Free...` functions of `AlleyRain.cs`.
+- Repaint the pictures after changing a painter: menu **Re-make Alley Look Pictures**, then build.
+- The thief still looks wrong: read the Console line `[ThiefReactions] Looking at the camera lens`. It says what the face axis came from. If it says the neutral pose could not be read, tell Claude. Otherwise turn `Face Correction` on `ThiefReactions` while playing (X tips the face down with +, Y turns it to his right with +) and tell Claude the final numbers. `Eye Above Head Bone` and `Eye Forward Of Head Bone` move the point he looks from.

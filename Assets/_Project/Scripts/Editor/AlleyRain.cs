@@ -29,6 +29,15 @@ namespace ApexSingularity.EditorTools
     ///   - The ground plane is added with AddPlane (patch 26 used SetPlane on an empty list, which may not register a plane).
     ///   - The big double white rings of AlleyWetness are gone: the thin ring above replaces them.
     /// </summary>
+    ///
+    /// Patch 28 (the owner's third brief: it rains, but it does not look like the rain lands on Raaid, the thief or the dry road):
+    ///   - Splashes no longer depend on a drop hitting a plane. The new runtime script RainSplasher emits them straight into five particle systems
+    ///     built here (the "free" parts), over the whole road around the camera, and on the head, shoulders, chest, arms and legs of every person.
+    ///     So it splashes on dry road too, and the thief lying on his back gets rain on his face and chest.
+    ///   - Droplets are round bright specks with a short tail (a new picture, T_Look_Speck) instead of short lines, like the spray in the second still.
+    ///   - The crown is a glassy bowl with a bright rim and teal water, the jet a teal pin with a bright round head, and the ring has a much fainter
+    ///     inner ring so it no longer looks like a target (new picture files with a B at the end of the name, so the old ones are not reused).
+    ///   - The splashes of the falling drops (the sub-emitters of patch 27) stay, so drops that hit the ground plane still splash too.
     internal static class AlleyRain
     {
         // The wind pushes the rain a little toward +X, so the streaks lean a few degrees, as in the sixth photo.
@@ -52,21 +61,24 @@ namespace ApexSingularity.EditorTools
         // One number to make all rain thicker or thinner (1 = as designed). Lower it first if the laptop struggles.
         private const float Density = 1f;
 
-        private static Material streakMaterial, rippleMaterial, crownMaterial, jetMaterial, mistMaterial;
+        private static Material streakMaterial, rippleMaterial, crownMaterial, jetMaterial, mistMaterial, speckMaterial;
         private static Transform groundPlane; // the plane the falling drops hit (made by Build)
 
         private static void MakeMaterials()
         {
             // New file names on purpose: AlleyKit.Picture keeps an existing file, so the old soft streak and the old double ring would be reused.
             Texture2D streak = AlleyKit.Picture("T_Look_RainStreakCrisp.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.RainStreakCrisp(16, 128); });
-            Texture2D ring = AlleyKit.Picture("T_Look_RingThin.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.RingThin(128); });
-            Texture2D crown = AlleyKit.Picture("T_Look_SplashCrown.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.SplashCrown(128); });
-            Texture2D jet = AlleyKit.Picture("T_Look_SplashJet.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.SplashJet(32, 128); });
+            // Patch 28: new file names again (the B pictures), because the painters changed and an existing file is kept.
+            Texture2D ring = AlleyKit.Picture("T_Look_RingThinB.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.RingThin(128); });
+            Texture2D crown = AlleyKit.Picture("T_Look_SplashCrownB.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.SplashCrown(128); });
+            Texture2D jet = AlleyKit.Picture("T_Look_SplashJetB.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.SplashJet(32, 128); });
+            Texture2D speck = AlleyKit.Picture("T_Look_Speck.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.Speck(16, 32); });
             Texture2D mist = AlleyKit.Picture("T_Look_GlowSoft.png", AlleyKit.PictureUse.Sprite, delegate { return AlleyTextureFactory.GlowSoft(128); });
             streakMaterial = AlleyKit.Sprite("M_RainStreakCrisp", streak, Color.white);
-            rippleMaterial = AlleyKit.Sprite("M_RainRingThin", ring, Color.white);
-            crownMaterial = AlleyKit.Sprite("M_RainCrown", crown, Color.white);
-            jetMaterial = AlleyKit.Sprite("M_RainJet", jet, Color.white);
+            rippleMaterial = AlleyKit.Sprite("M_RainRingThinB", ring, Color.white);
+            crownMaterial = AlleyKit.Sprite("M_RainCrownB", crown, Color.white);
+            jetMaterial = AlleyKit.Sprite("M_RainJetB", jet, Color.white);
+            speckMaterial = AlleyKit.Sprite("M_RainSpeck", speck, Color.white);
             mistMaterial = AlleyKit.Sprite("M_RainMist", mist, Color.white);
         }
 
@@ -257,10 +269,10 @@ namespace ApexSingularity.EditorTools
             shape.radius = 0.03f;
             shape.rotation = new Vector3(-90f, 0f, 0f);
 
-            StyleSplashRenderer(particles, ParticleSystemRenderMode.Stretch, streakMaterial);
+            StyleSplashRenderer(particles, ParticleSystemRenderMode.Stretch, speckMaterial != null ? speckMaterial : streakMaterial);
             ParticleSystemRenderer renderer = particles.GetComponent<ParticleSystemRenderer>();
             renderer.lengthScale = 1.5f;
-            renderer.velocityScale = 0.05f;
+            renderer.velocityScale = 0.02f;
             renderer.cameraVelocityScale = 0f;
             return particles;
         }
@@ -367,6 +379,128 @@ namespace ApexSingularity.EditorTools
             return particles;
         }
 
+        // ------------------------------------------------------------------ splashes emitted by script (patch 28)
+
+        // A system that never emits by itself. RainSplasher puts particles into it with Emit, wherever rain lands.
+        // It works in world space, so RainSplasher moves it to the world origin when the game starts.
+        private static ParticleSystem NewFreePart(string name, Transform parent, int maxParticles)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            ParticleSystem particles = go.AddComponent<ParticleSystem>();
+            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            ParticleSystem.MainModule main = particles.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.prewarm = false;
+            main.duration = 1f;
+            main.maxParticles = maxParticles;
+            main.startLifetime = 0.4f;
+            main.startSpeed = 0f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            ParticleSystem.EmissionModule emission = particles.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 0f;
+
+            ParticleSystem.ShapeModule shape = particles.shape;
+            shape.enabled = false;
+            return particles;
+        }
+
+        private static ParticleSystem FreeSpecks(Transform parent)
+        {
+            ParticleSystem particles = NewFreePart("Free_Specks", parent, 3500);
+            ParticleSystem.MainModule main = particles.main;
+            main.gravityModifier = ApexSingularity.Core.RainSplasher.SpeckGravity;
+            StyleSplashRenderer(particles, ParticleSystemRenderMode.Stretch, speckMaterial);
+            ParticleSystemRenderer renderer = particles.GetComponent<ParticleSystemRenderer>();
+            renderer.lengthScale = 1f;
+            renderer.velocityScale = 0.02f;   // a short tail: the round head of the speck stays round
+            renderer.cameraVelocityScale = 0f;
+            return particles;
+        }
+
+        private static ParticleSystem FreeRings(Transform parent)
+        {
+            ParticleSystem particles = NewFreePart("Free_Rings", parent, 700);
+            ParticleSystem.SizeOverLifetimeModule grow = particles.sizeOverLifetime;
+            grow.enabled = true;
+            grow.size = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.3f, 0.5f, 1f, 1f, 1.5f));
+            ParticleSystem.ColorOverLifetimeModule fade = particles.colorOverLifetime;
+            fade.enabled = true;
+            fade.color = new ParticleSystem.MinMaxGradient(FadeInOut(0.08f, 0.35f));
+            StyleSplashRenderer(particles, ParticleSystemRenderMode.HorizontalBillboard, rippleMaterial);
+            return particles;
+        }
+
+        private static ParticleSystem FreeCrowns(Transform parent)
+        {
+            ParticleSystem particles = NewFreePart("Free_Crowns", parent, 900);
+            ParticleSystem.MainModule main = particles.main;
+            main.startSize3D = true;
+            ParticleSystem.SizeOverLifetimeModule grow = particles.sizeOverLifetime;
+            grow.enabled = true;
+            grow.separateAxes = true;
+            grow.x = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.55f, 1f, 1f));
+            grow.y = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.3f, 0.35f, 0.9f, 1f, 1f));
+            ParticleSystem.ColorOverLifetimeModule fade = particles.colorOverLifetime;
+            fade.enabled = true;
+            fade.color = new ParticleSystem.MinMaxGradient(FadeInOut(0.05f, 0.4f));
+            StyleSplashRenderer(particles, ParticleSystemRenderMode.VerticalBillboard, crownMaterial);
+            particles.GetComponent<ParticleSystemRenderer>().flip = new Vector3(0.5f, 0f, 0f);
+            return particles;
+        }
+
+        private static ParticleSystem FreeJets(Transform parent)
+        {
+            ParticleSystem particles = NewFreePart("Free_Jets", parent, 500);
+            ParticleSystem.MainModule main = particles.main;
+            main.startSize3D = true;
+            ParticleSystem.SizeOverLifetimeModule grow = particles.sizeOverLifetime;
+            grow.enabled = true;
+            grow.separateAxes = true;
+            grow.x = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.8f, 1f, 1f));
+            grow.y = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.15f, 0.4f, 1f, 1f, 1f));
+            ParticleSystem.ColorOverLifetimeModule fade = particles.colorOverLifetime;
+            fade.enabled = true;
+            fade.color = new ParticleSystem.MinMaxGradient(FadeInOut(0.05f, 0.55f));
+            StyleSplashRenderer(particles, ParticleSystemRenderMode.VerticalBillboard, jetMaterial);
+            return particles;
+        }
+
+        private static ParticleSystem FreeMist(Transform parent)
+        {
+            ParticleSystem particles = NewFreePart("Free_Mist", parent, 500);
+            ParticleSystem.SizeOverLifetimeModule grow = particles.sizeOverLifetime;
+            grow.enabled = true;
+            grow.size = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.6f, 1f, 1.6f));
+            ParticleSystem.ColorOverLifetimeModule fade = particles.colorOverLifetime;
+            fade.enabled = true;
+            fade.color = new ParticleSystem.MinMaxGradient(FadeInOut(0.15f, 0.4f));
+            StyleSplashRenderer(particles, ParticleSystemRenderMode.Billboard, mistMaterial);
+            return particles;
+        }
+
+        // The script that lands rain on the road and on the people, and the five systems it fills.
+        private static void BuildSplasher(Transform root, Transform cameraTransform)
+        {
+            GameObject go = new GameObject("RainSplasher");
+            go.transform.SetParent(root, false);
+            ApexSingularity.Core.RainSplasher splasher = go.AddComponent<ApexSingularity.Core.RainSplasher>();
+            splasher.viewer = cameraTransform;
+            splasher.specks = FreeSpecks(go.transform);
+            splasher.crowns = FreeCrowns(go.transform);
+            splasher.rings = FreeRings(go.transform);
+            splasher.jets = FreeJets(go.transform);
+            splasher.mist = FreeMist(go.transform);
+            splasher.alleyHalfWidth = AlleyDressing.HalfWidth - 0.05f;
+            splasher.alleyHalfLength = AlleyDressing.HalfLength - 0.1f;
+            splasher.roadHalfWidth = AlleyDressing.RoadHalfWidth;
+            splasher.kerbHeight = AlleyDressing.CurbHeight;
+        }
+
         // ------------------------------------------------------------------ the rain over everything
 
         public static void Build(Transform environment, Transform cameraTransform)
@@ -404,6 +538,9 @@ namespace ApexSingularity.EditorTools
                 rig.transform.position = cameraTransform.position;
                 rig.transform.rotation = Quaternion.Euler(0f, cameraTransform.eulerAngles.y, 0f);
             }
+
+            // Splashes on the road everywhere, and on the people (patch 28).
+            BuildSplasher(root, cameraTransform);
         }
 
         // ------------------------------------------------------------------ rain in the light of a lamp
