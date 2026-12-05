@@ -37,6 +37,9 @@ namespace ApexSingularity.Player
             targetYaw = Mathf.Clamp(degrees, -110f, 110f);
         }
 
+        /// <summary>True while the head is turned, or is being asked to turn, away from straight ahead. ThiefReactions uses it to know when his head is NOT in its neutral pose.</summary>
+        public bool IsTurned { get { return Mathf.Abs(currentYaw) > 1.5f || Mathf.Abs(targetYaw) > 1.5f; } }
+
         /// <summary>Look straight ahead again.</summary>
         public void Release()
         {

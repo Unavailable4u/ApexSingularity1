@@ -21,6 +21,9 @@ namespace ApexSingularity.Core
     ///
     /// Everything is a particle, so it is cheap: about 600 splashes a second on the road and about 50 a second on each person.
     /// To make it lighter, lower roadSplashesPerSecond and bodySplashesPerSquareMetre. To make it stronger, raise them.
+    ///
+    /// Patch 29: it was too much. Two new dials sit on top of those numbers, so they work even in a scene saved before they existed (the old
+    /// numbers stay in the scene file, and a changed default would not reach them): splashAmount (how many) and splashSize (how big each one is).
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(1200)]
@@ -32,6 +35,12 @@ namespace ApexSingularity.Core
         public ParticleSystem rings;
         public ParticleSystem jets;
         public ParticleSystem mist;
+
+        [Header("How much splash (patch 29)")]
+        [Tooltip("Multiplies the number of splashes, on the road and on the people. 1 = the amount of patch 28, 0.6 = a bit less, 0 = none.")]
+        [Range(0f, 1.5f)] public float splashAmount = 0.6f;
+        [Tooltip("Multiplies how big every splash is (the crown, ring, jet, mist and how high the droplets jump). 1 = patch 28, lower = smaller.")]
+        [Range(0.3f, 1.5f)] public float splashSize = 0.85f;
 
         [Header("The road")]
         [Tooltip("The camera. Empty = the camera tagged MainCamera.")]
@@ -154,7 +163,7 @@ namespace ApexSingularity.Core
             flat.y = 0f;
             if (flat.sqrMagnitude > 0.04f) lastFlatForward = flat.normalized;   // looking straight down: keep the last direction
 
-            roadCarry += roadSplashesPerSecond * dt;
+            roadCarry += roadSplashesPerSecond * splashAmount * dt;
             int count = (int)roadCarry;
             roadCarry -= count;
             count = Mathf.Min(count, 120);
@@ -185,7 +194,7 @@ namespace ApexSingularity.Core
             BuildBoxes(person);
             if (person.totalArea <= 0.0001f) return;
 
-            bodyCarry[index] += person.totalArea * bodySplashesPerSquareMetre * dt;
+            bodyCarry[index] += person.totalArea * bodySplashesPerSquareMetre * splashAmount * dt;
             int count = (int)bodyCarry[index];
             bodyCarry[index] -= count;
             count = Mathf.Min(count, 40);
@@ -373,6 +382,7 @@ namespace ApexSingularity.Core
         // "size" is 1 on the road and about 0.45 on a body. "brightness" is 0 to 1.
         private void Splash(Vector3 point, float size, bool onBody, float brightness)
         {
+            size *= splashSize;
             // Droplets thrown up and out, and down again at once. They are put out so that they land back at the height they started.
             if (specks != null)
             {

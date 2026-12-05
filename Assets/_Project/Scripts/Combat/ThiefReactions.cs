@@ -29,6 +29,15 @@ namespace ApexSingularity.Combat
     /// reference, so it does not depend on when it runs or on how the rig's bones are turned. He also aims from where his EYES are (a little above
     /// and in front of the head bone) and not from the neck, which matters when the camera is only a metre away.
     ///
+    /// Patch 29, why he still looked the wrong way: patches 27 and 28 both worked out which way his face points from a pose the script had to
+    /// guess at (the start-up pose, then a T-pose built from shoulder positions). Nobody could check either in the Console before the next patch, and
+    /// the head went the opposite way both times. Now the face axis is taken from something that is certain: while he is UPRIGHT and his head is not
+    /// turned (before the fall, while he stands up and runs at Raaid), his face points along his root's forward, because the model sits on the root
+    /// with no turn and the director moves him along that forward. A few dozen frames of that are averaged into the face axis (SampleLiveFace).
+    /// If the rig has eye bones, the axis is also checked against them and turned round if the eyes are behind it (CheckAgainstEyes). The T-pose
+    /// measurement stays as the fallback. The Console line says which one was used and how far they disagreed. If the face STILL points the opposite
+    /// way, tick "flipFaceAxis" while playing. The turn limit is also capped (maxLookTurnCap) so the neck never twists right round.
+    ///
     /// Patch 27, dying: when the killing punch lands the arms and legs stop following the held fall pose and become limp. Each limb is a
     /// two-bone chain pinned to the shoulder or hip that falls under gravity, rests on the road and is kept out of the torso, so the hands
     /// drop onto the ground (or onto his chest) like a dead man's. His head also comes to rest facing the sky.
@@ -72,6 +81,12 @@ namespace ApexSingularity.Combat
         public float lookIntoCameraWithin = 2.5f;
         [Tooltip("Fine tuning while playing. If his face points a little off, turn this: X tips the face down (+) or up (-), Y turns it to his right (+) or left (-). 0, 0, 0 = as measured.")]
         public Vector3 faceCorrection = Vector3.zero;
+        [Tooltip("Patch 29. Measure which way his face points from the live pose while he stands upright and runs (his face is along his root's forward then). Untick to use only the T-pose measurement.")]
+        public bool calibrateFromPose = true;
+        [Tooltip("Patch 29. If his face still points exactly the opposite way from the camera, tick this (works while playing). It turns the measured face axis half a turn.")]
+        public bool flipFaceAxis = false;
+        [Tooltip("Patch 29. The most his head may turn from where the fall left it, whatever 'Max Look Turn Degrees' says (an older scene may still hold 175 there). Keeps the neck from twisting right round.")]
+        public float maxLookTurnCap = 110f;
         [Tooltip("Where his eyes are, compared with the head bone (the bone sits at the top of the neck). Metres at a body height of 1.8 m: up, and out of the face. He looks from here, not from the neck.")]
         public float eyeAboveHeadBone = 0.1f;
         public float eyeForwardOfHeadBone = 0.07f;
@@ -152,6 +167,12 @@ namespace ApexSingularity.Combat
         private Vector3 headForwardLocal = Vector3.forward; // the way his face points, in the head bone's own space (measured while he stands)
         private Vector3 headUpLocal = Vector3.up;           // the way the top of his head points, in the head bone's own space
         private bool faceMeasured;
+        private HeadTurn headTurn;                       // on the same character: while it is turning the head, the live pose is not his neutral face
+        private bool liveCalibrated;                     // the face axis has been taken from the live upright pose
+        private int liveSamples;
+        private Vector3 liveForwardSum, liveUpSum;       // face and top-of-head directions in the head bone's space, added up over the samples
+        private const int LiveSamplesNeeded = 40;
+        private string eyeCheckResult = "no eye bones in this rig";
         private string faceMeasuredBy = "not measured";   // what the face axis came from, printed in the Console line
         private Animator bodyAnimator;
         private float bodyScale = 1f;                    // the model's size compared with a 1.8 m person
@@ -249,6 +270,9 @@ namespace ApexSingularity.Combat
 
         private void LateUpdate()
         {
+            // While he is just standing and running (nothing of ours is on his bones yet), learn which way his face points.
+            if (calibrateFromPose && !liveCalibrated && mode == Mode.Off && bonesFound && head != null) SampleLiveFace();
+
             if (mode == Mode.Off || !bonesFound || head == null) return;
 
             float dt = Time.deltaTime;
@@ -446,7 +470,7 @@ namespace ApexSingularity.Combat
                 Debug.Log("[ThiefReactions] Looking at " + (point == lookTarget.position ? "Raaid" : "the camera lens") + ": face is "
                     + Vector3.Angle(face, toPoint).ToString("F1") + " degrees from the target (about 0 to 10 is right, the eyes sit above the bone). "
                     + "Head is bent " + Vector3.Angle(torso, head.rotation * FaceBasis() * Vector3.up).ToString("F0") + " degrees from the spine. "
-                    + "Face axis measured from: " + faceMeasuredBy + ". Face is the head bone's " + AxisName(headForwardLocal)
+                    + "Face axis measured from: " + faceMeasuredBy + (flipFaceAxis ? " (flipped by flipFaceAxis)" : "") + ". Eye check: " + eyeCheckResult + ". Face is the head bone's " + AxisName(headForwardLocal)
                     + " axis, top of head is its " + AxisName(headUpLocal) + " axis. If the face still points wrong, turn faceCorrection.");
             }
         }
@@ -483,7 +507,7 @@ namespace ApexSingularity.Combat
         // The head bone's own space turned so that its Z points out of the face and its Y points to the top of the head.
         private Quaternion FaceBasis()
         {
-            Quaternion basis = Quaternion.LookRotation(headForwardLocal, headUpLocal);
+            Quaternion basis = Quaternion.LookRotation(flipFaceAxis ? -headForwardLocal : headForwardLocal, headUpLocal);
             if (faceCorrection != Vector3.zero) basis = basis * Quaternion.Euler(faceCorrection.x, faceCorrection.y, faceCorrection.z);
             return basis;
         }
@@ -504,7 +528,7 @@ namespace ApexSingularity.Combat
             share = 0f;
             Vector3 face = head.rotation * faceBasis * Vector3.forward;
             float angle = Vector3.Angle(face, wanted);
-            float limit = Mathf.Max(1f, maxLookTurnDegrees);
+            float limit = Mathf.Max(1f, Mathf.Min(maxLookTurnDegrees, maxLookTurnCap));
             share = angle > limit ? limit / angle : 1f;   // never flip the head right round
 
             Vector3 crown = Vector3.ProjectOnPlane(torsoUp, wanted);
@@ -553,6 +577,102 @@ namespace ApexSingularity.Combat
                 faceMeasuredBy = "the pose at start-up (the neutral pose could not be read, so this may be off)";
             }
             faceMeasured = true;
+            CheckAgainstEyes();
+        }
+
+        // ---------------------------------------------------------------- which way the face points (measured from the live pose, patch 29)
+
+        // Called every frame until it has enough samples. A sample counts only when he really is in his neutral stance: the spine is upright, he is
+        // not crouching (the hiding pose) and his head is not being turned (looking back at the woman). Then his face points along the root's
+        // forward, whatever the rig's bone axes are, so the head bone's own axes can be worked out from it.
+        private void SampleLiveFace()
+        {
+            if (hips == null || neck == null || head == null) return;
+            if (Time.deltaTime < 0.0001f) return;
+
+            Vector3 spineVector = neck.position - hips.position;
+            float spineLength = spineVector.magnitude;
+            if (spineLength < 0.05f) return;
+            Vector3 bodyUp = spineVector / spineLength;
+            if (Vector3.Dot(bodyUp, Vector3.up) < 0.92f) return;                         // leaning over or lying
+            if (hips.position.y - transform.position.y < 1.2f * spineLength) return;     // crouching
+            if (headTurn == null) headTurn = GetComponent<HeadTurn>();
+            if (headTurn != null && headTurn.IsTurned) return;                           // looking over his shoulder
+
+            Vector3 forward = Vector3.ProjectOnPlane(transform.forward, bodyUp);
+            if (forward.sqrMagnitude < 0.25f) return;
+            forward.Normalize();
+
+            Quaternion inverse = Quaternion.Inverse(head.rotation);
+            liveForwardSum += inverse * forward;
+            liveUpSum += inverse * bodyUp;
+            liveSamples++;
+            if (liveSamples >= LiveSamplesNeeded) FinishLiveCalibration();
+        }
+
+        private void FinishLiveCalibration()
+        {
+            Vector3 meanForward = liveForwardSum / liveSamples;
+            Vector3 meanUp = liveUpSum / liveSamples;
+            // The samples must agree with each other (a mean of unit vectors that point everywhere is short). If not, start again.
+            if (meanForward.magnitude < 0.9f || meanUp.magnitude < 0.9f)
+            {
+                liveSamples = 0;
+                liveForwardSum = Vector3.zero;
+                liveUpSum = Vector3.zero;
+                return;
+            }
+
+            Vector3 forwardLocal = meanForward.normalized;
+            Vector3 upLocal = Vector3.ProjectOnPlane(meanUp, forwardLocal);
+            if (upLocal.sqrMagnitude < 0.01f)
+            {
+                liveSamples = 0;
+                liveForwardSum = Vector3.zero;
+                liveUpSum = Vector3.zero;
+                return;
+            }
+
+            float disagreement = faceMeasured ? Vector3.Angle(forwardLocal, headForwardLocal) : -1f;
+            string before = faceMeasuredBy;
+            headForwardLocal = forwardLocal;
+            headUpLocal = upLocal.normalized;
+            faceMeasured = true;
+            liveCalibrated = true;
+            faceMeasuredBy = "the live standing pose (his face points along his root's forward there)";
+            CheckAgainstEyes();
+
+            Debug.Log("[ThiefReactions] Face axis taken from the live standing pose: the head bone's " + AxisName(headForwardLocal) + " axis is the face, "
+                + AxisName(headUpLocal) + " is the top of the head. "
+                + (disagreement >= 0f ? "The earlier measurement (" + before + ") differed from it by " + disagreement.ToString("F0") + " degrees"
+                    + (disagreement > 25f ? " - that was the old head problem, now replaced." : " - they agree.") : "There was no earlier measurement.")
+                + " Eye check: " + eyeCheckResult + ".");
+        }
+
+        // If the rig has eye bones, the eyes must be in FRONT of the face axis. If they are behind it, the axis points out of the back of the head,
+        // so turn it round. (Only the sign is checked. Without eye bones this does nothing.)
+        private void CheckAgainstEyes()
+        {
+            if (bodyAnimator == null || head == null) return;
+            Transform leftEye = bodyAnimator.GetBoneTransform(HumanBodyBones.LeftEye);
+            Transform rightEye = bodyAnimator.GetBoneTransform(HumanBodyBones.RightEye);
+            if (leftEye == null && rightEye == null) return;
+            Vector3 middle = leftEye != null && rightEye != null ? (leftEye.position + rightEye.position) * 0.5f : (leftEye != null ? leftEye.position : rightEye.position);
+            Vector3 toEyes = Quaternion.Inverse(head.rotation) * (middle - head.position);
+            if (toEyes.sqrMagnitude < 0.000001f) return;
+
+            Vector3 flat = Vector3.ProjectOnPlane(toEyes, headUpLocal);   // across the face and out of it, not up
+            if (flat.sqrMagnitude < 0.000001f) return;
+            float inFront = Vector3.Dot(headForwardLocal, flat.normalized);
+            if (inFront < -0.2f)
+            {
+                headForwardLocal = -headForwardLocal;   // a half turn about the top-of-head axis: still a proper rotation
+                eyeCheckResult = "the eyes were behind the axis (" + inFront.ToString("F2") + "), so it was turned round";
+            }
+            else
+            {
+                eyeCheckResult = "the eyes are in front of the axis (" + inFront.ToString("F2") + "), fine";
+            }
         }
 
         private bool TryNeutralFrame(out Vector3 forward, out Vector3 up, out Quaternion headRotation)

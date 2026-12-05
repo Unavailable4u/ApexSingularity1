@@ -2,6 +2,23 @@
 
 Newest entries first. One entry per work session: what we did, what we learned, what is next.
 
+## 2026-12-05 (night): Thief's face axis from the live pose, less splash (patch 29)
+**Done**
+- Owner's brief after playing patch 28: the rain splashes too much, and the thief's head still goes the opposite way from the lens, every time.
+- **Thief's head (`ThiefReactions`, `HeadTurn`).** Patches 27 and 28 both guessed which way his face points (the start-up pose, then a T-pose from shoulder positions) and both went the wrong way in Unity. Now the axis comes from something certain: while he is upright, not crouching and his head is not turned (`HeadTurn.IsTurned`, new), his face points along his root's forward (the model sits on the root with no turn, and the director moves him along that forward). 40 such frames are averaged (`SampleLiveFace`, runs by itself while he stands up and runs at Raaid, before the fall). If the rig has eye bones the axis is also checked against them and turned round if the eyes are behind it (`CheckAgainstEyes`). The T-pose measurement stays as the fallback. New switches: `calibrateFromPose` (on), `flipFaceAxis` (off; tick it while playing if the face is still exactly backwards) and `maxLookTurnCap` (110 degrees, because an older scene still holds 175 in `maxLookTurnDegrees`, so a changed default would not reach it). The Console line now also says which method gave the axis, how far it was from the T-pose result (over 25 degrees = that was the old bug) and what the eye check found.
+- **Rain (`RainSplasher`).** Two new dials on top of the old numbers: `splashAmount` (0.6, how many splashes on the road and on people) and `splashSize` (0.85, how big each one is). They are new fields on purpose: the old numbers (600 a second, 75 per square metre) are saved in an existing scene and a changed default would not reach them. Raise them back to 1 for the patch 28 look.
+
+**Learned**
+- I cannot run Unity and the FBX files are Git LFS pointers, so the real rig is still unseen. I checked the maths of the new calibration and the face solve in Python: 2000 random rigs (random bone axes), calibrated standing with a few degrees of head bob, then thrown into a random lying pose with a random head: the face ended within about 10 degrees of the target every time (the error is the bob), none backwards. This does not prove what Unity's bones do. The Console line is the real check.
+- The committed `Prototype_Alley.unity` has no `ThiefReactions` or `RainSplasher` in it: the scene on the owner's machine is newer than the one in the repo.
+
+**Not changed on purpose**
+- The surrender pose, the dead limbs, the director, the rain look and the pictures.
+- `AlleyShadows` still tries to set `additionalLightsShadowResolutionTier` outside play mode (Console: InvalidOperationException). Harmless, separate from this brief.
+
+**Next**
+- Owner: apply the patch, press Play (no rebuild needed). Check the thief's face in the first-person shot and send the Console line `[ThiefReactions] Face axis taken from the live standing pose` and the one after it, `Looking at the camera lens`. If the face is exactly backwards, tick `Flip Face Axis` on the thief while playing and say so. Rain: change `Splash Amount` and `Splash Size` on the RainSplasher object while playing until it looks right.
+
 ## 2026-12-05 (later): Thief looks into the lens, rain lands on the road and on the people (patch 28)
 **Done**
 - Owner's brief after playing patch 27 (screenshot of the first-person shot plus the three reference stills): the thief's head is still bent down instead of looking at the camera lens, the droplets should look like the stills, and although it is raining the rain does not look like it falls on Raaid, on the thief or on the road where there is no puddle.
